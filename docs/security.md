@@ -159,6 +159,54 @@ With it on:
   limits do. Netlify keeps each message, with the visitor's address, until
   you delete it ([On Netlify](contact-form.md#on-netlify)).
 
+## Turnstile
+
+Ask and the Worker's contact form count each visitor by their address.
+Someone with many addresses (many IPv6 ranges are cheap to rent) could use
+up the site's day of questions or messages for everyone else. Turnstile,
+Cloudflare's check that a visitor is a person, stops that: each question
+and message carries a token, and the Worker asks Cloudflare whether it's
+good before anything is counted or spent. It's off as a new site starts.
+
+To turn it on:
+
+1. In the Cloudflare dashboard, **Turnstile**, **Add widget**: name it,
+   add your site's domain as its hostname, and choose **Invisible** (or
+   **Managed**, which shows a box only when it needs one). It gives you a
+   site key and a secret key.
+2. Put the site key in `site.config.ts` (it isn't a secret: every page
+   carries it):
+
+   ```ts
+   turnstile: { siteKey: "0x4AAAAAAA…" },
+   ```
+
+3. Give the Worker the secret key as a secret named
+   `TURNSTILE_SECRET_KEY`, in the Worker's **Settings**, **Variables and
+   secrets**, or with `npm run wrangler -- secret put TURNSTILE_SECRET_KEY`.
+4. Build and deploy.
+
+What changes:
+
+- **The policy names one more site.** The pages load Turnstile's script
+  from `https://challenges.cloudflare.com`, and show its check in a frame
+  from there. Nothing else is loosened: its script makes no markup from
+  strings, so Trusted Types stay as strict.
+- **The check starts when a visitor first goes to a composer or the
+  contact form**, not as the page loads, so a visitor who only reads
+  isn't checked. Nothing shows unless Cloudflare needs them to tick a box,
+  which appears at the bottom of the screen.
+- **A question or message without a good token is turned away**: `/ask`
+  answers 403, and the contact form says it couldn't send (its log line
+  says `"refused"`, `"unverified"`). Neither is counted against the
+  visitor or the site.
+- **The contact form needs JavaScript.** Without it there's no token, so
+  a message sent without JavaScript fails, and the page's email link is
+  the way to reach you.
+
+The Worker checks tokens only while it has the secret, and the pages ask
+for them only while the config has the site key: set both, or neither.
+
 ## security.txt
 
 Every build writes `/.well-known/security.txt`

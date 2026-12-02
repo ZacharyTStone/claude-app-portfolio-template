@@ -18,9 +18,11 @@ import {
   type ContactReceiver,
 } from "../contracts/contact.ts";
 import { DATA } from "../contracts/page-attributes.ts";
+import { TURNSTILE_FIELD } from "../contracts/turnstile.ts";
 import { ATTRIBUTE_SELECTOR, CLASS_SELECTOR } from "../contracts/page-selectors.ts";
 import { clone, closestFrom, find, isPlainClick } from "./lib/dom.ts";
 import { go } from "./address.ts";
+import { humanToken } from "./human-check.ts";
 import { messageWithQuestion } from "./contact-message.ts";
 import { openTab } from "./navigation.ts";
 import { addressOf, tabLinkedTo } from "./tabs.ts";
@@ -91,6 +93,8 @@ async function post(form: HTMLFormElement): Promise<boolean> {
   const receiver = receiverOf(form);
   const fields = [...new FormData(form)].map(([name, value]) => [name, typeof value === "string" ? value : ""]);
   try {
+    const token = receiver === "worker" ? await humanToken() : undefined;
+    if (token) fields.push([TURNSTILE_FIELD, token]);
     const response = await fetch(form.action, {
       method: "POST",
       headers: receiver === "worker" ? { Accept: CONTACT_JSON } : {},

@@ -3,6 +3,7 @@
    Anything else is turned away with a 4xx before anything is read or
    counted. */
 import { CONTACT_FIELDS, MAX_CONTACT_BYTES } from "../../contracts/contact.ts";
+import { TURNSTILE_FIELD } from "../../contracts/turnstile.ts";
 import { HTTP_STATUS, readBodyText, type Rejection } from "../lib/http.ts";
 
 /** How a form posts its fields, and how the page's script sends them too. */
@@ -35,7 +36,7 @@ export function rejectionUnlessFormPost(request: Request): Rejection | undefined
 /** The form as it was sent: each field as text, "" for one that's missing.
     The address is trimmed, and the message too, with its line breaks as
     "\n" (a form sends them as "\r\n"). */
-export type ContactForm = Record<keyof typeof CONTACT_FIELDS, string>;
+export type ContactForm = Record<keyof typeof CONTACT_FIELDS | "token", string>;
 
 const TOO_LONG: Rejection = { status: HTTP_STATUS.payloadTooLarge, error: "too long" };
 
@@ -56,6 +57,8 @@ export async function readContactForm(request: Request): Promise<ContactForm | R
     message: field(CONTACT_FIELDS.message).replaceAll("\r\n", "\n").trim(),
     page: field(CONTACT_FIELDS.page),
     trap: field(CONTACT_FIELDS.trap),
+    // Turnstile's token, on a site with it (contracts/turnstile.ts).
+    token: field(TURNSTILE_FIELD),
   };
 }
 

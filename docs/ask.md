@@ -243,6 +243,11 @@ Usage**), so that you at least hear about it.
 
 ## Rules at the edge
 
+Ask's limits count visitors by their address, so someone with many
+addresses could use up the site's day of questions.
+[Turnstile](security.md#turnstile) stops that: each question then needs
+a token that says a person asked it, checked before it's counted.
+
 Ask's limits are checked by the Worker, so a request it turns away has
 still run it, and so has every address that isn't a file. On Workers Free
 those use up the 100,000 requests a day, after which Ask and the 404 page

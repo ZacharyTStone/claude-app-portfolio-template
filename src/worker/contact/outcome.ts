@@ -8,9 +8,12 @@ import { HTTP_STATUS, json, seeOther, type Rejection } from "../lib/http.ts";
 /** What came of sending a message that was right: turned away before
     the sender was asked (the visitor's or the site's day is used up, or
     AskGuard, the binding or the API's key, or CONTACT_TO is missing, or
-    AskGuard is down), sent, or failed (the sender said no, or failed). */
+    AskGuard is down, or, on a Worker with Turnstile, the message has no
+    good token), sent, or failed (the sender said no, or failed). */
 export type Sending =
-  { kind: "refused"; why: "down" | "limited" | "spent" } | { kind: "sent" } | { kind: "failed"; error: unknown };
+  | { kind: "refused"; why: "down" | "limited" | "spent" | "unverified" }
+  | { kind: "sent" }
+  | { kind: "failed"; error: unknown };
 
 export type ContactOutcome =
   /** The request isn't a form posted from one of the site's pages. */
@@ -26,6 +29,14 @@ export type ContactOutcome =
 
 type Answered = Exclude<ContactOutcome, { kind: "rejected" }>;
 
+/** The status a refusal is answered with, by why. */
+const REFUSED_STATUS: Record<Extract<Sending, { kind: "refused" }>["why"], number> = {
+  down: HTTP_STATUS.serviceUnavailable,
+  limited: HTTP_STATUS.tooManyRequests,
+  spent: HTTP_STATUS.tooManyRequests,
+  unverified: HTTP_STATUS.forbidden,
+};
+
 /** Each outcome but a rejection says it went, or that it didn't, and with
     the status a reply to the page's script has. */
 function noteFor(outcome: Answered): { note: ContactNote; status: number } {
@@ -36,10 +47,7 @@ function noteFor(outcome: Answered): { note: ContactNote; status: number } {
     case "invalid":
       return { note: "failed", status: HTTP_STATUS.badRequest };
     case "refused":
-      return {
-        note: "failed",
-        status: outcome.why === "down" ? HTTP_STATUS.serviceUnavailable : HTTP_STATUS.tooManyRequests,
-      };
+      return { note: "failed", status: REFUSED_STATUS[outcome.why] };
     case "failed":
       return { note: "failed", status: HTTP_STATUS.serviceUnavailable };
   }

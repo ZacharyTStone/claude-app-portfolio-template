@@ -1,6 +1,9 @@
 /* Whether a question may go to the model. */
 import type { Env } from "../env.ts";
 import type { Guard } from "../guard/client.ts";
+import { TURNSTILE_HEADER } from "../../contracts/turnstile.ts";
+import { isHuman } from "../lib/human.ts";
+import { HTTP_STATUS } from "../lib/http.ts";
 import { utcDay } from "../lib/time.ts";
 import { hashAddress, visitorAddress, visitorNetwork } from "../lib/visitor.ts";
 import type { Settings } from "../settings.ts";
@@ -33,10 +36,21 @@ async function checkRateLimit(limiter: RateLimit | undefined, visitorHash: strin
   }
 }
 
+/** A question without a token Turnstile says is good, on a Worker that
+    checks them. */
+const NOT_A_PERSON = { status: HTTP_STATUS.forbidden, error: "no person check" };
+
+const isPerson = (request: Request, env: Env): Promise<boolean> =>
+  isHuman(
+    { secret: env.TURNSTILE_SECRET_KEY, token: request.headers.get(TURNSTILE_HEADER), request },
+    (address, init) => fetch(address, init),
+  );
+
 /** The question in the request, if it may go to the model; otherwise why
     not. Each check comes before anything dearer than it: nothing is read
     for a request that isn't a JSON POST, and nothing is counted for a
-    visitor who's asking too fast. */
+    visitor who's asking too fast, or, on a Worker with Turnstile, for a
+    question without a good token. */
 export async function admit(
   request: Request,
   env: Env,
@@ -54,6 +68,7 @@ export async function admit(
   if (rateLimit === "down") return { kind: "refused", why: "down", visitorLimit };
   const askRequest = await readAskRequest(request);
   if ("error" in askRequest) return { kind: "rejected", rejection: askRequest };
+  if (!(await isPerson(request, env))) return { kind: "rejected", rejection: NOT_A_PERSON };
   // The answers are read while AskGuard (in North America) is asked, not
   // after: one less wait.
   const choicesBeingRead = readChoices(env.ASSETS, request, askRequest);

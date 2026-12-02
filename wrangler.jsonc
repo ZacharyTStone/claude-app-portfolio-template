@@ -37,6 +37,11 @@
   // // (`npx wrangler secret put ASK_SALT`). Without it a salt in the code
   // // is used, which anyone can read, so a stored hash could be worked
   // // back to its address by trying every address.
+  // //
+  // // With Turnstile (the config's `turnstile`), its widget's secret key
+  // // is a secret too (`npx wrangler secret put TURNSTILE_SECRET_KEY`):
+  // // without it, no question's or message's token is checked
+  // // (docs/security.md#turnstile).
   // "vars": {
   //   // Ask's settings. A site without Ask can leave them as they are.
   //   //
