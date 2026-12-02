@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import { ACTIVITY_SERVICES, type Activity } from "../config/activity.ts";
 import { ACTIVITY_FIXTURE, fixtureFetch, readFixture } from "../site/activity/fixture.ts";
-import { GITHUB_TOKEN } from "../site/activity/github.ts";
+import { GITHUB_TOKEN, withoutTheToken } from "../site/activity/github.ts";
 import { recentRepos } from "../site/activity/recent.ts";
 import { inWords, sourcesOf, type Repo } from "../site/activity/repo.ts";
 import type { Fetch } from "../site/fetching.ts";
@@ -59,7 +59,7 @@ export async function fetchRepos(
     log.info(`the panel lists ${repos.length} public repos pushed to lately by ${whoseAndWhere(activity)}${how}`);
     return repos;
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    return withoutTheToken(error instanceof Error ? error.message : String(error), githubToken);
   }
 }
 

@@ -67,7 +67,7 @@ type CountLimits = { min: number; max: number };
 const isWithin = (count: number, { min, max }: CountLimits): boolean => count >= min && count <= max;
 
 /** "2 to 6". */
-const inWords = ({ min, max }: CountLimits): string => `${min} to ${max}`;
+const rangeInWords = ({ min, max }: CountLimits): string => `${min} to ${max}`;
 
 /** A bar's length is drawn from its `amount`: a site gets it wrong by
     giving the amount as it's written ("385 ms") instead of as a number. */
@@ -75,7 +75,7 @@ function checkBars({ title, rows }: Bars, where: string, { problemUnless }: Lang
   problemUnless(isFilledIn(title), `${where} has bars without a title`);
   problemUnless(
     isWithin(rows.length, FIGURE_LIMITS.bars),
-    `${where} has ${rows.length} bars in "${title}": it takes ${inWords(FIGURE_LIMITS.bars)} (one number alone is text)`,
+    `${where} has ${rows.length} bars in "${title}": it takes ${rangeInWords(FIGURE_LIMITS.bars)} (one number alone is text)`,
   );
   for (const { label, value, amount } of rows) {
     problemUnless(
@@ -94,7 +94,7 @@ function checkFlow({ title, steps }: Flow, where: string, { problemUnless }: Lan
   problemUnless(isFilledIn(title), `${where} has a flow without a title`);
   problemUnless(
     isWithin(steps.length, FIGURE_LIMITS.flow),
-    `${where} has ${steps.length} steps in "${title}": it takes ${inWords(FIGURE_LIMITS.flow)}`,
+    `${where} has ${steps.length} steps in "${title}": it takes ${rangeInWords(FIGURE_LIMITS.flow)}`,
   );
   for (const step of steps) {
     problemUnless(isFilledIn(step.name), `${where} has a step in "${title}" without a name`);

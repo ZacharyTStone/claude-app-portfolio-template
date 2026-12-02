@@ -3,6 +3,7 @@
    not a word of the message. docs/contact-form.md tells a site's owner
    what's in it, and they read these names in Workers Logs: the names stay
    as they are. */
+import { errorKind } from "../lib/log.ts";
 import type { ContactOutcome } from "./outcome.ts";
 import { Refusal } from "./providers.ts";
 
@@ -29,7 +30,7 @@ export type ContactLogSink = (line: ContactLogLine) => void;
 function errorCode(error: unknown): string {
   const code = error instanceof Error && "code" in error ? error.code : undefined;
   if (typeof code === "string" && /^E_[A-Z_]+$/.test(code)) return code;
-  return error instanceof Error && /^\w+Error$/.test(error.name) ? error.name : "unknown";
+  return errorKind(error);
 }
 
 /** What a send that failed leaves in the log: a sender's API's status and

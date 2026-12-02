@@ -95,3 +95,15 @@ test("a fixture that isn't there is a failure like any other, not a crash", asyn
   const why = await fetchRepos(activity, missing, () => activityFetch(missing, log), log);
   assert.match(String(why), /ENOENT/);
 });
+
+test("an error that quotes the token back never gets it said: its value is taken out of why", async () => {
+  const { log } = logger();
+  const token = "github_pat_a-secret-token";
+  const echoing = async () => {
+    throw new Error(`refused: Bearer ${token}`);
+  };
+  const why = await fetchRepos({ github: "sam-sample" }, { [GITHUB_TOKEN]: token }, () => echoing, log);
+  assert.equal(typeof why, "string");
+  assert.ok(!String(why).includes(token), String(why));
+  assert.match(String(why), new RegExp(`\\[the token in ${GITHUB_TOKEN}\\]`));
+});

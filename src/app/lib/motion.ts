@@ -7,7 +7,7 @@ export const isMotionReduced = (): boolean => reducedMotionQuery.matches;
 
 /** How to scroll (for scrollTo and scrollIntoView): smoothly, or at once
     when motion is reduced. */
-export const scrollBehavior = (): ScrollBehavior => (isMotionReduced() ? "auto" : "smooth");
+const scrollBehavior = (): ScrollBehavior => (isMotionReduced() ? "auto" : "smooth");
 
 /** Scrolls `scroller` to bring `element` to its top, `margin` under the
     edge, or as near to it as there's room to scroll. Says whether there was

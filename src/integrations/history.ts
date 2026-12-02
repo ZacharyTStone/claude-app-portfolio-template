@@ -9,7 +9,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import type { GitHubHistory } from "../config/github-history.ts";
-import { GITHUB_TOKEN } from "../site/activity/github.ts";
+import { GITHUB_TOKEN, withoutTheToken } from "../site/activity/github.ts";
 import type { Fetch } from "../site/fetching.ts";
 import { fixtureFetch, GITHUB_HISTORY_FIXTURE, readFixture } from "../site/history/fixture.ts";
 import type { History } from "../site/history/history.ts";
@@ -82,12 +82,6 @@ export async function fetchHistory(
     return withoutTheToken(error instanceof Error ? error.message : String(error), token);
   }
 }
-
-/** `why`, with the token's value taken out wherever it is, before anything
-    says it: no message of this code's has it, but a server or a library
-    that quoted a request back could put it in one. */
-const withoutTheToken = (why: string, token: string | undefined): string =>
-  token ? why.replaceAll(token, `[the token in ${GITHUB_TOKEN}]`) : why;
 
 /** A problem for each mark in no year of the history: it has nowhere to go
     on the calendar. */

@@ -1,6 +1,7 @@
 /* The line /ask logs for a question. wrangler.jsonc, at ASK_LOG_QUESTIONS,
    tells a site's owner what's in it, and they read these names in Workers
    Logs: the names stay as they are. */
+import { errorKind } from "../lib/log.ts";
 import type { EarlierTurn } from "./earlier.ts";
 import type { Outcome } from "./outcome.ts";
 import { NONE } from "./prompts/wording.ts";
@@ -78,7 +79,7 @@ function rounded(neurons: number): number {
 function errorCode(error: unknown): string {
   const code = error instanceof Error ? /^\d+(?=:)/.exec(error.message)?.[0] : undefined;
   if (code) return code;
-  return error instanceof Error && /^\w+Error$/.test(error.name) ? error.name : "unknown";
+  return errorKind(error);
 }
 
 // "acme.1 none": undefined for a question that came alone.
