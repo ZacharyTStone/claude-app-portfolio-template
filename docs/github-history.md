@@ -19,7 +19,8 @@ last build. On Cloudflare a build each day keeps it a day old at most
 
 1. Make a token, and give it to the build in the environment variable
    `GITHUB_TOKEN` ([A token](#a-token)). GitHub's GraphQL API, which the
-   history comes from, answers nothing without one.
+   history comes from, answers nothing without one, so until it has one
+   the site is built without the history.
 2. In `site.config.ts`, add your GitHub user name, as your profile's
    address has it (`https://github.com/alex-example` is `alex-example`),
    and, if you like, the moments to mark on the calendar
@@ -253,15 +254,16 @@ Give the build the token in the environment variable `GITHUB_TOKEN`:
   what `npm run verify` runs, and so builds the site), as the repository secret
   `BUILD_GITHUB_TOKEN`, which the workflow passes on. GitHub doesn't
   give a secret to a pull request from a fork, so such a request's
-  checks fail at the build;
+  checks build the site without the history;
 - on your own machine, `GITHUB_TOKEN=… npm run build`.
 
 The same token is the one the panel's [GitHub
 activity](activity.md) asks with, if the site has both. The
 build sends it to `api.github.com` and nowhere else, and it never goes
-into a page, a log line or an error. Without one, the build stops before
-asking anything, and says how to give it one; the dev server says so and
-serves on, without the parts.
+into a page, a log line or an error. Without one, the build asks
+nothing: it says how to give it one, and builds the site without the
+parts, as the dev server does. So a new site builds before you've made a
+token, and shows its history once you have.
 
 ## When GitHub is down, or says no
 

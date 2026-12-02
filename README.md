@@ -26,8 +26,34 @@ form instead.
 
 ## Quick start
 
-1. Click **Use this template** on GitHub, and clone your copy.
-2. Install and run it. It needs Node 24 (the version in `.node-version`):
+Click **Use this template** on GitHub, and clone your copy. It needs
+Node 24 (the version in `.node-version`). Nothing else is required to
+start: no account, key or token. Each optional feature says what it
+needs when you turn it on.
+
+Then set it up in one of two ways.
+
+### With an AI agent
+
+Open your copy in a coding agent, such as Claude Code, Codex, Cursor or
+GitHub Copilot, and ask it to set up the site:
+
+> Set up this portfolio for me.
+
+The agent reads `AGENTS.md` (Claude Code reads it through `CLAUDE.md`)
+and follows [Setting up with an AI agent](docs/setting-up-with-an-agent.md).
+It installs the site and starts it at http://localhost:4321. Then it
+asks you about yourself a few questions at a time: who you are, your
+jobs and projects, which optional features you want, and where to host
+it. It writes your answers into `site.config.ts`, builds the site, and
+asks what to change until you're happy with it. Have your resume or
+LinkedIn profile ready to paste: it saves most of the questions. It
+writes only what you tell it, and asks for anything it doesn't know
+rather than guessing.
+
+### By hand
+
+1. Install and run it:
 
    ```sh
    npm ci
@@ -36,13 +62,13 @@ form instead.
 
    The site is at http://localhost:4321 and reloads as you edit.
 
-3. Make it yours in two lines. `site.config.ts` begins with `me`, the
+2. Make it yours in two lines. `site.config.ts` begins with `me`, the
    facts the rest of the file reads: change `name` and `first`, save, and
    every tab is about you.
-4. Change an answer. Further down, `threads` has each tab's questions (`q`)
+3. Change an answer. Further down, `threads` has each tab's questions (`q`)
    and answers (`a`). Your editor completes each field and says what it is
    for.
-5. Check it:
+4. Check it:
 
    ```sh
    npm run build
@@ -101,6 +127,7 @@ your config, README, pictures, diagrams or `src/styles/site.css`:
 
 | To…                                                                                                                       | Read                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| set the site up with an AI agent that asks you about yourself                                                             | [Setting up with an AI agent](docs/setting-up-with-an-agent.md)        |
 | change what the site says: threads, answers, pictures, the viewer                                                         | [What the site says](docs/content.md)                                  |
 | put it online, on Cloudflare or any static host                                                                           | [Deploying](docs/deploy.md)                                            |
 | add a language, or cut the Japanese fonts                                                                                 | [Languages and fonts](docs/languages.md)                               |
