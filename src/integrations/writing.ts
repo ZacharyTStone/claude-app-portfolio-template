@@ -12,6 +12,7 @@ import type { Writing } from "../config/writing.ts";
 import type { Fetch } from "../site/fetching.ts";
 import type { LoadedSiteConfig } from "../site/load-site-config.ts";
 import { ROOT } from "../site/repo.ts";
+import { inWords } from "../site/activity/repo.ts";
 import { fixtureFetch, readFixture, WRITING_FIXTURE } from "../site/writing/fixture.ts";
 import type { Post } from "../site/writing/post.ts";
 import { postsOfEveryPlace, postsPerPlace, sourcesOf } from "../site/writing/sources.ts";
@@ -39,7 +40,7 @@ export function writingFetch(environment: NodeJS.ProcessEnv, log: Log): Fetch {
     Zenn (alex_example)". */
 function placesOf(writing: Writing): string {
   const names = sourcesOf(writing, { fetch, timeZone: "UTC" }).map((source) => source.name);
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
+  return inWords(names);
 }
 
 /** What's said of the posts fetched: how many and where from (and that each

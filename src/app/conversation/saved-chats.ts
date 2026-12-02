@@ -4,7 +4,7 @@
    The format only ever grows by optional fields. An older page open in
    another window rewrites the list from what it can read: an entry it
    can't read would be lost, and a field it doesn't know it writes back.
-   tests/app/saved-chats.test.ts holds every entry a page has written. */
+   tests/app/conversation/saved-chats.test.ts holds every entry a page has written. */
 import { isQuestionToOwner, isCitedLines, isLanguageCode, isReplyText } from "../../contracts/ask.ts";
 import { isArrayOf, isCount, isOptionalString, isRecord, isString } from "../../contracts/guards.ts";
 import { byOutcome, type ByOutcome, type Exchange, type Outcome } from "./exchange.ts";

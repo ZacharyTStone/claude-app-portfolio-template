@@ -105,11 +105,7 @@ export const SETTINGS = {
       the day (UTC) if that comes first: the next day's hash is another. */
   blockHours: numberAboveZero("ASK_BLOCK_HOURS", 1),
   /** Where AskGuard is created. */
-  guardLocation: {
-    variable: "ASK_GUARD_LOCATION",
-    default: "enam",
-    read: (written) => DURABLE_OBJECT_LOCATIONS.find((location) => location === written),
-  } satisfies Setting<"ASK_GUARD_LOCATION", DurableObjectLocationHint>,
+  guardLocation: oneOf("ASK_GUARD_LOCATION", DURABLE_OBJECT_LOCATIONS, "enam"),
   /** Whether the log has the questions themselves, and what came of them. */
   logQuestions: flag("ASK_LOG_QUESTIONS"),
   /** What visitors' addresses are hashed with, beside the day: a secret,

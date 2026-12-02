@@ -13,6 +13,10 @@ export const HTTP_STATUS = {
 /** As much of fetch() as the Worker's own requests use: the daily
     rebuild's, to Workers Builds, and the contact form's, to its sender's
     API. Their tests pass one of their own. */
+/** How long another service (Workers Builds, an email API) may take to
+    answer, in milliseconds. */
+export const ANSWER_WITHIN_MS = 10_000;
+
 export type Fetch = (address: string, init: RequestInit) => Promise<Response>;
 
 /** Why a request isn't one the Worker reads, and the status it's turned

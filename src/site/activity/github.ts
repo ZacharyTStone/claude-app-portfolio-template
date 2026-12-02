@@ -15,6 +15,12 @@ import { inUtc, latestOnce, type Repo } from "./repo.ts";
     GitHub with. It's read by the build alone, and no page carries it. */
 export const GITHUB_TOKEN = "GITHUB_TOKEN";
 
+/** `why`, with the token's value taken out wherever it is, before anything
+    says it: no message of this code's has it, but a server or a library
+    that quoted a request back could put it in one. */
+export const withoutTheToken = (why: string, token: string | undefined): string =>
+  token ? why.replaceAll(token, `[the token in ${GITHUB_TOKEN}]`) : why;
+
 /** GitHub's API: the one address the token is ever sent to. */
 export const GITHUB_API = "https://api.github.com";
 

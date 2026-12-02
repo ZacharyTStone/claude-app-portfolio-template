@@ -5,14 +5,13 @@
    key is in that request and nowhere else. A refusal is kept as the status
    the API answered with and its own code for why, never its message, which
    could name an address. */
-import type { Fetch } from "../lib/http.ts";
+import { ANSWER_WITHIN_MS, type Fetch } from "../lib/http.ts";
 import { get } from "../lib/shape.ts";
 import type { ContactSender } from "../settings.ts";
 import type { Email } from "./email.ts";
 
 /** How long a sender's API may take to say it has the email, in
     milliseconds: well within the 15 seconds the page waits for /contact. */
-const ANSWER_WITHIN_MS = 10_000;
 
 /** Who's asking. Resend turns away a request without a User-Agent; this
     one names no site. */

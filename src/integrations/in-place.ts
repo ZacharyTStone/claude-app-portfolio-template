@@ -1,6 +1,6 @@
 /* What the integrations that fetch as a build starts share: a log to report
    to, and how a module of the build's (src/site/writing/fetched.ts,
-   src/site/activity/fetched.ts) is given what was fetched in place of its
+   src/site/activity/fetched.ts, src/site/history/fetched.ts) is given what was fetched in place of its
    own empty list. */
 import { resolve } from "node:path";
 
