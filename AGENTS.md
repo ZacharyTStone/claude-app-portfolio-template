@@ -7,6 +7,13 @@ static HTML and CSS that work without JavaScript; one small script adds
 polish, and an optional Worker runs `/ask` and the contact form on
 Cloudflare.
 
+**Setting up a new site.** When the owner asks you to set the site up,
+fill it in or make it theirs, and `site.config.ts` still describes the
+sample person (Alex Example), follow `docs/setting-up-with-an-agent.md`.
+Ask them about themselves a few questions at a time, with your question
+tool if you have one, write their answers into the config, build it and
+show them. Never invent a fact.
+
 ## What you may change here
 
 This code lives in many repos: a public template with a sample person
@@ -138,6 +145,7 @@ call anything done, run `npm run verify`.
 
 | Before you… | Read |
 | --- | --- |
+| set up a new site for its owner, from the sample | `docs/setting-up-with-an-agent.md` |
 | change what the site says: a thread, an answer, a picture, a link, the viewer | `docs/content.md` |
 | add a language, or change Japanese text | `docs/languages.md` |
 | draw or change a diagram | `docs/diagrams.md` |

@@ -4,7 +4,13 @@
 import assert from "node:assert/strict";
 import { relative } from "node:path";
 import { test } from "node:test";
-import { fetchHistory, hiddenNotFoundWarning, historyFetch, marksProblems } from "../../src/integrations/history.ts";
+import {
+  fetchHistory,
+  hiddenNotFoundWarning,
+  historyFetch,
+  marksProblems,
+  NO_TOKEN,
+} from "../../src/integrations/history.ts";
 import { GITHUB_TOKEN } from "../../src/site/activity/github.ts";
 import { GITHUB_HISTORY_FIXTURE } from "../../src/site/history/fixture.ts";
 import { GRAPHQL_ADDRESS } from "../../src/site/history/graphql.ts";
@@ -40,22 +46,21 @@ test(`with ${GITHUB_HISTORY_FIXTURE}, the file it names stands in for GitHub, an
   ]);
 });
 
-test(`without a token in ${GITHUB_TOKEN}, nothing is asked, and why is what's said: GitHub's GraphQL API needs one`, async () => {
-  const { log } = logger();
+test(`without a token in ${GITHUB_TOKEN}, nothing is asked, the site is built without the history, and the build says how to show it`, async () => {
+  const { said, log } = logger();
   let asked = false;
-  const why = await fetchHistory(SAMPLE, {}, () => ((asked = true), fetch), log);
-  assert.equal(
-    why,
-    `GitHub's GraphQL API answers no request without a token, and ${GITHUB_TOKEN} has none: give the build a fine-grained token that reads public repositories, in ${GITHUB_TOKEN} (docs/github-history.md#a-token)`,
-  );
+  const history = await fetchHistory(SAMPLE, {}, () => ((asked = true), fetch), log);
+  assert.equal(history, null);
   assert.equal(asked, false);
+  assert.deepEqual(said, [`warn: ${NO_TOKEN}`]);
+  assert.match(NO_TOKEN, /docs\/github-history\.md#a-token/);
 });
 
 test("the history fetched is said, by whose, since when and how much, and never with the token", async () => {
   const { said, log } = logger();
   const environment = { ...withTheFixture, [GITHUB_TOKEN]: "a-secret-token" };
   const history = await fetchHistory(SAMPLE, environment, () => historyFetch(environment, log), log);
-  assert.ok(typeof history === "object");
+  assert.ok(typeof history === "object" && history !== null);
   assert.equal(
     said.at(-1),
     "info: the GitHub history has sam-sample's 5,002 contributions since 2019, as of 2026-11-15, the languages of their public repos, and the 13 of those with code in them",
@@ -116,7 +121,7 @@ test("a repo githubHistory.repos hides that isn't among those fetched is warned 
   const config = { ...SAMPLE, repos: { hide: ["DotFiles", "dotfile"] } };
   const environment = { ...withTheFixture, [GITHUB_TOKEN]: "a-secret-token" };
   const history = await fetchHistory(config, environment, () => historyFetch(environment, log), log);
-  assert.ok(typeof history === "object");
+  assert.ok(typeof history === "object" && history !== null);
   assert.equal(
     said.at(-1),
     `warn: githubHistory.repos hides "dotfile", but sam-sample has no public repo with code by that name, so it hides nothing: check the spelling, or take it out if the repo was renamed, made private or deleted`,

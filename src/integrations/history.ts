@@ -1,6 +1,7 @@
 /* Fetches the GitHub history (src/site/history) as a build or the dev
    server starts, after the config's check, and gives the pages it in place
-   of src/site/history/fetched.ts. A build stops if it can't be had, and if
+   of src/site/history/fetched.ts. Without a token it says so, and the
+   site is built without it. A build stops if it can't be had, and if
    a mark the config names is in no year of it: a host then keeps the site
    it has, rather than putting up one whose answers are missing their
    parts. The dev server says so and serves on, without the parts. A site
@@ -38,8 +39,9 @@ export function historyFetch(environment: NodeJS.ProcessEnv, log: Log): Fetch {
   return fixtureFetch(readFixture(resolve(ROOT, fixtureFile)));
 }
 
-/** Why there's nothing to ask with. The tests' stand-in needs no token. */
-const NO_TOKEN = `GitHub's GraphQL API answers no request without a token, and ${GITHUB_TOKEN} has none: give the build a fine-grained token that reads public repositories, in ${GITHUB_TOKEN} (${GUIDE}#a-token)`;
+/** What's said when there's nothing to ask with: the site is built
+    without the history. The tests' stand-in needs no token. */
+export const NO_TOKEN = `${GITHUB_TOKEN} has no token, so the site is built without the GitHub history (GitHub's GraphQL API answers no request without one): to show it, give the build a fine-grained token that reads public repositories, in ${GITHUB_TOKEN} (${GUIDE}#a-token)`;
 
 /** What's said of the history fetched: whose, since when, and how much. */
 function historyFound(user: string, history: History): string {
@@ -63,15 +65,18 @@ export function hiddenNotFoundWarning({ user, repos }: GitHubHistory, history: H
 
 /** The history of the user githubHistory names, asked for as `howToAsk`
     says, with the token in `environment`'s GITHUB_TOKEN; or why there is
-    none. */
+    none; or null, said, when there's no token to ask with. */
 export async function fetchHistory(
   config: GitHubHistory,
   environment: NodeJS.ProcessEnv,
   howToAsk: () => Fetch,
   log: Log,
-): Promise<History | string> {
+): Promise<History | string | null> {
   const token = environment[GITHUB_TOKEN] || undefined;
-  if (!token && !environment[GITHUB_HISTORY_FIXTURE]) return NO_TOKEN;
+  if (!token && !environment[GITHUB_HISTORY_FIXTURE]) {
+    log.warn(NO_TOKEN);
+    return null;
+  }
   try {
     const history = await githubHistory(config.user, { fetch: howToAsk(), token });
     log.info(historyFound(config.user, history));
@@ -110,7 +115,12 @@ const MARKS_MISPLACED = {
 };
 
 /** Why the build should stop, said, or nothing. */
-function problemsWith(history: History | string, config: GitHubHistory, command: "build" | "dev"): string | undefined {
+function problemsWith(
+  history: History | string | null,
+  config: GitHubHistory,
+  command: "build" | "dev",
+): string | undefined {
+  if (history === null) return undefined;
   if (typeof history === "string") return COULD_NOT[command](history);
   const misplaced = marksProblems(config, history);
   return misplaced.length ? MARKS_MISPLACED[command](misplaced) : undefined;

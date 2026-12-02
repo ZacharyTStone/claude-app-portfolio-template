@@ -16,8 +16,8 @@ concurrency:
 
 # What `npm run verify` runs on your machine, one after another, in two jobs side by side: the code's checks, and
 # the browser checks, split three ways. A site with a GitHub history builds with the token in the repo's secret
-# BUILD_GITHUB_TOKEN (docs/github-history.md); without the secret, GITHUB_TOKEN is empty, and the build asks
-# GitHub as it would with none.
+# BUILD_GITHUB_TOKEN (docs/github-history.md); without the secret, GITHUB_TOKEN is empty, and the site is
+# built without the history.
 jobs:
   code:
     runs-on: ubuntu-latest
