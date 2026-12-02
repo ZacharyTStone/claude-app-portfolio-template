@@ -4,6 +4,7 @@
    browser checks serve the pages with exactly these. */
 
 import type { Hsts } from "../config/site-config.ts";
+import { TURNSTILE_ORIGIN } from "../contracts/turnstile.ts";
 
 /** What a site's policy depends on. */
 export type PolicyOptions = {
@@ -22,6 +23,9 @@ export type PolicyOptions = {
       `analytics`): the pages may load that one script's host, and send
       what it measures to the site itself. */
   analytics?: boolean;
+  /** Turnstile is on (the config's `turnstile`): the pages may load its
+      script, and show its check in a frame, from Cloudflare. */
+  turnstile?: boolean;
 };
 
 /** Where Cloudflare Web Analytics' beacon loads from. Cloudflare adds it to
@@ -29,11 +33,13 @@ export type PolicyOptions = {
     its version, so the policy names the host. */
 const CLOUDFLARE_ANALYTICS_SCRIPTS = "https://static.cloudflareinsights.com";
 
-/** Where the pages' scripts may come from: the site itself, and Cloudflare
-    Web Analytics' beacon on a site with `analytics`. */
-const scriptSources = ({ analytics }: PolicyOptions): string[] => [
+/** Where the pages' scripts may come from: the site itself, Cloudflare
+    Web Analytics' beacon on a site with `analytics`, and Turnstile's on a
+    site with `turnstile`. */
+const scriptSources = ({ analytics, turnstile }: PolicyOptions): string[] => [
   "'self'",
   ...(analytics ? [CLOUDFLARE_ANALYTICS_SCRIPTS] : []),
+  ...(turnstile ? [TURNSTILE_ORIGIN] : []),
 ];
 
 /** The sites the viewer shows pages from: the origin of each address in
@@ -46,10 +52,11 @@ export function frameOrigins(viewer: Record<string, string> = {}): string[] {
 }
 
 /** Where the pages' frames may come from: the site itself, for its own
-    pages of its posts, then the sites its viewer names. */
-const frameSources = ({ frames = [], ownFrames }: PolicyOptions): string[] => [
+    pages of its posts, the sites its viewer names, and Turnstile's check. */
+const frameSources = ({ frames = [], ownFrames, turnstile }: PolicyOptions): string[] => [
   ...(ownFrames ? ["'self'"] : []),
   ...frames,
+  ...(turnstile ? [TURNSTILE_ORIGIN] : []),
 ];
 
 /** Whether the page sends anything: to /ask or /contact, or Web Analytics'
@@ -64,7 +71,8 @@ const fetchesFromItself = ({ ask, contactForm, analytics }: PolicyOptions): bool
     and its own pages of its posts if its viewer shows those: only then may
     a page be framed at all, and by the site itself alone. One with the
     contact form may post a form, to itself. One with Cloudflare Web
-    Analytics may load its beacon from Cloudflare, and nothing inline.
+    Analytics may load its beacon from Cloudflare, and one with Turnstile
+    its script and its check's frame, and nothing inline.
 
     With `meta`, it's the policy for a page to carry in a <meta> tag: the
     same, less frame-ancestors, which browsers only take from a header. */
@@ -80,7 +88,7 @@ export function contentSecurityPolicy(options: PolicyOptions & { meta?: boolean 
     // The page sends only to /ask, /contact and Web Analytics' /cdn-cgi/rum,
     // on the site's own domain, and only when each is on.
     ...(fetchesFromItself(options) ? ["connect-src 'self'"] : []),
-    // Frames only for the viewer, and only from the sites it names.
+    // Frames only for the viewer, from the sites it names, and Turnstile's.
     ...(frames.length ? [`frame-src ${frames.join(" ")}`] : []),
     "base-uri 'none'",
     // The one form a page may post is the contact form, to the site itself.

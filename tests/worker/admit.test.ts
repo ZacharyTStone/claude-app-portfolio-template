@@ -4,6 +4,7 @@
    is known only by a salted hash of their address, another one each day. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { TURNSTILE_HEADER, TURNSTILE_SITEVERIFY } from "../../src/contracts/turnstile.ts";
 import { ASK_GUARD_REPLY } from "../../src/worker/guard/wire.ts";
 import { VISITOR_ADDRESS_HEADER } from "../../src/worker/lib/visitor.ts";
 import { SETTINGS } from "../../src/worker/settings.ts";
@@ -123,4 +124,24 @@ test("a question turned away at the guard is logged with why, and nothing else",
     await askJson("Is he tall?");
     assert.deepEqual(lines(logged), [`{"ask":"refused","why":"${says}"}`]);
   }
+});
+
+test("with Turnstile, a question without a good token is turned away with a 403, before it's counted or asked", async () => {
+  const { ask, calls, guard } = stubs({ vars: { TURNSTILE_SECRET_KEY: "0x4AAAAAAAthe-site-secret" } });
+  const response = await ask({ question: "who?", lang: "en" });
+  assert.equal(response.status, 403);
+  assert.equal(calls.length, 0);
+  assert.equal(firstAsked(guard, "take"), undefined);
+});
+
+test("with Turnstile, a question whose token Cloudflare says is good is asked as any other", async (t) => {
+  const asked: string[] = [];
+  t.mock.method(globalThis, "fetch", async (address: string) => {
+    asked.push(address);
+    return Response.json({ success: true });
+  });
+  const { ask, guard } = stubs({ vars: { TURNSTILE_SECRET_KEY: "0x4AAAAAAAthe-site-secret" } });
+  await ask({ question: "who?", lang: "en" }, { headers: { [TURNSTILE_HEADER]: "a-good-token" } });
+  assert.deepEqual(asked, [TURNSTILE_SITEVERIFY]);
+  assert.notEqual(firstAsked(guard, "take"), undefined);
 });

@@ -264,8 +264,10 @@ With Resend or Postmark, the Worker also needs `CONTACT_API_KEY`, a secret
 
 ## What keeps spam out
 
-The form has no captcha, so the Worker does the work, before anything
-is sent and mostly before anything is read (`src/worker/contact/`):
+The form has no captcha unless you turn on
+[Turnstile](security.md#turnstile), so the Worker does the work, before
+anything is sent and mostly before anything is read
+(`src/worker/contact/`):
 
 - **Only from your own pages.** A form posted from any other site is
   turned away unread: the request's `Origin` has to be your site's, and
@@ -288,6 +290,11 @@ is sent and mostly before anything is read (`src/worker/contact/`):
   `destination_address` locks the binding to that address whatever the
   Worker asks. With Resend or Postmark there's no binding to lock: the
   Worker's code is what names the one recipient.
+
+With [Turnstile](security.md#turnstile) on, a message also needs a
+token that says a person sent it, checked before it's counted: someone
+with many addresses can't use up the site's day of messages. The form
+then needs JavaScript.
 
 The two [rules at the edge](ask.md#rules-at-the-edge) turn most of the
 rest away before the Worker runs, and cover `/contact` as they do

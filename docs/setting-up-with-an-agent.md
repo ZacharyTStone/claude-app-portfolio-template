@@ -97,14 +97,15 @@ chat message. Write the questions as a visitor would ask them.
 Ask which of these they want, and leave the rest off. Each one's guide
 says what it needs:
 
-| Feature                                          | Needs                                                      | Guide                               |
-| ------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------- |
-| A resume or document opening beside the chat     | A Google Doc anyone with the link can view                 | [The viewer](content.md#the-viewer) |
-| A Writing tab listing their posts                | Their Qiita, Zenn, DEV, note, Medium or blog feed          | [Writing](writing.md)               |
-| Their recent public repos in the panel           | A GitHub, GitLab or Codeberg name                          | [Activity](activity.md)             |
-| Their GitHub history: stats, calendar, languages | A read-only GitHub token on the host, for the history only | [GitHub history](github-history.md) |
-| Visitors typing their own questions (Ask)        | Cloudflare, with Workers AI                                | [Ask](ask.md)                       |
-| A contact form that emails them                  | Cloudflare with Email Routing, Resend, Postmark or Netlify | [The contact form](contact-form.md) |
+| Feature                                               | Needs                                                      | Guide                               |
+| ----------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------- |
+| A resume or document opening beside the chat          | A Google Doc anyone with the link can view                 | [The viewer](content.md#the-viewer) |
+| A Writing tab listing their posts                     | Their Qiita, Zenn, DEV, note, Medium or blog feed          | [Writing](writing.md)               |
+| Their recent public repos in the panel                | A GitHub, GitLab or Codeberg name                          | [Activity](activity.md)             |
+| Their GitHub history: stats, calendar, languages      | A read-only GitHub token on the host, for the history only | [GitHub history](github-history.md) |
+| Visitors typing their own questions (Ask)             | Cloudflare, with Workers AI                                | [Ask](ask.md)                       |
+| A contact form that emails them                       | Cloudflare with Email Routing, Resend, Postmark or Netlify | [The contact form](contact-form.md) |
+| A check that Ask's and the form's visitors are people | Cloudflare, with a Turnstile widget                        | [Turnstile](security.md#turnstile)  |
 
 None of these blocks the first build. Without a token, the GitHub
 history is left out and the build says how to add it.

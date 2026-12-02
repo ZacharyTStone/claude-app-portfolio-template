@@ -59,6 +59,12 @@ const OWN_FILES_ONLY = "default-src 'none'; script-src 'self'; style-src 'self';
 /** The site's own files, and Cloudflare Web Analytics' beacon: one host, written out, and nothing inline. */
 const WITH_ANALYTICS =
   "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self'; font-src 'self'";
+/** The site's own files, and Turnstile's script: one host, written out, and nothing inline. */
+const WITH_TURNSTILE =
+  "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'";
+const TURNSTILE_FRAMES = "frame-src https://challenges.cloudflare.com";
+const VIEWER_AND_TURNSTILE_FRAMES =
+  "frame-src https://a.example.org https://docs.example.com https://challenges.cloudflare.com";
 const NO_BASE_NO_FORMS = "base-uri 'none'; form-action 'none'";
 const NO_BASE_OWN_FORM = "base-uri 'none'; form-action 'self'";
 const NEVER_FRAMED = "frame-ancestors 'none'";
@@ -120,6 +126,16 @@ const POLICIES = [
     site: "a site with Ask and Cloudflare Web Analytics",
     options: { ask: true, analytics: true },
     policy: `${WITH_ANALYTICS}; connect-src 'self'; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
+  },
+  {
+    site: "a site with Ask, the contact form and Turnstile",
+    options: { ask: true, contactForm: true, turnstile: true },
+    policy: `${WITH_TURNSTILE}; connect-src 'self'; ${TURNSTILE_FRAMES}; ${NO_BASE_OWN_FORM}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
+  },
+  {
+    site: "a site with Turnstile and a viewer",
+    options: { ask: true, turnstile: true, frames: frameOrigins(VIEWER) },
+    policy: `${WITH_TURNSTILE}; connect-src 'self'; ${VIEWER_AND_TURNSTILE_FRAMES}; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
   },
 ];
 

@@ -70,6 +70,17 @@ export type SiteConfig = {
     /** The id of the thread it's under: "contact". */
     tab: string;
   };
+  /** Turnstile, Cloudflare's check that a visitor is a person, in front of
+      Ask and the contact form: each question and message carries a token
+      the Worker checks with the secret TURNSTILE_SECRET_KEY before
+      anything is counted or spent. The page then loads Cloudflare's
+      script, and the contact form works only with JavaScript. Needs host
+      "cloudflare" (docs/security.md#turnstile). Leave out for none. */
+  turnstile?: {
+    /** The widget's site key, from Cloudflare's dashboard: "0x4AAAAAAA…".
+        It isn't a secret: every page carries it. */
+    siteKey: string;
+  };
   /** Links that open in a panel beside the conversation, in a frame,
       instead of in a new tab: each link's `href` exactly as this config has
       it, and the address the frame shows

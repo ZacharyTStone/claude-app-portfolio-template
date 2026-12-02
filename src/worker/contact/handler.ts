@@ -6,6 +6,7 @@
    day's limits. */
 import type { Env } from "../env.ts";
 import { guardFor } from "../guard/client.ts";
+import { isHuman } from "../lib/human.ts";
 import type { Fetch } from "../lib/http.ts";
 import { utcDay } from "../lib/time.ts";
 import { hashAddress, visitorAddress } from "../lib/visitor.ts";
@@ -41,13 +42,16 @@ async function outcomeOf(request: Request, given: Given): Promise<ContactOutcome
   return { ...(await send(form, request, given)), page };
 }
 
-/** Takes the message from the day's allowances, the visitor's (as the hash
+/** On a Worker with Turnstile, checks the message's token; then takes the
+    message from the day's allowances, the visitor's (as the hash
     of their address, as Ask counts them) and the site's, then sends it
     with the sender CONTACT_SENDER names. */
 async function send(form: ContactForm, request: Request, { env, settings, fetch }: Given): Promise<Sending> {
   const outbox = outboxFor(env, settings, fetch);
   const { contactTo: to, contactFrom } = settings;
   if (!outbox || !to) return { kind: "refused", why: "down" };
+  const human = { secret: env.TURNSTILE_SECRET_KEY, token: form.token || null, request };
+  if (!(await isHuman(human, fetch))) return { kind: "refused", why: "unverified" };
   const visitorHash = await hashAddress(visitorAddress(request), settings.salt, utcDay(Date.now()));
   const gate = await guardFor(env.ASK_GUARD, settings).takeMessage(visitorHash);
   if (gate.state !== "ok") return { kind: "refused", why: gate.state };

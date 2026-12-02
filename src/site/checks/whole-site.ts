@@ -29,6 +29,7 @@ import {
   isWebAddress,
 } from "./formats.ts";
 import { checkHistoryMarks, checkHistoryRepos } from "./history.ts";
+import { checkTurnstile } from "./turnstile.ts";
 import type { ProblemUnless } from "./reporting.ts";
 
 type SiteCheck = (site: Site, problemUnless: ProblemUnless) => void;
@@ -306,6 +307,7 @@ export const SITE_CHECKS: SiteCheck[] = [
   checkAskRunsOnItsHost,
   checkAnalyticsHost,
   checkContactForm,
+  checkTurnstile,
   checkViewer,
   checkActivityNamesAPlace,
   checkHistoryMarks,

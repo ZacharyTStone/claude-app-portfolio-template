@@ -5,7 +5,13 @@
    binding and AskGuard are stood in for. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONTACT_NOTE_IDS, MAX_CONTACT_BYTES, MAX_MESSAGE_LENGTH } from "../../src/contracts/contact.ts";
+import {
+  CONTACT_FIELDS,
+  CONTACT_NOTE_IDS,
+  MAX_CONTACT_BYTES,
+  MAX_MESSAGE_LENGTH,
+} from "../../src/contracts/contact.ts";
+import { TURNSTILE_FIELD, TURNSTILE_SITEVERIFY } from "../../src/contracts/turnstile.ts";
 import { HTTP_STATUS } from "../../src/worker/lib/http.ts";
 import { VISITOR_ADDRESS_HEADER } from "../../src/worker/lib/visitor.ts";
 import { SETTINGS } from "../../src/worker/settings.ts";
@@ -298,4 +304,38 @@ test("nothing a visitor sent, nor their address or its hash, is ever logged, wha
     [],
   );
   assert.ok(lines.length >= 20, "every outcome was logged");
+});
+
+/** A message as the page's script sends it on a site with Turnstile: the
+    form's fields and the token. */
+const withToken = (token: string): Request => {
+  const plain = contactRequest(FILLED_IN, { json: true });
+  const body = new URLSearchParams([
+    ...Object.entries(FILLED_IN).map(([field, value]) => [CONTACT_FIELDS[field as keyof Fields], value]),
+    [TURNSTILE_FIELD, token],
+  ]);
+  return new Request(plain.url, { method: "POST", headers: plain.headers, body: body.toString() });
+};
+
+const TURNSTILE = { TURNSTILE_SECRET_KEY: "0x4AAAAAAAthe-site-secret" };
+
+test("with Turnstile, a message without a token is sent nothing, counted nowhere, and told it failed", async () => {
+  const { post, sent, guard, logged } = contactStubs({ vars: TURNSTILE });
+  const response = await post(FILLED_IN, { json: true });
+  assert.deepEqual([response.status, await response.json()], [HTTP_STATUS.forbidden, { sent: false }]);
+  assert.deepEqual([sent.length, guard.requests.length], [0, 0]);
+  assert.deepEqual(logged, [{ contact: "refused", why: "unverified" }]);
+});
+
+test("with Turnstile, a message whose token Cloudflare says is good is sent", async () => {
+  const { send, sent, asked } = contactStubs({ vars: TURNSTILE, api: { status: 200, json: { success: true } } });
+  const response = await send(withToken("a-good-token"));
+  assert.deepEqual(await response.json(), { sent: true });
+  assert.deepEqual([sent.length, asked.map(({ address }) => address)], [1, [TURNSTILE_SITEVERIFY]]);
+});
+
+test("with Turnstile, a message whose token Cloudflare turns down isn't sent", async () => {
+  const { send, sent } = contactStubs({ vars: TURNSTILE, api: { status: 200, json: { success: false } } });
+  assert.deepEqual(await (await send(withToken("a-used-token"))).json(), { sent: false });
+  assert.equal(sent.length, 0);
 });

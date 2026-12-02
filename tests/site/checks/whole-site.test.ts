@@ -358,6 +358,28 @@ for (const host of HOSTS.filter((other) => other !== "cloudflare")) {
   });
 }
 
+const SITE_KEY = "0x4AAAAAAABkMYinukE8nzYS";
+
+test("Turnstile, with a site key, guards Ask or the contact form on Cloudflare", () => {
+  assert.deepEqual(problemsIn(sampleConfig({ turnstile: { siteKey: SITE_KEY } })), []);
+  assert.deepEqual(problemsIn(sampleConfig({ turnstile: { siteKey: "1x00000000000000000000AA" } })), []);
+});
+
+test("Turnstile needs a site key as Cloudflare writes one, something to guard, and Cloudflare", () => {
+  assert.deepEqual(problemsIn(sampleConfig({ turnstile: { siteKey: "my-key" } })), [
+    `turnstile.siteKey is "my-key", which isn't a Turnstile site key: copy it from the widget in Cloudflare's dashboard, like "0x4AAAAAAA…" (docs/security.md#turnstile)`,
+  ]);
+  assert.deepEqual(
+    problemsIn(sampleConfig({ ask: undefined, contactForm: undefined, turnstile: { siteKey: SITE_KEY } })),
+    [
+      `turnstile guards Ask and the contact form, but the site has neither: remove turnstile, or turn one on (docs/security.md#turnstile)`,
+    ],
+  );
+  assert.deepEqual(problemsIn(sampleConfig({ ask: undefined, host: "netlify", turnstile: { siteKey: SITE_KEY } })), [
+    `turnstile needs Cloudflare Workers, whose Worker (src/worker) checks each token, but host is "netlify": remove turnstile, or set host to "cloudflare" (docs/security.md#turnstile)`,
+  ]);
+});
+
 test("the contact form runs where Cloudflare's Worker or Netlify Forms takes its messages", () => {
   for (const host of [undefined, "cloudflare", "netlify"] as const) {
     assert.deepEqual(problemsIn(sampleConfig({ ask: undefined, contactForm: { tab: "about" }, host })), [], host);

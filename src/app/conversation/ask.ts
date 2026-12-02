@@ -2,6 +2,8 @@
    what it says), checked here, not trusted. Once it says the visitor is
    blocked or out of questions, this browser tab stops asking. */
 import type { AskResponse, AskTurn } from "../../contracts/ask.ts";
+import { TURNSTILE_HEADER } from "../../contracts/turnstile.ts";
+import { humanToken } from "../human-check.ts";
 import { lockFor, lockedResponse, parseAskResponse } from "./ask-response.ts";
 import { askRequestFor } from "./follow-up.ts";
 import { session } from "../lib/storage.ts";
@@ -19,9 +21,10 @@ export async function ask(question: string, earlier: readonly AskTurn[]): Promis
   if (locked) return locked;
   const request = askRequestFor(question, root.lang, earlier);
   try {
+    const token = await humanToken();
     const response = await fetch(askUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(token ? { [TURNSTILE_HEADER]: token } : {}) },
       body: JSON.stringify(request),
       credentials: "omit",
       signal: AbortSignal.timeout(ASK_TIMEOUT_MS),

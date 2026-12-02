@@ -20,13 +20,15 @@ const EVERY_PATH = "/*";
 /** What the site's policy allows beyond its own files: /ask when Ask is
     on, the contact form's post when it's on, frames from the sites its
     viewer shows, frames of its own pages of its posts, when its viewer
-    shows those, and Cloudflare Web Analytics' beacon, with `analytics`. */
+    shows those, Cloudflare Web Analytics' beacon, with `analytics`, and Turnstile's
+    script and frame, with `turnstile`. */
 const policyOptions = ({ config }: Site): PolicyOptions => ({
   ask: Boolean(config.ask),
   contactForm: Boolean(config.contactForm),
   frames: frameOrigins(config.viewer),
   ownFrames: Boolean(config.writing?.viewer),
   analytics: config.analytics === "cloudflare",
+  turnstile: Boolean(config.turnstile),
 });
 
 /** Null for a host that doesn't read one. */

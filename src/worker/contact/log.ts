@@ -13,7 +13,8 @@ export type ContactLogLine = {
       sent) or "error". */
   contact: "sent" | "trapped" | "invalid" | "refused" | "error";
   /** With "invalid": which field wasn't, "email" or "message". With
-      "refused": the limit it was turned away at, or "down". */
+      "refused": the limit it was turned away at, "down", or "unverified"
+      (Turnstile's token was missing or not good). */
   why?: string;
   /** With "error": the email binding's code for it
       ("E_SENDER_NOT_VERIFIED"), a sender's API's ("validation_error",

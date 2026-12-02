@@ -8,6 +8,7 @@ import { SCRIPT_STRING_NAMES, SCRIPT_STRING_ATTRIBUTES } from "../config/strings
 import { DATA } from "../contracts/page-attributes.ts";
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { PAGE_IDS } from "../contracts/page-ids.ts";
+import { TURNSTILE_SCRIPT } from "../contracts/turnstile.ts";
 import { site } from "../site/current.ts";
 import { scriptJson } from "../site/json.ts";
 import type { PortfolioPage } from "../site/pages.ts";
@@ -36,6 +37,8 @@ for (const key of SCRIPT_STRING_NAMES) {
   if (wording !== undefined) scriptAttributes[SCRIPT_STRING_ATTRIBUTES[key]] = wording;
 }
 if (site.config.ask) scriptAttributes[DATA.ask] = site.link(ASK_PATH);
+const { turnstile } = site.config;
+if (turnstile) scriptAttributes[DATA.turnstile] = turnstile.siteKey;
 // Where the script finds the language's tabs' pages, and what the home screen's window is called.
 scriptAttributes[DATA.home] = site.pagePath(code);
 scriptAttributes[DATA.homeTitle] = language.meta.title;
@@ -43,6 +46,8 @@ scriptAttributes[DATA.homeTitle] = language.meta.title;
 
 <Document lang={code} dir={language.dir} preload={language.meta.preload} bodyAttributes={scriptAttributes}>
   <PageMeta slot="head" head={head} />
+  {/* Cloudflare's, loaded as it is: Turnstile's check (src/app/human-check.ts). */}
+  {turnstile && <script slot="head" src={TURNSTILE_SCRIPT} async defer />}
 
   <a class={PAGE_CLASSES.skip} href={`#${PAGE_IDS.main}`} data-js-only>
     {strings.skip}

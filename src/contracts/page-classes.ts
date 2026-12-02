@@ -216,6 +216,8 @@ const ADDED_BY_THE_SCRIPT = {
   submenu: "submenu",
   below: "below",
   above: "above",
+  /** Where Turnstile shows a check, on the rare visit it needs one. */
+  humanCheck: "human-check",
   /** The toast, and the toast while it shows. */
   toast: "toast",
   show: "show",
