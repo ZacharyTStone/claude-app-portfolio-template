@@ -144,12 +144,21 @@ function limitReminder(asked: QuestionWith<"limited">): Element[] {
   return [make("div", { class: PAGE_CLASSES.answer }, reminder)];
 }
 
+/** The reply to the question /ask found inappropriate: a word about it,
+    and none of the ways to reach the owner. A later question from a
+    visitor already blocked gets "Something else", with no message. */
+function unkindReply(asked: QuestionWith<"blocked">): Element[] {
+  if (!asked.outcome.isRemoved) return somethingElse(asked);
+  const word = make("p", {}, ...rich(words.askUnkind, linkOnPage));
+  return [make("div", { class: PAGE_CLASSES.answer }, word)];
+}
+
 const REPLY_TO_A_QUESTION: ByOutcome<Element[]> = {
   unasked: somethingElse,
   answered: sitesAnswer,
   replied: madeReply,
   unanswered: somethingElse,
-  blocked: somethingElse,
+  blocked: unkindReply,
   limited: limitReminder,
 };
 

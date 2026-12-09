@@ -46,6 +46,7 @@ export const ENGLISH_STRINGS: Required<Strings> = {
   resize: "Resize the tabs",
   askFrom: "From the {tab} tab",
   askRemoved: "Question removed",
+  askUnkind: "Hey, that’s not very nice! Asking is off for a while. Everything else is in the tabs.",
   askLimited:
     "That’s the limit for today. Asking runs on a free service, so it’s capped at {limit} questions a day. Everything else is in the tabs.",
   askLeft: "Heads up: asking runs on a free service, so it’s capped per day: {n} left today.",

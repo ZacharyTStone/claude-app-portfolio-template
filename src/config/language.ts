@@ -212,8 +212,8 @@ export type Account = {
   upgrade: {
     /** What the row says: "Upgrade to Pro". */
     label: string;
-    /** The badge on its right: "Hire me". */
-    hire: string;
+    /** The badge on its right: "Hire me". Leave it out for no badge. */
+    hire?: string;
     /** The id of the thread it opens. */
     tab: string;
   };

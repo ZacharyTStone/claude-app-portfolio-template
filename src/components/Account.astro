@@ -91,7 +91,7 @@ const goodbyeWording = {
     )}
     <a class="icon i-bolt" role="menuitem" href={tabHref(site, pageLanguage, upgrade.tab)}>
       {upgrade.label}
-      <span class={`${PAGE_CLASSES.rowMeta} pro`}>{upgrade.hire}</span>
+      {upgrade.hire && <span class={`${PAGE_CLASSES.rowMeta} pro`}>{upgrade.hire}</span>}
     </a>
     {github && (
       <a role="menuitem" href={github} {...newTabAttributes(github)}>
