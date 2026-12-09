@@ -8,8 +8,9 @@ import { withPlainCharacters } from "../text/words.ts";
     - long: it's longer than a question may be or on more than one line,
       or the model ran out of room before it had finished;
     - same: it has the question's own words, so there's nothing to send;
-    - added: it has a word that isn't the question's, a word for "you", or
-      the form a verb of the question's takes with "you";
+    - added: it has a word that isn't the question's, a word for "you",
+      the form a verb of the question's takes with "you", or a word of the
+      question's with its spelling fixed;
     - dropped: it's missing a word of the question's that isn't a word for
       the owner;
     - moved: its words aren't in the question's order ("Is Sam better than
@@ -107,7 +108,43 @@ const isSecondPerson = (word: string | undefined): boolean => word !== undefined
 const mayPutIn = (written: string[], index: number): boolean =>
   isSecondPerson(written[index]) || (isEnding(written[index]) && isSecondPerson(written[index - 1]));
 
-const saysTheSame = (asked: string, written: string): boolean => asked === written || isYouFormOf(written, asked);
+/** The shortest word whose spelling a rewrite may fix. */
+const MIN_FIXED_LENGTH = 5;
+
+const LETTERS_ONLY = /^\p{L}+$/u;
+
+// Whether `longer` is `shorter` with one letter put in ("pineapple" for
+// "pinapple").
+function isOneLetterMore(shorter: string, longer: string): boolean {
+  if (longer.length !== shorter.length + 1) return false;
+  const at = [...shorter].findIndex((letter, index) => letter !== longer[index]);
+  return at === -1 || shorter.slice(at) === longer.slice(at + 1);
+}
+
+// Whether the two differ in one letter, or in two letters next to each other
+// that change places ("recieve" and "receive").
+function isOneLetterOff(asked: string, written: string): boolean {
+  if (asked.length !== written.length) return false;
+  const differ = [...asked].flatMap((letter, index) => (letter === written[index] ? [] : [index]));
+  if (differ.length === 1) return true;
+  const [first = 0, second = 0] = differ;
+  return (
+    differ.length === 2 && second === first + 1 && asked[first] === written[second] && asked[second] === written[first]
+  );
+}
+
+/** Whether `written` is `asked` with its spelling fixed: a word of five
+    letters or more, starting with the same letter, one letter put in, left
+    out, changed or swapped with the next ("pinapple" written "pineapple"). */
+function isSpellingFixed(asked: string, written: string): boolean {
+  const words = [asked, written];
+  if (words.some((word) => word.length < MIN_FIXED_LENGTH || !LETTERS_ONLY.test(word))) return false;
+  if (asked[0] !== written[0]) return false;
+  return isOneLetterOff(asked, written) || isOneLetterMore(asked, written) || isOneLetterMore(written, asked);
+}
+
+const saysTheSame = (asked: string, written: string): boolean =>
+  asked === written || isYouFormOf(written, asked) || isSpellingFixed(asked, written);
 
 const addedWords = (asked: string[], written: string[]): string[] =>
   written.filter(

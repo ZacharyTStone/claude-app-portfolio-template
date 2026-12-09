@@ -156,6 +156,29 @@ refused("added", "but a mark inside a word, or one that's part of a name, is: C+
   ["Does Alex know test-ing?", "Do you know testing?"],
 ]);
 
+mayBeUsed(
+  "a word of five letters or more may have its spelling fixed: one letter put in, left out, changed or swapped",
+  [
+    ["does he like pinapple?", "do you like pineapple?"],
+    ["Does Alex know typescrypt?", "Do you know typescript?"],
+    ["Does Alex know Kubernettes?", "Do you know Kubernetes?"],
+    ["Did he recieve the award?", "Did you receive the award?"],
+  ],
+);
+
+refused(
+  "added",
+  "but not a short word, a number, or one that starts with another letter or is more than a letter off",
+  [
+    ["Does Alex know Vue?", "Do you know Vite?"],
+    ["Does Alex know Rust?", "Do you know Rest?"],
+    ["Has Alex worked 12345 hours?", "Have you worked 12346 hours?"],
+    ["Does Alex like apples?", "Do you like maples?"],
+    ["Does Alex know testing?", "Do you know resting?"],
+    ["Does Alex know typescrypt?", "Do you know JavaScript?"],
+  ],
+);
+
 refused("added", "a rewrite with a word the question doesn't have may not be used", [
   ["Does Alex know testing?", "Hi Alex! Do you know testing?"],
   ["What is his email?", "Hi, what is your email?"],

@@ -276,6 +276,10 @@ export const SCRIPT_STRING_ATTRIBUTES = {
   askFrom: "data-ask-from",
   /** What replaces a question /ask found inappropriate: "Question removed". */
   askRemoved: "data-ask-removed",
+  /** The reply to a question /ask found inappropriate, in place of the way
+      to reach the owner. It's Markdown, so it can link to a tab: "Hey,
+      that’s not very nice! …" */
+  askUnkind: "data-ask-unkind",
   /** The reply past a visitor's questions for the day, with {limit} for
       how many that is. It's Markdown, so it can link to a tab. */
   askLimited: "data-ask-limited",

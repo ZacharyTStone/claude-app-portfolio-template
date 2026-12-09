@@ -75,7 +75,8 @@ offers, and on a site with the
 form, which the reply's first link opens. One more small call
 says it to you ("Do you…?" for "Does Alex…?"), and its wording is used
 only if the Worker finds it the same question, give or take who it is
-about; otherwise the question goes in as it was typed.
+about and a spelling fixed in a word of five letters or more ("pinapple"
+written "pineapple"); otherwise the question goes in as it was typed.
 
 ### What isn't checked
 
@@ -110,9 +111,12 @@ Before either model, a question with a word no question about someone
 needs (an obscenity, a sexual word or a slur, in English or Japanese:
 `src/worker/ask/crude.ts`) is turned away at once, at no cost: a crude
 word on its own can pass Llama Guard, which looks for harm. Then two
-models read every question. The picker flags a rude one, a crude or
-sexual word on its own, or one that tries to give it other orders, and
-Llama Guard reads each question too. Any of these blocks that visitor's
+models read every question. The picker flags a rude one (one that mocks or puts you down
+included, though a fair question about your weaknesses isn't), a crude
+or sexual word on its own, or one that tries to give it other orders,
+and Llama Guard reads each question too. The page replies to a question
+turned away with `askUnkind` ("Hey, that’s not very nice! …") in place of
+the ways to reach you. Any of these blocks that visitor's
 address from Ask for an hour
 (`ASK_BLOCK_HOURS`), or until midnight UTC if that comes first: an
 address can be a whole office's, and a model can be wrong about a

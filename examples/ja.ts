@@ -503,6 +503,7 @@ export default function japanese(me: SampleFacts): Language {
       askFrom: "「{tab}」タブより",
       askFromPersonal: "「{tab}」より",
       askRemoved: "質問は削除されました",
+      askUnkind: "ちょっと、それはあまり優しくないですね！質問はしばらくお休みです。ほかのことはタブからどうぞ。",
       askLimited: `今日の質問はここまでです。無料のサービスで動いているため、1日{limit}問までになっています。${ja.first}のことはタブからすべてご覧いただけます。連絡方法は[連絡先](#contact)をどうぞ。`,
       askLeft: "お知らせ：無料のサービスで動いているため、質問は1日の上限があります。今日はあと{n}問です。",
     },
