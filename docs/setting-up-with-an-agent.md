@@ -100,6 +100,7 @@ says what it needs:
 | Feature                                               | Needs                                                      | Guide                               |
 | ----------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------- |
 | A resume or document opening beside the chat          | A Google Doc anyone with the link can view                 | [The viewer](content.md#the-viewer) |
+| Claude FM, a stream of music a visitor can turn on    | Nothing, but the visitor's browser then loads from YouTube | [Claude FM](content.md#claude-fm)   |
 | A Writing tab listing their posts                     | Their Qiita, Zenn, DEV, note, Medium or blog feed          | [Writing](writing.md)               |
 | Their recent public repos in the panel                | A GitHub, GitLab or Codeberg name                          | [Activity](activity.md)             |
 | Their GitHub history: stats, calendar, languages      | A read-only GitHub token on the host, for the history only | [GitHub history](github-history.md) |

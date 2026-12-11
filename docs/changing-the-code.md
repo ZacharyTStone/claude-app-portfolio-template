@@ -204,7 +204,7 @@ name"` one test, `--project=site` one site. `--ui` or `--debug` lets you
   (`firstThread`, `secondThread`, each with its page's `path`), `words`,
   `questions`, `languages` and the rest, read from the built page; any
   tab's page is `site.pathOf()` its id.
-- **A part only some sites have is a fixture**: `viewerLink`,
+- **A part only some sites have is a fixture**: `viewerLink`, `claudeFm`,
   `playedPicture`, `movingPicture`, `comingIntoView`, `otherThread`,
   `clock`, `startingPrompt`, `personalAnswer`, `foldingGroup`,
   `contactForm`, `writingTab`, `postInViewer`, `panelActivity`,

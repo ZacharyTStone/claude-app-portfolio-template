@@ -110,6 +110,13 @@ export type SiteConfig = {
       when it first shows, and marks it with your name and each language's
       home.place. Leave out for none. */
   globe?: Globe;
+  /** Claude FM, a live stream of music on YouTube: a row in the account
+      menu turns it on, and YouTube's player shows in a block of the
+      details panel, on a screen wide enough for the panel. Nothing loads
+      from YouTube until a visitor turns it on (docs/content.md). Each
+      language then needs strings.claudeFmAbout (English has it). Leave
+      out for none. */
+  claudeFm?: boolean;
   /** llms.txt, the site as plain text for a model reading it on someone's
       behalf. The build adds the panel's links, how to reach you, and every
       question with its answer, in the main language. */

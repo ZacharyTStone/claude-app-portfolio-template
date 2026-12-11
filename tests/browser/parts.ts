@@ -1,6 +1,7 @@
 /* Parts of the page that more than one file of checks looks for, made of
    the page's own names (src/contracts/page-selectors.ts). */
 import type { Locator, Page } from "@playwright/test";
+import { CLAUDE_FM } from "../../src/contracts/claude-fm.ts";
 import { SEPARATOR } from "../../src/contracts/tab-pages.ts";
 import { ACTIVITY_SECTION } from "../../src/config/activity.ts";
 import { CHATS_GROUP, groupId, ID_PREFIX, panelId } from "../../src/contracts/page-ids.ts";
@@ -40,10 +41,14 @@ export const CHAT_ROWS = `${CHATS_HEADING} + ul a`;
     reply by this link. */
 export const EMAIL_LINK = ATTRIBUTE.emailBody;
 
-/** The details panel's sections, in the order the page has them. */
-export const PANEL_SECTIONS = `${ID.panel} > section`;
+/** The details panel's sections that show, in the order the page has
+    them: Claude FM's block is hidden until the stream is on. */
+export const PANEL_SECTIONS = `${ID.panel} > section:not([hidden])`;
 /** The panel's activity, the section the build adds after the config's. */
 export const ACTIVITY_IN_THE_PANEL = `${ID.panel} > section[aria-labelledby="${panelId(ACTIVITY_SECTION)}"]`;
+
+/** Claude FM's block in the panel, there on a site with `claudeFm`. */
+export const CLAUDE_FM_IN_THE_PANEL = `${ID.panel} > section[aria-labelledby="${panelId(CLAUDE_FM.section)}"]`;
 
 /** The panel's Context, the config's section. */
 export const CONTEXT_IN_THE_PANEL = `${ID.panel} > section[aria-labelledby="${panelId("context")}"]`;

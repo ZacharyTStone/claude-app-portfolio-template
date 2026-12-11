@@ -93,6 +93,11 @@ export default {
   // (each language's home.place): "A globe on the home screen" in
   // docs/content.md has those.
   globe: { here: me.city },
+  // Claude FM (optional): a row in the account menu that plays Anthropic's
+  // live stream of music, in YouTube's player, in a block of the details
+  // panel. Nothing loads from YouTube until a visitor turns it on. Remove
+  // this line for none ("Claude FM" in docs/content.md).
+  claudeFm: true,
   // GitHub history (optional): your whole history of contributions on
   // GitHub, which an answer shows in parts, each a block where it fits:
   // { github: "stats" }, "calendar", "languages" and "rhythm" (the Skills

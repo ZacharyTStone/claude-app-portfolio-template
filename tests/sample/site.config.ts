@@ -198,6 +198,7 @@ const config: SiteConfig = {
   contactForm: { tab: "about" },
   // Sam's notes open in the viewer, at the address that shows them in a frame.
   viewer: { [notes.href]: notes.inFrame },
+  claudeFm: true,
   // Its posts are made up, on Qiita, Zenn and note: the tests' builds read
   // them from writing.json. Each Qiita post opens in the viewer too, as a
   // page of the site's own, and each in another language than the page's
