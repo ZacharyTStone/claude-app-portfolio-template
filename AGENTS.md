@@ -93,7 +93,8 @@ call anything done, run `npm run verify`.
 - **Nothing inline, and no HTML from strings in the browser.** The
   Content-Security-Policy allows only the site's own files (and, on a site
   with a `viewer`, frames from the sites it lists, and of its own pages
-  of its posts if its viewer shows those) and requires Trusted
+  of its posts if its viewer shows those; on one with `claudeFm`, a frame
+  of YouTube's player) and requires Trusted
   Types with no policy. So a component has no `style` attribute, no
   `<style>`, no `is:inline`, and no `<script>` or `set:html` but the three
   in the page: the one that brings in `src/app/` and the two JSON data
@@ -146,7 +147,7 @@ call anything done, run `npm run verify`.
 | Before you… | Read |
 | --- | --- |
 | set up a new site for its owner, from the sample | `docs/setting-up-with-an-agent.md` |
-| change what the site says: a thread, an answer, a picture, a link, the viewer | `docs/content.md` |
+| change what the site says: a thread, an answer, a picture, a link, the viewer, Claude FM | `docs/content.md` |
 | add a language, or change Japanese text | `docs/languages.md` |
 | draw or change a diagram | `docs/diagrams.md` |
 | show your GitHub history in an answer: its stats, calendar, languages or rhythm | `docs/github-history.md` |

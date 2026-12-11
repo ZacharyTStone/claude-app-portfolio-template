@@ -13,7 +13,9 @@ move. A globe behind the home screen turns to your city as the page
 opens and marks it, and an answer sent into a chat comes in a word at a
 time, as a model's does. A link you choose, such as
 a resume in Google Docs, can open in a viewer beside the conversation
-instead of a new tab. Each tab has a page of its own (`/about/`), so a
+instead of a new tab. A row in the account menu can play Claude FM,
+Anthropic's live stream of music on YouTube, in a block of the details
+panel. Each tab has a page of its own (`/about/`), so a
 link to one opens on it and previews as it.
 A Writing tab can list your posts from Qiita, Zenn, DEV, note, Medium,
 Substack, Hatena Blog or any blog's feed, fetched as the site builds, with
@@ -128,7 +130,7 @@ your config, README, pictures, diagrams or `src/styles/site.css`:
 | To…                                                                                                                       | Read                                                                   |
 | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | set the site up with an AI agent that asks you about yourself                                                             | [Setting up with an AI agent](docs/setting-up-with-an-agent.md)        |
-| change what the site says: threads, answers, pictures, the viewer                                                         | [What the site says](docs/content.md)                                  |
+| change what the site says: threads, answers, pictures, the viewer, Claude FM                                              | [What the site says](docs/content.md)                                  |
 | put it online, on Cloudflare or any static host                                                                           | [Deploying](docs/deploy.md)                                            |
 | add a language, or cut the Japanese fonts                                                                                 | [Languages and fonts](docs/languages.md)                               |
 | draw a diagram that moves                                                                                                 | [Diagrams](docs/diagrams.md)                                           |

@@ -39,14 +39,19 @@ export function tellPanelToggles(place: ParentNode): void {
     panel's own). While the viewer is in the panel's place, it brings the
     panel back instead. */
 function togglePanel(): void {
-  if (isViewerOpen()) {
-    closeViewer();
-    showPanel();
-  } else if (isPanelHidden()) showPanel();
+  if (isViewerOpen()) bringPanelBack();
+  else if (isPanelHidden()) showPanel();
   else hidePanel();
 }
 
 const isPanelHidden = (): boolean => shell.classList.contains(PAGE_CLASSES.noPanel);
+
+/** Shows the panel, in the viewer's place if the viewer has it: for what
+    shows in the panel (Claude FM's block). */
+export function bringPanelBack(): void {
+  closeViewer();
+  showPanel();
+}
 
 function showPanel(): void {
   shell.classList.remove(PAGE_CLASSES.noPanel);

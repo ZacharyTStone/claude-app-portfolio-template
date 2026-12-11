@@ -62,6 +62,7 @@ export const ENGLISH_STRINGS: Required<Strings> = {
   writingLikes: "likes",
   writingTranslation: "Read it in English, machine-translated from {language} by Google",
   activityTitle: "Recent public repos",
+  claudeFmAbout: "A YouTube live stream hosted by Anthropic’s official Claude account.",
   historyContributions: "Contributions",
   historySince: "Since",
   historyStreak: "Longest streak",

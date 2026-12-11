@@ -103,7 +103,7 @@ testEachProblem([
   },
   {
     wrong:
-      "a language other than English with no strings at all, on a site with a viewer, a picture that moves, the contact form, a Writing tab with posts on Zenn and links to their translations, activity in the panel and a GitHub history",
+      "a language other than English with no strings at all, on a site with a viewer, a picture that moves, the contact form, a Writing tab with posts on Zenn and links to their translations, activity in the panel, Claude FM and a GitHub history",
     change: inFrench((french) => delete french.strings),
     problems: [
       ...[...PAGE_STRING_NAMES, ...REQUIRED_SCRIPT_STRING_NAMES].map(
@@ -119,6 +119,7 @@ testEachProblem([
       "fr: strings.writingLikes is missing (writing.zenn needs it)",
       "fr: strings.writingTranslation is missing (writing.translate needs it)",
       ...ACTIVITY_STRING_NAMES.map((name) => `fr: strings.${name} is missing (activity needs it)`),
+      "fr: strings.claudeFmAbout is missing (claudeFm needs it)",
       ...HISTORY_STRING_NAMES.map((name) => `fr: strings.${name} is missing (githubHistory needs it)`),
       ...HISTORY_REPO_STRING_NAMES.map((name) => `fr: strings.${name} is missing (githubHistory.repos needs it)`),
     ],
@@ -152,6 +153,11 @@ testEachProblem([
     wrong: "the note on private work without {n}",
     change: inEveryLanguage((language) => (statedStrings(language).historyPrivate = "Some are private.")),
     problems: inBothLanguages("strings.historyPrivate should have {n} in it, where the page writes the number"),
+  },
+  {
+    wrong: "Claude FM without the line under its player, in a language other than English",
+    change: inFrench((french) => delete statedStrings(french).claudeFmAbout),
+    problems: ["fr: strings.claudeFmAbout is missing (claudeFm needs it)"],
   },
   {
     wrong: "the panel's activity without its heading, in a language other than English",
@@ -222,6 +228,12 @@ test("a site without a Writing tab needs no words for one", () => {
   const withoutWriting = sampleConfig({ writing: undefined });
   for (const name of WRITING_STRING_NAMES) delete statedStrings(languageOf(withoutWriting, "fr"))[name];
   assert.deepEqual(problemsIn(withoutWriting), []);
+});
+
+test("a site without Claude FM needs no words for it", () => {
+  const withoutClaudeFm = sampleConfig({ claudeFm: undefined });
+  delete statedStrings(languageOf(withoutClaudeFm, "fr")).claudeFmAbout;
+  assert.deepEqual(problemsIn(withoutClaudeFm), []);
 });
 
 test("a site without activity in its panel needs no words for it", () => {

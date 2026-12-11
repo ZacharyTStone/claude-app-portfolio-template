@@ -4,6 +4,7 @@
    browser checks serve the pages with exactly these. */
 
 import type { Hsts } from "../config/site-config.ts";
+import { CLAUDE_FM } from "../contracts/claude-fm.ts";
 import { TURNSTILE_ORIGIN } from "../contracts/turnstile.ts";
 
 /** What a site's policy depends on. */
@@ -19,6 +20,9 @@ export type PolicyOptions = {
       config's writing.viewer): the pages may frame the site itself, and be
       framed by it and by no other site. */
   ownFrames?: boolean;
+  /** Claude FM is on (the config's `claudeFm`): the pages may show
+      YouTube's player in a frame. */
+  claudeFm?: boolean;
   /** Cloudflare Web Analytics adds its beacon to the pages (the config's
       `analytics`): the pages may load that one script's host, and send
       what it measures to the site itself. */
@@ -52,10 +56,12 @@ export function frameOrigins(viewer: Record<string, string> = {}): string[] {
 }
 
 /** Where the pages' frames may come from: the site itself, for its own
-    pages of its posts, the sites its viewer names, and Turnstile's check. */
-const frameSources = ({ frames = [], ownFrames, turnstile }: PolicyOptions): string[] => [
+    pages of its posts, the sites its viewer names, YouTube's player for
+    Claude FM, and Turnstile's check. */
+const frameSources = ({ frames = [], ownFrames, claudeFm, turnstile }: PolicyOptions): string[] => [
   ...(ownFrames ? ["'self'"] : []),
-  ...frames,
+  // Once each: a viewer may name the player's site too.
+  ...new Set([...frames, ...(claudeFm ? [CLAUDE_FM.origin] : [])]),
   ...(turnstile ? [TURNSTILE_ORIGIN] : []),
 ];
 
@@ -69,7 +75,8 @@ const fetchesFromItself = ({ ask, contactForm, analytics }: PolicyOptions): bool
     required, so no script can turn a string into markup. A site with a
     viewer may also show pages from the sites its viewer names, in a frame,
     and its own pages of its posts if its viewer shows those: only then may
-    a page be framed at all, and by the site itself alone. One with the
+    a page be framed at all, and by the site itself alone. One with
+    Claude FM may show YouTube's player in a frame. One with the
     contact form may post a form, to itself. One with Cloudflare Web
     Analytics may load its beacon from Cloudflare, and one with Turnstile
     its script and its check's frame, and nothing inline.
@@ -88,7 +95,8 @@ export function contentSecurityPolicy(options: PolicyOptions & { meta?: boolean 
     // The page sends only to /ask, /contact and Web Analytics' /cdn-cgi/rum,
     // on the site's own domain, and only when each is on.
     ...(fetchesFromItself(options) ? ["connect-src 'self'"] : []),
-    // Frames only for the viewer, from the sites it names, and Turnstile's.
+    // Frames only for the viewer, from the sites it names, Claude FM's
+    // player and Turnstile's.
     ...(frames.length ? [`frame-src ${frames.join(" ")}`] : []),
     "base-uri 'none'",
     // The one form a page may post is the contact form, to the site itself.

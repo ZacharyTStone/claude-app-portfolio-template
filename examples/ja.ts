@@ -484,6 +484,8 @@ export default function japanese(me: SampleFacts): Language {
       writingTranslation: "日本語で読む（Googleによる{language}からの機械翻訳）",
       // With `activity` in site.config.ts: the panel's activity.
       activityTitle: "最近の公開リポジトリ",
+      // With `claudeFm` in site.config.ts: under YouTube's player.
+      claudeFmAbout: "Anthropic公式のClaudeアカウントによるYouTubeライブ配信です。",
       // With `githubHistory` in site.config.ts: the parts of the history.
       historyContributions: "コントリビューション",
       historySince: "活動開始",

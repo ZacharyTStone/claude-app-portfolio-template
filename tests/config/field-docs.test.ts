@@ -8,6 +8,7 @@ import { test } from "node:test";
 import ts from "typescript";
 import {
   ACTIVITY_STRING_NAMES,
+  CLAUDE_FM_STRING_NAMES,
   ASK_FORM_STRING_NAMES,
   CONTACT_FORM_STRING_NAMES,
   EMPTY_WRITING_STRING_NAMES,
@@ -129,6 +130,7 @@ test("the lists of the strings' names have every string the type has, and no oth
     ...WRITING_LIKES_STRING_NAMES,
     ...WRITING_TRANSLATION_STRING_NAMES,
     ...ACTIVITY_STRING_NAMES,
+    ...CLAUDE_FM_STRING_NAMES,
     ...HISTORY_STRING_NAMES,
     ...HISTORY_REPO_STRING_NAMES,
     ...SCRIPT_STRING_NAMES,

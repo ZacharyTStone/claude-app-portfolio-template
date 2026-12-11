@@ -7,11 +7,13 @@ import { panelId, type PanelSectionName } from "../contracts/page-ids.ts";
 interface Props {
   name: PanelSectionName;
   title: string;
+  /** For a section the script shows: Claude FM's block, while it's on. */
+  hidden?: boolean;
 }
-const { name, title } = Astro.props;
+const { name, title, hidden = false } = Astro.props;
 ---
 
-<section aria-labelledby={panelId(name)}>
+<section aria-labelledby={panelId(name)} hidden={hidden}>
   <h2 class={PAGE_CLASSES.iconAfter} id={panelId(name)}>
     {title}
   </h2>

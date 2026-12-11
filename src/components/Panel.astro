@@ -1,5 +1,6 @@
 ---
 import { ACTIVITY_SECTION } from "../config/activity.ts";
+import { CLAUDE_FM } from "../contracts/claude-fm.ts";
 import { DATA } from "../contracts/page-attributes.ts";
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { PAGE_IDS } from "../contracts/page-ids.ts";
@@ -29,7 +30,7 @@ const sectionsOfRows = SECTIONS_OF_ROWS_IN_ORDER.flatMap((name) => {
 const gatheredLists = contextLists(site, code);
 // The activity the build fetched, after the config's own sections:
 // none on a site without `activity`, or with no recent public pushes.
-const { activity, timezone } = site.config;
+const { activity, claudeFm, timezone } = site.config;
 const activityRowsHere = activity ? activityRows(site.repos, activity, code, timezone) : [];
 ---
 
@@ -99,6 +100,17 @@ const activityRowsHere = activity ? activityRows(site.repos, activity, code, tim
           </li>
         ))}
       </ul>
+    </PanelSection>
+  )}
+  {/* Claude FM's block, which the script shows while the stream is on, with YouTube's player in its screen
+      (src/app/claude-fm.ts). What its heading folds is the one element after it, so the screen and the line
+      under it are in one <div>. */}
+  {claudeFm && (
+    <PanelSection name={CLAUDE_FM.section} title={CLAUDE_FM.name} hidden>
+      <div>
+        <div class={PAGE_CLASSES.fmScreen} />
+        <p class="fm-about">{strings.claudeFmAbout}</p>
+      </div>
     </PanelSection>
   )}
 </aside>

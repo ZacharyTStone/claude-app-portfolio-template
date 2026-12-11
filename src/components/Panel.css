@@ -25,7 +25,8 @@
   top: calc((var(--topbar-h) - var(--control)) / 2);
   right: 8px;
 }
-.panel section + section {
+/* A section after one that shows: a hidden one (Claude FM, while off) draws no line. */
+.panel section:not([hidden]) ~ section {
   border-top: 1px solid var(--line);
   margin-top: 14px;
   padding-top: 8px;
@@ -38,8 +39,8 @@
   padding: 5px 0;
   font: 435 14px/20px var(--sans);
 }
-/* The first is level with the top bar's buttons, as tall as theirs. */
-.panel section:first-of-type h2 {
+/* The first that shows is level with the top bar's buttons, as tall as theirs. */
+.panel :nth-child(1 of section:not([hidden])) h2 {
   height: var(--control);
   margin-block: calc((var(--topbar-h) - var(--control)) / 2) calc((var(--topbar-h) - var(--control)) / 2 + 2px);
   padding-block: 0;

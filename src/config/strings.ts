@@ -161,6 +161,18 @@ export type ActivityStrings = {
 /** Every name in ActivityStrings. */
 export const ACTIVITY_STRING_NAMES = ["activityTitle"] as const satisfies readonly (keyof ActivityStrings)[];
 
+/** The page's wording for Claude FM, on a site with `claudeFm`
+    (PART_STRINGS). Its name is the same in every language. */
+export type ClaudeFmStrings = {
+  /** Under YouTube's player, in its block of the details panel, what the
+      stream is: "A YouTube live stream hosted by Anthropic’s official
+      Claude account." */
+  claudeFmAbout: string;
+};
+
+/** Every name in ClaudeFmStrings. */
+export const CLAUDE_FM_STRING_NAMES = ["claudeFmAbout"] as const satisfies readonly (keyof ClaudeFmStrings)[];
+
 /** The page's wording for the parts of your GitHub history, on a site with
     `githubHistory` (PART_STRINGS). Numbers, days and months are the
     page's language's own, from the platform: none of them is here. */
@@ -311,8 +323,8 @@ export const SCRIPT_STRING_NAMES = Object.keys(SCRIPT_STRING_ATTRIBUTES) as Scri
     from Ask's reply), the Writing tab's (and its line for no posts, on a
     site whose tab is there before the first, its word for likes, on a
     site with posts from Zenn or DEV, and its link to a translation, on a
-    site with writing.translate), the panel's activity's own, the GitHub
-    history's, and its calendar's repos'. */
+    site with writing.translate), the panel's activity's own, Claude FM's,
+    the GitHub history's, and its calendar's repos'. */
 export const PART_STRINGS = {
   viewer: ["viewerOpen", "viewerClose"],
   movingPictures: ["play", "pause"],
@@ -323,6 +335,7 @@ export const PART_STRINGS = {
   writingLikes: WRITING_LIKES_STRING_NAMES,
   writingTranslation: WRITING_TRANSLATION_STRING_NAMES,
   activity: ACTIVITY_STRING_NAMES,
+  claudeFm: CLAUDE_FM_STRING_NAMES,
   githubHistory: HISTORY_STRING_NAMES,
   githubRepos: HISTORY_REPO_STRING_NAMES,
 } as const satisfies Record<
@@ -333,6 +346,7 @@ export const PART_STRINGS = {
     | keyof AskFormStrings
     | keyof WritingStrings
     | keyof ActivityStrings
+    | keyof ClaudeFmStrings
     | keyof HistoryStrings
     | keyof HistoryRepoStrings
   )[]
@@ -356,6 +370,7 @@ export type Strings = PageStrings &
   Partial<AskFormStrings> &
   Partial<WritingStrings> &
   Partial<ActivityStrings> &
+  Partial<ClaudeFmStrings> &
   Partial<HistoryStrings> &
   Partial<HistoryRepoStrings> &
   Omit<ScriptStrings, OptionalScriptStringName> &

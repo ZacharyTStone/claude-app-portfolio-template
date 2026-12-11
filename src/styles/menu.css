@@ -11,7 +11,8 @@
   font: 400 15px/22px var(--sans);
   text-align: left;
 }
-.pop [role="menuitem"] {
+/* A row, and a row that's ticked while what it turns on is on (role="menuitemcheckbox"). */
+.pop [role^="menuitem"] {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -26,11 +27,11 @@
   text-align: inherit;
   cursor: pointer;
 }
-.pop [role="menuitem"]:is(:hover, :focus-visible) {
+.pop [role^="menuitem"]:is(:hover, :focus-visible) {
   background: var(--row-hover);
   box-shadow: none;
 }
-.pop [role="menuitem"][aria-disabled="true"] {
+.pop [role^="menuitem"][aria-disabled="true"] {
   cursor: default;
   background: none;
 }
