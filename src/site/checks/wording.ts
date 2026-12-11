@@ -99,7 +99,6 @@ const checkPartWording: LanguageCheck = ({ site, language, problemUnless }) => {
     writingLikes: likesPart(site.config.writing),
     writingTranslation: { isOnTheSite: Boolean(site.config.writing?.translate), nameInProblem: "writing.translate" },
     activity: { isOnTheSite: Boolean(site.config.activity), nameInProblem: "activity" },
-    claudeFm: { isOnTheSite: Boolean(site.config.claudeFm), nameInProblem: "claudeFm" },
     githubHistory: { isOnTheSite: Boolean(site.config.githubHistory), nameInProblem: "githubHistory" },
     githubRepos: { isOnTheSite: Boolean(site.config.githubHistory?.repos), nameInProblem: "githubHistory.repos" },
   } satisfies Record<keyof typeof PART_STRINGS, OptionalPart>;

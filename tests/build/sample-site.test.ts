@@ -26,7 +26,6 @@ import {
 } from "../../src/site/files/writing-feed.ts";
 import { frameOrigins, REFERRER_POLICY } from "../../src/site/security-headers.ts";
 import { makeSite } from "../../src/site/site.ts";
-import { CLAUDE_FM } from "../../src/contracts/claude-fm.ts";
 import { panelId } from "../../src/contracts/page-ids.ts";
 import { ACTIVITY_SECTION, ACTIVITY_SERVICES } from "../../src/config/activity.ts";
 import { WRITING_ICON, WRITING_TAB } from "../../src/config/writing.ts";
@@ -165,16 +164,10 @@ for (const { file, url } of sample.languagePages) {
     );
   });
 
-  test(`${file} lists the sample's recent public repos after the config's sections of its panel, each a row marked as fetched, and has Claude FM's block last, hidden`, () => {
+  test(`${file} lists the sample's recent public repos last in its panel, each a row marked as fetched`, () => {
     const html = sample.read(file);
-    const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)"( hidden)?/g)];
-    assert.deepEqual(
-      sections.slice(-2).map(([, id, hidden]) => [id, Boolean(hidden)]),
-      [
-        [panelId(ACTIVITY_SECTION), false],
-        [panelId(CLAUDE_FM.section), true],
-      ],
-    );
+    const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)"/g)].map(([, id]) => id);
+    assert.equal(sections.at(-1), panelId(ACTIVITY_SECTION));
     const fetchedLinks = [
       ...activitySectionIn(html).matchAll(new RegExp(`<a [^>]*href="([^"]*)"[^>]*\\s${DATA.fetched}[\\s>]`, "g")),
     ];
@@ -300,9 +293,8 @@ function testPagesCarryThePolicy(built: BuiltSite, expectedPolicy: string): void
 testPagesCarryThePolicy(sample, pagePolicy(sampleSite));
 testPagesCarryThePolicy(staticSample, policy);
 
-test("the policy a page carries lets frames come from the site itself, for its posts' pages, the viewer's site and Claude FM's player's, and no other", () => {
-  const sites = [...frameOrigins(sampleConfig.viewer), CLAUDE_FM.origin].join(" ");
-  assert.match(policy, new RegExp(`(^|; )frame-src 'self' ${sites}(;|$)`));
+test("the policy a page carries lets frames come from the site itself, for its posts' pages, and the viewer's site, and no other", () => {
+  assert.match(policy, new RegExp(`(^|; )frame-src 'self' ${frameOrigins(sampleConfig.viewer).join(" ")}(;|$)`));
 });
 
 /** With posts, the feed says it changed when the newest was posted, whenever it's built. */

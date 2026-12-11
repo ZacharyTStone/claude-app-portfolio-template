@@ -7,13 +7,10 @@ import { closestFrom, findAll, make } from "./lib/dom.ts";
 import { stepFocus } from "./lib/focus.ts";
 import { closePopup, closePopupAndReturnFocus, togglePopup } from "./popup.ts";
 
-/** A menu or a submenu, and a row in one: found by their roles. A row
-    that's ticked while what it turns on is on (role="menuitemcheckbox")
-    is a row too. */
+/** A menu or a submenu, and a row in one: found by their roles. */
 export const MENU = '[role="menu"]';
-const MENU_ROW = '[role^="menuitem"]';
-/** One that's greyed out, or hidden (Claude FM's, where there's no panel), can't be chosen. */
-const ENABLED_MENU_ROW = `${MENU_ROW}:not([aria-disabled="true"], [hidden])`;
+const MENU_ROW = '[role="menuitem"]';
+const ENABLED_MENU_ROW = `${MENU_ROW}:not([aria-disabled="true"])`;
 const ROW_WITH_OPEN_SUBMENU = `${MENU_ROW}[aria-expanded="true"]`;
 
 /** "r" or "R": the key that picks the row with that letter (DATA.menuKey). */

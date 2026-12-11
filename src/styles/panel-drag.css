@@ -19,7 +19,7 @@
   opacity: 0;
   transition: opacity 0.15s var(--ease);
 }
-.panel :nth-child(1 of section:not([hidden])) .grip {
+.panel section:first-of-type .grip {
   top: 8.5px;
   right: 36px;
 }

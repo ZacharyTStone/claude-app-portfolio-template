@@ -67,9 +67,6 @@
 .i-bolt {
   --icon: url("/assets/icons/bolt.svg");
 }
-.i-music {
-  --icon: url("/assets/icons/music.svg");
-}
 .i-logout {
   --icon: url("/assets/icons/logout.svg");
 }

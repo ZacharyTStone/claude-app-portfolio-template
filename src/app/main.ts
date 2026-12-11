@@ -6,7 +6,6 @@ import { clone, find, findAll, isComposing } from "./lib/dom.ts";
 import { initAccountMenu } from "./account-menu.ts";
 import { followAddress, keepOwnAddress } from "./address.ts";
 import { initCard, wireComposer } from "./question-card/card.ts";
-import { initClaudeFm } from "./claude-fm.ts";
 import { initContactForm } from "./contact-form.ts";
 import { initCountUp } from "./count-up.ts";
 import { dropEmptyChat, forgetChats, initChats, restoreChats } from "./conversation/chats.ts";
@@ -85,8 +84,6 @@ function startFeatures(tabPattern: HTMLElement): void {
   initHistoryRepos();
   initPlay();
   initPanel();
-  // After the panel: it folds and unfolds the block the stream shows in.
-  initClaudeFm();
   // Before the address is followed: it may name one of the form's notes,
   // which this puts the address of the note's tab in place of.
   initContactForm();

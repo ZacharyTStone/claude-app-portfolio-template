@@ -9,7 +9,6 @@ import type { AskResponse } from "../../src/contracts/ask.ts";
 import { serve, type Served } from "./server.ts";
 import {
   readSite,
-  type ClaudeFm,
   type Clock,
   type Globe,
   type ComesIntoView,
@@ -61,7 +60,6 @@ type SiteParts = {
   clock: Clock;
   globe: Globe;
   viewerLink: ViewerLink;
-  claudeFm: ClaudeFm;
   playedPicture: PlayedPicture;
   movingPicture: MovingPicture;
   comingIntoView: ComesIntoView;
@@ -181,7 +179,6 @@ export const test = base.extend<ForEachCheck, ForEachWorker>({
   clock: partOrSkip((site) => site.clock, "the account menu has no clock"),
   globe: partOrSkip((site) => site.globe, "the site has no globe"),
   viewerLink: partOrSkip((site) => site.viewer, "the site has no viewer"),
-  claudeFm: partOrSkip((site) => site.claudeFm, "the site has no Claude FM"),
   playedPicture: partOrSkip((site) => site.playedPictures[0], "the site has no picture a visitor plays"),
   movingPicture: partOrSkip((site) => site.movingPictures[0], "the site has no picture that moves all the time"),
   comingIntoView: partOrSkip((site) => site.comesIntoView, "no answer on the site has a quote or a file card"),
