@@ -4,7 +4,6 @@
 
 import type { ACTIVITY_SECTION } from "../config/activity.ts";
 import type { Panel } from "../config/language.ts";
-import type { CLAUDE_FM } from "./claude-fm.ts";
 
 /** No thread can take one of these (src/site/checks), since a thread's id
     is its tab's. */
@@ -62,9 +61,9 @@ export const titleId = (id: string): string => `${id}-title`;
 
 export const groupId = (id: string): string => `${ID_PREFIX.group}${id}`;
 
-/** A section of the details panel: one of the config's, the activity the
-    build adds after them, or Claude FM's block, last. */
-export type PanelSectionName = keyof Panel | typeof ACTIVITY_SECTION | typeof CLAUDE_FM.section;
+/** A section of the details panel: one of the config's, or the activity
+    the build adds after them. */
+export type PanelSectionName = keyof Panel | typeof ACTIVITY_SECTION;
 
 export const panelId = (key: PanelSectionName): string => `${ID_PREFIX.panel}${key}`;
 

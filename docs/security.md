@@ -11,9 +11,8 @@ in the code, see the security policy in the template's repository.
   fetch only from the site itself, and only with Ask or the contact form
   on, and there is no `<base>`, and no form post but the contact form's,
   to the site itself. No other site can show the pages in a frame,
-  and the pages show none themselves, unless you set `viewer` or
-  `claudeFm`: then `frame-src` names the sites the viewer shows, or
-  YouTube's player's, and no other. With
+  and the pages show none themselves, unless you set `viewer`: then
+  `frame-src` names the sites the viewer shows, and no other. With
   `writing.viewer`, the viewer shows the site's own pages of your posts:
   `frame-src` then has `'self'` too, and the pages let the site itself
   show them in a frame (`frame-ancestors 'self'`), and still no other.
@@ -48,8 +47,8 @@ in the code, see the security policy in the template's repository.
   inline is allowed, Trusted Types still hold, and the beacon sets no
   cookie. A site that has it should say so where it says what it
   collects.
-- One exception for frames is the viewer, and only on a site that sets
-  `viewer` ([What the site says](content.md#the-viewer)). When a visitor opens a
+- The one exception is the viewer, and only on a site that sets `viewer`
+  ([What the site says](content.md#the-viewer)). When a visitor opens a
   link in it, that page loads from its own site, in a frame, and that site
   sees the visitor as any site they open does. The policy allows frames
   from the sites `viewer` names and no other; the frame is sandboxed so it
@@ -60,15 +59,6 @@ in the code, see the security policy in the template's repository.
   another's: its frame may load the site's stylesheet and fonts and open
   a link in a new tab, and it may run no script, so nothing in the frame
   can reach the page around it.
-- The other is Claude FM, and only on a site that sets `claudeFm`
-  ([What the site says](content.md#claude-fm)). Nothing loads from YouTube
-  until a visitor turns the stream on in the account menu. Then YouTube's
-  player loads in a frame from `https://www.youtube-nocookie.com`, the one
-  more site the policy's `frame-src` names, and YouTube sees the visitor
-  as it does on any page with one of its videos. It's told which site
-  they're on, since it plays for no page that doesn't say, and not which
-  page. The frame is sandboxed so it can't navigate the page, and is
-  thrown away when the stream is turned off or its block stops showing.
 - With a [Writing tab](writing.md), it's the build that asks Qiita, Zenn,
   DEV or a blog's feed for your posts, not a visitor's browser: the pages
   still load nothing from another site. What each sends is checked before

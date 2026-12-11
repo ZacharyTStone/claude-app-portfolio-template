@@ -59,9 +59,6 @@ export const DATA = {
   /** No value: the account menu's link to the other language's page, at
       the tab that's open. */
   langLink: "data-lang-link",
-  /** No value: the account menu's row that turns Claude FM on and off, on
-      a site with `claudeFm`. */
-  claudeFm: "data-claude-fm",
   /** No value: "Log out" in the account menu, which carries the next three
       for the goodbye it shows. */
   logout: "data-logout",

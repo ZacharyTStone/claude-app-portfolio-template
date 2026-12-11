@@ -85,7 +85,6 @@ export async function serve(config: SiteConfig, builtFolder: string): Promise<Se
     contactForm: Boolean(config.contactForm),
     frames: frameOrigins(config.viewer),
     ownFrames: Boolean(config.writing?.viewer),
-    claudeFm: Boolean(config.claudeFm),
   };
   const headers = Object.fromEntries(securityHeaders({ ...policy, hsts: config.hsts }));
 

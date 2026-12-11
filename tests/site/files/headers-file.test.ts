@@ -11,13 +11,10 @@ import { sampleConfig } from "../sample.ts";
 const HOSTS_THAT_READ_A_HEADERS_FILE: Host[] = ["cloudflare", "netlify"];
 const HOSTS_THAT_READ_NONE = HOSTS.filter((host) => !HOSTS_THAT_READ_A_HEADERS_FILE.includes(host));
 
-/** What the sample's policy depends on beyond Ask and the contact form, left out. */
-const NO_FRAMES = { viewer: undefined, writing: undefined, claudeFm: undefined };
-
-/** The sample on `host`, with neither Ask, the contact form, a viewer, a Writing tab nor Claude FM: its policy
-    allows nothing beyond the site's own files. */
+/** The sample on `host`, with neither Ask, the contact form, a viewer nor a Writing tab: its policy allows
+    nothing beyond the site's own files. */
 const plainSiteOn = (host: Host) =>
-  makeSite(sampleConfig({ host, ask: undefined, contactForm: undefined, ...NO_FRAMES }));
+  makeSite(sampleConfig({ host, ask: undefined, contactForm: undefined, viewer: undefined, writing: undefined }));
 
 /** Written out, so that a change to a header fails here, not only in the function that writes it. */
 const PLAIN_SITES_HEADERS_FILE = [
@@ -56,25 +53,17 @@ const VIEWER = { "https://docs.example.com/d/1/edit": "https://docs.example.com/
 const FRAMES_FROM_THE_VIEWERS_SITE = "frame-src https://docs.example.com";
 
 test("a host's _headers file lets frames come from the viewer's site", () => {
-  const file = headersFile(makeSite(sampleConfig({ ...NO_FRAMES, viewer: VIEWER, host: "cloudflare" })));
+  const file = headersFile(makeSite(sampleConfig({ viewer: VIEWER, writing: undefined, host: "cloudflare" })));
   assert.ok(file?.includes(FRAMES_FROM_THE_VIEWERS_SITE));
 });
 
 test("a page that carries its own policy lets frames come from the viewer's site", () => {
-  const policy = pagePolicy(makeSite(sampleConfig({ ...NO_FRAMES, viewer: VIEWER, host: "static" })));
+  const policy = pagePolicy(makeSite(sampleConfig({ viewer: VIEWER, writing: undefined, host: "static" })));
   assert.ok(policy.includes(FRAMES_FROM_THE_VIEWERS_SITE));
 });
 
-test("a site with Claude FM may show YouTube's player in a frame, and no other site's", () => {
-  const withClaudeFm = makeSite(
-    sampleConfig({ host: "cloudflare", ask: undefined, contactForm: undefined, ...NO_FRAMES, claudeFm: true }),
-  );
-  assert.match(headersFile(withClaudeFm) ?? "", /; frame-src https:\/\/www\.youtube-nocookie\.com; /);
-  assert.equal(pagePolicy(withClaudeFm), contentSecurityPolicy({ ask: false, claudeFm: true, meta: true }));
-});
-
 test("a site with the contact form may post a form, to itself, and fetch from itself", () => {
-  const policy = pagePolicy(makeSite(sampleConfig({ ask: undefined, ...NO_FRAMES })));
+  const policy = pagePolicy(makeSite(sampleConfig({ ask: undefined, viewer: undefined, writing: undefined })));
   assert.equal(policy, contentSecurityPolicy({ ask: false, contactForm: true, meta: true }));
   assert.match(policy, /(^|; )form-action 'self'(;|$)/);
   assert.match(policy, /(^|; )connect-src 'self'(;|$)/);
@@ -88,7 +77,7 @@ const withAWritingTab = (viewer: boolean, host: Host) =>
       host,
       ask: undefined,
       contactForm: undefined,
-      ...NO_FRAMES,
+      viewer: undefined,
       writing: { qiita: "sam-sample", viewer },
     }),
   );

@@ -2,7 +2,6 @@
 /* The menu is in the page, hidden: the script opens it, and reads the clock's and the goodbye's wording from
    the data-* attributes here. */
 import { CLOCK_MOODS } from "../config/language.ts";
-import { CLAUDE_FM } from "../contracts/claude-fm.ts";
 import { DATA, LOCAL_ZONE } from "../contracts/page-attributes.ts";
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { PAGE_IDS } from "../contracts/page-ids.ts";
@@ -87,24 +86,6 @@ const goodbyeWording = {
             {site.language(firstOtherLanguage).name}
           </span>
         </a>
-        <hr />
-      </>
-    )}
-    {/* Ticked while the stream is on. The script hides the row, and the line under it, where there's no panel
-        for the stream's block (src/app/claude-fm.ts). */}
-    {site.config.claudeFm && (
-      <>
-        <button
-          class="icon i-music"
-          type="button"
-          role="menuitemcheckbox"
-          aria-checked="false"
-          tabindex="-1"
-          {...flag(DATA.claudeFm)}
-        >
-          {CLAUDE_FM.name}
-          <span class={PAGE_CLASSES.rowMeta}>{CLAUDE_FM.host}</span>
-        </button>
         <hr />
       </>
     )}

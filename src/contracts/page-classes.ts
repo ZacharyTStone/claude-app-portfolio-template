@@ -129,9 +129,6 @@ const WRITTEN_BY_A_COMPONENT = {
   clockNote: "clock-note",
   /** In the details panel: a section's list of rows. */
   panelRows: "panel-rows",
-  /** In the panel's Claude FM block, on a site with `claudeFm`: where the
-      browser code puts YouTube's player while the stream is on. */
-  fmScreen: "fm-screen",
   /** What's on the right of a row in a menu or the panel ("Link"). */
   rowMeta: "row-meta",
   /** In "Something else": the words of the question it answers; around the

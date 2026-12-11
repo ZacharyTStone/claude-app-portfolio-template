@@ -314,32 +314,6 @@ A viewer is the one thing that makes a page of yours load anything from
 another site: [Security](security.md) says what that changes. If your site
 says it loads nothing from elsewhere, make that sentence true again.
 
-## Claude FM
-
-Claude FM is a live stream of music on YouTube, hosted by Anthropic's
-official Claude account. With it on, the account menu has a row for it:
-
-```ts
-claudeFm: true,
-```
-
-The row turns the stream on and off. While it's on, YouTube's own player
-shows in a block of the details panel, after the panel's other sections,
-where it can be moved like any of them. The stream plays only where it's
-seen: hiding the panel, opening a link in the viewer, folding the block or
-narrowing the window past the panel stops it, and a screen too narrow for
-the panel (a phone) isn't offered the row. It needs JavaScript.
-
-The line under the player is `claudeFmAbout` in `strings`: English has
-it, and another language states its own. The stream's name is the same in
-every language.
-
-Nothing loads from YouTube until a visitor turns the stream on. Then the
-player loads from `www.youtube-nocookie.com`, and YouTube sees the visitor
-as it does on any page with one of its videos: [Security](security.md)
-says what that changes. If your site says it loads nothing from elsewhere,
-make that sentence true again.
-
 ## Colours and styles of your own
 
 `src/styles/site.css` is yours and loads last, so what it says wins. A

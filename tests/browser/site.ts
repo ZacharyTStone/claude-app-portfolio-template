@@ -24,7 +24,6 @@ import {
 } from "../../src/contracts/page-selectors.ts";
 import {
   ACTIVITY_IN_THE_PANEL,
-  CLAUDE_FM_IN_THE_PANEL,
   COMES_INTO_VIEW,
   GATHERED_LISTS,
   MOVING_PICTURE,
@@ -68,10 +67,6 @@ export type Clock = ClockWording & { zone: string };
 export type Globe = {
   place: string | null;
 };
-
-/** Claude FM (the config's `claudeFm`): the line under its player, as the
-    page words it. */
-export type ClaudeFm = { about: string };
 
 /** A link in a thread that opens in the viewer (the config's `viewer`). */
 export type ViewerLink = {
@@ -245,8 +240,6 @@ export type Site = {
   statusLine: boolean;
   /** The first link in a thread that opens in the viewer. */
   viewer: ViewerLink | null;
-  /** Claude FM, on a site with `claudeFm`. */
-  claudeFm: ClaudeFm | null;
   movingPictures: MovingPicture[];
   playedPictures: PlayedPicture[];
   comesIntoView: ComesIntoView | null;
@@ -315,7 +308,6 @@ export async function readSite(browser: Browser, home: string): Promise<Site> {
     globe: await readGlobe(page),
     statusLine: (await page.locator(`${CLASS.tab} ${CLASS.status} summary b`).count()) > 0,
     viewer: await readViewerLink(page),
-    claudeFm: await readClaudeFm(page),
     movingPictures: await readMovingPictures(page),
     playedPictures: await readPlayedPictures(page),
     comesIntoView: await readComesIntoView(page),
@@ -467,12 +459,6 @@ async function readClock(page: Page): Promise<Clock | null> {
     behind: await wording(DATA.clockBehind),
     moods,
   };
-}
-
-async function readClaudeFm(page: Page): Promise<ClaudeFm | null> {
-  if (!(await page.locator(ATTRIBUTE.claudeFm).count())) return null;
-  const about = page.locator(`${CLAUDE_FM_IN_THE_PANEL} ${CLASS.fmScreen} + p`);
-  return { about: ((await about.textContent()) ?? "").trim() };
 }
 
 async function readGlobe(page: Page): Promise<Globe | null> {

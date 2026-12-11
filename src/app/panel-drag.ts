@@ -55,23 +55,17 @@ export function startDrag(section: HTMLElement, grip: HTMLElement, down: Pointer
   );
 }
 
-/** The nearest section that shows, a step at a time from this one: one
-    that's hidden (Claude FM's block, while it's off) has no place to swap
-    with. Null when what's there is no section: above the panel's first is
-    its close button. */
-function nearestSection(section: HTMLElement, step: (from: Element) => Element | null): HTMLElement | null {
-  let neighbour = step(section);
-  while (neighbour instanceof HTMLElement && neighbour.matches("section[hidden]")) neighbour = step(neighbour);
-  return neighbour instanceof HTMLElement && neighbour.matches("section") ? neighbour : null;
-}
-
-/** The section just above this one, if there is one. */
+/** The section just above this one, if there is one. (Above the panel's
+    first section is its close button, which isn't one.) */
 export const sectionAbove = (section: HTMLElement): HTMLElement | null =>
-  nearestSection(section, (from) => from.previousElementSibling);
+  section.previousElementSibling instanceof HTMLElement && section.previousElementSibling.matches("section")
+    ? section.previousElementSibling
+    : null;
 
-/** The section just below this one, if there is one. */
+/** The section just below this one, if there is one: the sections are the
+    last things in the panel. */
 export const sectionBelow = (section: HTMLElement): HTMLElement | null =>
-  nearestSection(section, (from) => from.nextElementSibling);
+  section.nextElementSibling instanceof HTMLElement ? section.nextElementSibling : null;
 
 /** Moves the dragged section to the pointer, and swaps it with the
     neighbour below or above once its middle has passed theirs. */

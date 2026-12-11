@@ -74,9 +74,6 @@ const TRUSTED_TYPES = "require-trusted-types-for 'script'; trusted-types 'none'"
 const VIEWER_FRAMES = "frame-src https://a.example.org https://docs.example.com";
 const OWN_FRAMES = "frame-src 'self'";
 const OWN_AND_VIEWER_FRAMES = "frame-src 'self' https://a.example.org https://docs.example.com";
-const CLAUDE_FM_FRAMES = "frame-src https://www.youtube-nocookie.com";
-const VIEWER_AND_CLAUDE_FM_FRAMES =
-  "frame-src https://a.example.org https://docs.example.com https://www.youtube-nocookie.com";
 const PLAIN_POLICY = `${OWN_FILES_ONLY}; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`;
 
 const POLICIES = [
@@ -119,21 +116,6 @@ const POLICIES = [
     site: "a site whose viewer shows its own pages of its posts and other sites' pages",
     options: { ask: false, ownFrames: true, frames: frameOrigins(VIEWER) },
     policy: `${OWN_FILES_ONLY}; ${OWN_AND_VIEWER_FRAMES}; ${NO_BASE_NO_FORMS}; ${FRAMED_BY_ITSELF_ALONE}; ${TRUSTED_TYPES}`,
-  },
-  {
-    site: "a site with Claude FM",
-    options: { ask: false, claudeFm: true },
-    policy: `${OWN_FILES_ONLY}; ${CLAUDE_FM_FRAMES}; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
-  },
-  {
-    site: "a site with Claude FM and a viewer",
-    options: { ask: false, claudeFm: true, frames: frameOrigins(VIEWER) },
-    policy: `${OWN_FILES_ONLY}; ${VIEWER_AND_CLAUDE_FM_FRAMES}; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
-  },
-  {
-    site: "a site with Claude FM whose viewer names YouTube's player's site too",
-    options: { ask: false, claudeFm: true, frames: ["https://www.youtube-nocookie.com"] },
-    policy: `${OWN_FILES_ONLY}; ${CLAUDE_FM_FRAMES}; ${NO_BASE_NO_FORMS}; ${NEVER_FRAMED}; ${TRUSTED_TYPES}`,
   },
   {
     site: "a site with Cloudflare Web Analytics",
