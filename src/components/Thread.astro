@@ -1,7 +1,6 @@
 ---
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { site } from "../site/current.ts";
-import { jumpList, questionAnchor } from "../site/jump-list.ts";
 import type { Page, SiteThread } from "../site/site.ts";
 import Block from "./Block.astro";
 import ContactForm from "./ContactForm.astro";
@@ -20,16 +19,12 @@ const [statusBeforeFile, statusAfterFile = ""] = strings.status.split("{file}");
 const lastMessageIndex = thread.messages.length - 1;
 // The contact form goes under the last answer of the thread the config names.
 const hasContactForm = site.config.contactForm?.tab === thread.id;
-// A long tab lists its later questions under its first answer.
-const jumps = jumpList(thread);
-// Named "Jump to" and the tab's title, as each tab's list is a landmark of its own.
-const jumpLabelId = `${thread.id}_jump`;
 ---
 
 <Tab page={page} id={thread.id} title={thread.title} pill={thread.pill}>
   {thread.messages.map((message, messageIndex) => (
     <>
-      <p class={PAGE_CLASSES.question} id={questionAnchor(thread.id, messageIndex + 1)}>
+      <p class={PAGE_CLASSES.question}>
         <span class={PAGE_CLASSES.srOnly}>{strings.question}</span>
         <Inline text={message.q} code={page.code} />
       </p>
@@ -47,22 +42,6 @@ const jumpLabelId = `${thread.id}_jump`;
         {message.a.map((block) => (
           <Block block={block} page={page} fetched={thread.fetched} />
         ))}
-        {messageIndex === 0 && jumps.length > 0 && (
-          <nav class={PAGE_CLASSES.jumpList} aria-labelledby={`${jumpLabelId} ${thread.id}-title`}>
-            <p class={PAGE_CLASSES.jumpLabel} id={jumpLabelId} aria-hidden="true">
-              {strings.menuJump}
-            </p>
-            <ul>
-              {jumps.map((jump) => (
-                <li>
-                  <a href={`#${jump.id}`}>
-                    <Inline text={jump.q} code={page.code} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
         {messageIndex === lastMessageIndex && hasContactForm && <ContactForm page={page} />}
       </div>
     </>
