@@ -154,13 +154,21 @@ export function stubs(options: Options = {}) {
   // Only what the Worker uses is stood in for, so this is cast to the real
   // bindings.
   const env = bindings as unknown as Env;
-  const send = (request: Request) =>
-    withContext((context) => handleAsk(request, env, context, (line) => void logged.push(line)));
+  // A line's timings are kept apart: they're another every run.
+  const timings: Timings[] = [];
+  const logLine = ({ ms, pickMs, ...line }: LogLine) => {
+    timings.push({ ms, pickMs });
+    logged.push(line);
+  };
+  const send = (request: Request) => withContext((context) => handleAsk(request, env, context, logLine));
   const ask = (body: unknown, how?: Send) => send(askRequest(body, how));
   /** What /ask replies to `question`, as JSON. */
   const askJson = async (question: string, lang = "en"): Promise<unknown> => (await ask({ question, lang })).json();
-  return { env, ...modelCalls, guard, limitKeys, logged, send, ask, askJson };
+  return { env, ...modelCalls, guard, limitKeys, logged, timings, send, ask, askJson };
 }
+
+/** How long a logged question took, the whole request's and the pick's. */
+type Timings = Pick<LogLine, "ms" | "pickMs">;
 
 /** The lines logged, as JSON, without what each question cost (`costs` has
     that). */

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAX_TO_OWNER_TOKENS, rewriteToOwner, saysToOwnerIn } from "../../src/worker/ask/to-owner.ts";
 import type { Rewriting } from "../../src/worker/ask/prompts/to-owner.ts";
-import { estimateJsonTokens } from "../../src/worker/ask/cost.ts";
+import { NO_TOKENS, estimateJsonTokens } from "../../src/worker/ask/cost.ts";
 import { DEFAULT_MODEL, reasoningOptionsOf } from "../../src/worker/ask/known-models.ts";
 import { NONE } from "../../src/worker/ask/prompts/wording.ts";
 import { MAX_WRITE_TOKENS } from "../../src/worker/ask/write.ts";
@@ -153,6 +153,10 @@ test("past its time, there's no rewrite, and the call is counted as if it wrote 
     input: estimateJsonTokens({ messages, temperature }),
     output: MAX_TO_OWNER_TOKENS,
   });
+  // With no time at all it isn't asked: a call cut off at once is paid for all the same.
+  const none = writer(wrote(TO_OWNER));
+  const unasked = await rewriteToOwner(none.ai, DEFAULT_MODEL, ADDRESSING, 0);
+  assert.deepEqual([unasked.why, unasked.tokens, none.sent.length], ["late", NO_TOKENS, 0]);
 });
 
 const LOG_QUESTIONS = { ASK_LOG_QUESTIONS: "true" };

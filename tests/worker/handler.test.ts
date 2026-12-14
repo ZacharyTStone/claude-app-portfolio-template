@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { estimateJsonTokens, estimateTokens, neuronCost } from "../../src/worker/ask/cost.ts";
+import { ANSWER_TIMEOUT_MS } from "../../src/worker/ask/handler.ts";
 import {
   DEFAULT_MODEL,
   KNOWN_MODELS,
@@ -17,6 +18,7 @@ import {
 import { LLAMA_GUARD_OPTIONS, LLAMA_GUARD_PROMPT_TOKENS } from "../../src/worker/ask/moderation.ts";
 import { MAX_PICK_TOKENS, MAX_PLAIN_PICK_TOKENS, PICK_TIMEOUT_MS } from "../../src/worker/ask/pick.ts";
 import { INAPPROPRIATE } from "../../src/worker/ask/prompts/pick.ts";
+import { WRITE_TIMEOUT_MS } from "../../src/worker/ask/write.ts";
 import { NONE } from "../../src/worker/ask/prompts/wording.ts";
 import { ASK_GUARD_REPLY } from "../../src/worker/guard/wire.ts";
 import { SETTINGS } from "../../src/worker/settings.ts";
@@ -146,6 +148,32 @@ test("a pick that isn't done in time is no answer, as a model that failed, and i
   near(spent(guard), pick + verdict);
   assert.deepEqual(lines(logged), [JSON.stringify({ ask: "error", error: "timeout" })]);
   assert.deepEqual(costs(logged), [Math.round((pick + verdict) * 10) / 10]);
+});
+
+test("a reply is written in what's left of the question's time once the pick is done, and the log says how long each took", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  let answer = (_pick: unknown) => {};
+  const pickTakes = PICK_TIMEOUT_MS - 500;
+  const world = stubs({
+    run: models(new Promise((resolve) => (answer = resolve)), SAFE),
+    writes: [new Promise(() => {})],
+  });
+  let isDone = false;
+  const replying = world.askJson("Postgres?").finally(() => (isDone = true));
+  while (!world.calls.length) await nextTurn();
+  t.mock.timers.tick(pickTakes);
+  answer(PICK);
+  while (!world.writeCalls.length) await nextTurn();
+  // The writer may take what's left of ANSWER_TIMEOUT_MS, less than its own WRITE_TIMEOUT_MS.
+  const timeLeft = ANSWER_TIMEOUT_MS - pickTakes;
+  assert.ok(timeLeft < WRITE_TIMEOUT_MS);
+  t.mock.timers.tick(timeLeft - 1);
+  for (let turn = 0; turn < 5; turn++) await nextTurn();
+  assert.equal(isDone, false, "still writing");
+  t.mock.timers.tick(1);
+  assert.deepEqual(await replying, { id: "skills.1" });
+  assert.deepEqual(lines(world.logged), [JSON.stringify({ ask: "skills.1", wrote: "dropped", unwritten: "late" })]);
+  assert.deepEqual(world.timings, [{ ms: ANSWER_TIMEOUT_MS, pickMs: pickTakes }]);
 });
 
 test("a question's cost is what its two calls used, counted by AskGuard and logged, after the reply", async () => {

@@ -4,6 +4,7 @@
 import { isCitedLines, type AskAnswer } from "../../contracts/ask.ts";
 import { ownerNames, type Choices } from "./answers.ts";
 import { joinLines, linesToWriteFrom, type Line } from "./lines.ts";
+import type { Writer } from "./model.ts";
 import { quote, quoteSentences, type Quoted } from "./quote.ts";
 import type { Writing } from "./prompts/reply.ts";
 import { write, writesIn, type Written } from "./write.ts";
@@ -35,7 +36,7 @@ export type Asked = {
   lineNumbers: unknown;
 };
 
-export async function replyFrom(ai: Ai, model: string, asked: Asked, choices: Choices): Promise<Reply> {
+export async function replyFrom(writer: Writer, asked: Asked, choices: Choices): Promise<Reply> {
   const { answer, lineNumbers } = asked;
   const { lang } = choices;
   // No reply is written on a page in a language the check can't read, or
@@ -43,7 +44,8 @@ export async function replyFrom(ai: Ai, model: string, asked: Asked, choices: Ch
   if (!writesIn(lang)) return quotedOrNone({}, quote(answer.text, lineNumbers));
   const lines = linesToWriteFrom(answer.text, lineNumbers);
   if (lines === null) return quotedOrNone({}, quote(answer.text, lineNumbers));
-  const written = await write(ai, model, writingFrom(asked, lines, { ...choices, lang }));
+  const { ai, model, timeoutMs } = writer;
+  const written = await write(ai, model, writingFrom(asked, lines, { ...choices, lang }), timeoutMs);
   // A card's row or a figure is what a reply is written from, and no reply
   // itself: with none written, the page shows the answer instead.
   const quoted = quoteSentences(answer.text, lineNumbers);

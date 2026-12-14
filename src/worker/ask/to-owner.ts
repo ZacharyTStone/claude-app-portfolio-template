@@ -6,14 +6,15 @@
 import { ownerNames, type Choices } from "./answers.ts";
 import { checkSameQuestion, type Refused } from "./checks/same-question.ts";
 import { NO_TOKENS, type Tokens } from "./cost.ts";
-import { callForText, ranOutOfRoom, textIn, type Called, type Prompt } from "./model.ts";
+import { callForText, ranOutOfRoom, textIn, type Called, type Prompt, type Writer } from "./model.ts";
 import { askForRewrite, isRewrittenLanguage, type Rewriting } from "./prompts/to-owner.ts";
 
 /** The question over again, which is a line or two at its longest. */
 export const MAX_TO_OWNER_TOKENS = 120;
 
-/** The visitor waits for it. */
-const TO_OWNER_TIMEOUT_MS = 3000;
+/** The visitor waits for it: at most this, and less when the pick took
+    much of the question's time (handler.ts). */
+export const TO_OWNER_TIMEOUT_MS = 3000;
 
 export const saysToOwnerIn = isRewrittenLanguage;
 
@@ -48,6 +49,8 @@ export async function rewriteToOwner(
   timeoutMs: number = TO_OWNER_TIMEOUT_MS,
 ): Promise<SaidToOwner> {
   const { question, owner } = rewriting;
+  // No time left is no call: one cut off at once is paid for all the same.
+  if (timeoutMs <= 0) return { outcome: "dropped", why: "late", tokens: NO_TOKENS };
   const prompt: Prompt = { messages: askForRewrite(rewriting), temperature: 0 };
   let called: Called;
   try {
@@ -69,13 +72,9 @@ export async function rewriteToOwner(
 
 /** Undefined on a page in a language a question isn't rewritten in: it
     then goes as it was typed. */
-export function sayToOwner(
-  ai: Ai,
-  model: string,
-  question: string,
-  choices: Choices,
-): Promise<SaidToOwner> | undefined {
+export function sayToOwner(writer: Writer, question: string, choices: Choices): Promise<SaidToOwner> | undefined {
   const { lang, localName } = choices;
   if (!saysToOwnerIn(lang)) return undefined;
-  return rewriteToOwner(ai, model, { question, lang, name: localName, owner: ownerNames(choices) });
+  const { ai, model, timeoutMs } = writer;
+  return rewriteToOwner(ai, model, { question, lang, name: localName, owner: ownerNames(choices) }, timeoutMs);
 }
