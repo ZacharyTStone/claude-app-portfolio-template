@@ -1,9 +1,11 @@
 /* A sentence or two the model writes from the lines the picker chose,
-   answering the question as it was asked ("Does he need a visa?" gets "No:
-   he's a US citizen…", not the line itself). It isn't taken at its word: a
-   reply that fails the check is asked for once more, then dropped. */
+   answering the question as it was asked ("Does he know React?" gets "Yes,
+   he knows React.", not the row of the card React is in). It isn't taken
+   at its word: a reply that fails the check is asked for once more, then
+   dropped. */
 import { isReplyText } from "../../contracts/ask.ts";
 import { checkReply, isCheckedLanguage } from "./checks/grounded.ts";
+import { yesOrNoFailure } from "./checks/yes-or-no.ts";
 import { NO_TOKENS, type Tokens } from "./cost.ts";
 import { callForText, ranOutOfRoom, textIn, type Called } from "./model.ts";
 import { askAgainAfter, askForReply, type Failure, type Writing } from "./prompts/reply.ts";
@@ -19,14 +21,15 @@ export const MAX_WRITTEN_LENGTH = 240;
 /** Once, and once more with what was wrong. */
 export const MAX_WRITE_TRIES = 2;
 
-/** For every try together. The page waits 12 s for /ask. */
-const WRITE_TIMEOUT_MS = 5000;
+/** For every try together, at most: the handler gives it less when the
+    pick took much of the question's time (handler.ts). */
+export const WRITE_TIMEOUT_MS = 5000;
 
 /** Only in a language the check can read. */
 export const writesIn = isCheckedLanguage;
 
-/** Why no reply was written: the last one failed (`long` or `words`, a
-    Failure), or
+/** Why no reply was written: the last one failed (`long`, `words`, `bare`
+    or `no`, a Failure), or
     - none: the model said the lines don't answer the question;
     - empty: it wrote nothing;
     - late: it ran out of time;
@@ -65,8 +68,9 @@ function judge(modelReply: unknown, writing: Writing): Judged {
   // What every question the visitor typed in the chat names, the earlier
   // ones' too, is theirs: none of it is a source.
   const checked = checkReply(text, writing, [...writing.earlier, writing.question], writing.lang);
-  if (checked.reply !== undefined) return { reply: checked.reply };
-  return { failure: { why: "words", unsourced: checked.unsourced }, text };
+  if (checked.reply === undefined) return { failure: { why: "words", unsourced: checked.unsourced }, text };
+  const yesOrNo = yesOrNoFailure(checked.reply, writing.lines, writing.lang);
+  return yesOrNo ? { failure: { why: yesOrNo }, text } : { reply: checked.reply };
 }
 
 const sumOf = (one: Tokens, other: Tokens): Tokens => ({

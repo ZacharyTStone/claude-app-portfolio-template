@@ -14,39 +14,52 @@ import { llamaGuardVerdict } from "./moderation.ts";
 import { neuronsSpentOn, responseTo, type Outcome } from "./outcome.ts";
 import { pick, type Picked } from "./pick.ts";
 import { INAPPROPRIATE, type Asking } from "./prompts/pick.ts";
+import type { Writer } from "./model.ts";
 import { replyFrom } from "./reply.ts";
-import { sayToOwner } from "./to-owner.ts";
+import { TO_OWNER_TIMEOUT_MS, sayToOwner } from "./to-owner.ts";
+import { WRITE_TIMEOUT_MS } from "./write.ts";
 
 /** A way to finish something after the reply has gone. */
 type AfterReply = Pick<ExecutionContext, "waitUntil">;
 
+/** How long the models may take over one question, from when its request
+    came, in milliseconds: the pick (PICK_TIMEOUT_MS at most), then the
+    reply or the question said to the owner, in what's left of it. The page
+    gives up on /ask after 12 seconds: the rest is AskGuard's, and the way
+    back. */
+export const ANSWER_TIMEOUT_MS = 10_500;
+
 /** Answers a request to /ask. What came of it, an Outcome, says what the
     visitor is told, what the log gets and what the day's count is charged. */
 export async function handleAsk(request: Request, env: Env, afterReply: AfterReply, log: LogSink): Promise<Response> {
+  const startedAt = Date.now();
   const settings = readSettings(env);
   const guard = guardFor(env.ASK_GUARD, settings);
-  const outcome = await outcomeOf(request, env, settings, guard);
+  const outcome = await outcomeOf(request, env, { settings, guard, deadline: startedAt + ANSWER_TIMEOUT_MS });
 
   // The visitor doesn't wait for the day's count to take what they cost.
   const neurons = neuronsSpentOn(outcome);
   if (neurons !== undefined) afterReply.waitUntil(guard.spendNeurons(neurons));
   if (outcome.kind === "flagged") await guard.blockVisitor(outcome.visitorHash);
   const line = lineFor(outcome, settings.logQuestions);
-  if (line) log(line);
+  if (line) log({ ...line, ms: Date.now() - startedAt });
   return responseTo(outcome);
 }
 
-async function outcomeOf(request: Request, env: Env, settings: Settings, guard: Guard): Promise<Outcome> {
+/** What a request is answered with, and by when its models are done. */
+type Answering = { settings: Settings; guard: Guard; deadline: number };
+
+async function outcomeOf(request: Request, env: Env, { settings, guard, deadline }: Answering): Promise<Outcome> {
   const admission = await admit(request, env, settings, guard);
   if (admission.kind !== "admitted") return admission;
   try {
-    return await answer(env.AI, settings, admission);
+    return await answer(env.AI, settings, admission, deadline);
   } catch (error) {
     return { kind: "failed", error, question: admission.askRequest.question, neurons: 0 };
   }
 }
 
-async function answer(ai: Ai, settings: Settings, admitted: Admitted): Promise<Outcome> {
+async function answer(ai: Ai, settings: Settings, admitted: Admitted, deadline: number): Promise<Outcome> {
   const { question } = admitted.askRequest;
   const choices = await admitted.choicesBeingRead;
   const earlier = earlierTurns(admitted.askRequest.earlier, choices);
@@ -54,7 +67,8 @@ async function answer(ai: Ai, settings: Settings, admitted: Admitted): Promise<O
   // A word no question needs turns it away before either model reads it (crude.ts).
   if (isCrude(question))
     return { kind: "flagged", ...asking, picked: CRUDE, visitorHash: admitted.visitorHash, neurons: 0 };
-  const moderated = await pickWhileModerating(ai, settings, asking, choices);
+  const offered = coveringChoices(choices, question);
+  const moderated = await pickWhileModerating(ai, settings, asking, offered);
   if ("error" in moderated) return { kind: "failed", error: moderated.error, question, neurons: moderated.costNeurons };
   const { picked, isInappropriate, costNeurons } = moderated;
   const asked = { ...asking, picked };
@@ -63,18 +77,34 @@ async function answer(ai: Ai, settings: Settings, admitted: Admitted): Promise<O
 
   const answeredIn = choices.lang === admitted.askRequest.lang ? {} : { lang: choices.lang };
   const allowance = { questionsLeft: admitted.questionsLeft, visitorLimit: settings.visitorLimit, ...answeredIn };
-  // A pick has to cover the question as it was typed: a follow-up that
-  // names nothing ("how long?") is covered by any answer.
-  const { answer: answerShown, uncoveredId } = answerToShow(picked.id, question, choices);
+  const { answer: answerShown, uncoveredId } = answerToShow(picked, offered, choices);
+  const writing = { ai, model: settings.model, deadline };
   if (answerShown) {
     const chosen = { question, earlier: earlierQuestions(earlier), answer: answerShown, lineNumbers: picked.sentences };
-    const reply = await replyFrom(ai, settings.model, chosen, choices);
+    const reply = await replyFrom(writerFor(writing, WRITE_TIMEOUT_MS), chosen, choices);
     const neurons = costNeurons + neuronsFor(reply.written?.tokens, settings.price);
     return { kind: "answered", ...asked, ...allowance, answer: answerShown, reply, neurons };
   }
-  const saidToOwner = await sayToOwner(ai, settings.model, question, choices);
+  const saidToOwner = await sayToOwner(writerFor(writing, TO_OWNER_TIMEOUT_MS), question, choices);
   const neurons = costNeurons + neuronsFor(saidToOwner?.tokens, settings.price);
   return { kind: "unanswered", ...asked, ...allowance, uncoveredId, saidToOwner, neurons };
+}
+
+// A writer with what's left of the question's time, `most` at most, and
+// none once it's up.
+const writerFor = ({ ai, model, deadline }: { ai: Ai; model: string; deadline: number }, most: number): Writer => ({
+  ai,
+  model,
+  timeoutMs: Math.max(0, Math.min(most, deadline - Date.now())),
+});
+
+/** The answers a question may be answered from: only those that name what
+    it names, so the picker can't settle on a nearer one that doesn't (which
+    would read as a "no" the site never said) when another does. A
+    follow-up that names nothing ("how long?") may have any (coverage.ts). */
+function coveringChoices(choices: Choices, question: string): Choices {
+  const owner = ownerNames(choices);
+  return { ...choices, answers: choices.answers.filter((answer) => covers(answer, question, owner)) };
 }
 
 // What a call that may not have been made cost, in Neurons: with no
@@ -130,17 +160,17 @@ async function pickWhileModerating(
 }
 
 /** The answer the page is to show for a pick: the one picked (`answer`), or
-    none. When the one picked doesn't name what was asked, none is shown and
+    none. When the picker named one of the site's answers that wasn't
+    offered, as it doesn't name what was asked, none is shown and
     `uncoveredId` is its id, for the log. */
 type AnswerToShow = { answer?: AskAnswer; uncoveredId?: string };
 
-// The answer the picker's id names, if it names one and that answer covers
-// the question. An answer that doesn't name what was asked ("Does Alex use
-// Vercel?" answered by skills that don't say Vercel) would read as a "no"
-// that may not be true: the visitor is told to ask the owner instead.
-function answerToShow(pickedId: string | null, question: string, choices: Choices): AnswerToShow {
-  const pickedAnswer = choices.answers.find((answer) => answer.id === pickedId);
-  if (!pickedAnswer) return {};
-  const isCovered = covers(pickedAnswer, question, ownerNames(choices));
-  return isCovered ? { answer: pickedAnswer } : { uncoveredId: pickedAnswer.id };
+// Only an offered answer is shown: one that doesn't name what was asked
+// ("Does Alex use Vercel?" answered by skills that don't say Vercel) would
+// read as a "no" that may not be true, and the visitor is told to ask the
+// owner instead.
+function answerToShow({ id, unoffered }: Picked, offered: Choices, choices: Choices): AnswerToShow {
+  const pickedAnswer = offered.answers.find((answer) => answer.id === id);
+  if (pickedAnswer) return { answer: pickedAnswer };
+  return choices.answers.some((answer) => answer.id === unoffered) ? { uncoveredId: unoffered } : {};
 }

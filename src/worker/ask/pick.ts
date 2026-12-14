@@ -1,5 +1,5 @@
 /* The pick: a small model gets the visitor's question, the turns before it
-   in its chat (earlier.ts) and every answer on the site (prompts/pick.ts),
+   in its chat (earlier.ts) and the answers it's offered (prompts/pick.ts),
    and calls its tool with what it makes of the question (its thinking,
    which no visitor sees), then an answer's id, "none" or "inappropriate",
    and the numbers of the lines that answer it. */
@@ -7,10 +7,11 @@ import { escapeRegExp } from "es-toolkit";
 import { isString } from "../../contracts/guards.ts";
 import { get } from "../lib/shape.ts";
 import type { Choices } from "./answers.ts";
-import { NO_TOKENS, type Tokens } from "./cost.ts";
+import type { Tokens } from "./cost.ts";
 import { hasReasoningOff, reasoningOptionsOf } from "./known-models.ts";
 import { callModel, ranOutOfRoom, rawTextIn, toolCallArguments } from "./model.ts";
 import { INAPPROPRIATE, PICK_TOOL_NAME, pickPrompt, type Asking } from "./prompts/pick.ts";
+import { NONE } from "./prompts/wording.ts";
 
 /** The most the picker may write: its tool call, with the sentence or two
     of thinking the call starts with, and any reasoning of the model's own.
@@ -22,9 +23,9 @@ export const MAX_PICK_TOKENS = 1024;
 export const MAX_PLAIN_PICK_TOKENS = 512;
 
 /** How long the pick is waited for, in milliseconds. A reply is written
-    after it, with a time limit of its own (write.ts), and the page gives
-    up on /ask after 12 seconds: the two limits together are under that. */
-export const PICK_TIMEOUT_MS = 6000;
+    after it, in what's left of the question's time (handler.ts), and the
+    page gives up on /ask after 12 seconds. */
+export const PICK_TIMEOUT_MS = 7500;
 
 /** The most of the picker's thinking that's kept, in characters: a log
     line is for reading, and the thinking was asked to be short. */
@@ -44,6 +45,10 @@ export type Picked = {
   ranOutOfRoom?: true;
   /** It hadn't picked when the time was up. */
   ranOutOfTime?: true;
+  /** With no pick: the id it gave that wasn't one offered, for the log. */
+  unoffered?: string;
+  /** How long it took, in milliseconds. */
+  ms?: number;
   tokens: Tokens;
 };
 
@@ -57,11 +62,12 @@ export type ToolCall = {
   thought?: string;
 };
 
-/** Rejects when Workers AI can't run the model. */
+/** Rejects when Workers AI can't run the model. It's asked even when
+    `choices` offers no answer: it's what tells a rude question. */
 export async function pick(ai: Ai, model: string, asking: Asking, choices: Choices): Promise<Picked> {
   const offeredIds = choices.answers.map((answer) => answer.id);
-  if (!offeredIds.length) return { id: null, tokens: NO_TOKENS };
   const prompt = pickPrompt(choices, asking);
+  const startedAt = Date.now();
   const maxTokens = hasReasoningOff(model) ? MAX_PLAIN_PICK_TOKENS : MAX_PICK_TOKENS;
   const { modelReply, tokens } = await callModel(ai, model, {
     input: {
@@ -74,8 +80,9 @@ export async function pick(ai: Ai, model: string, asking: Asking, choices: Choic
     timeoutMs: PICK_TIMEOUT_MS,
     tokensIfUnreported: { prompt, maxOutputTokens: maxTokens },
   });
-  if (modelReply === undefined) return { id: null, ranOutOfTime: true, tokens };
-  return { ...readPick(modelReply, offeredIds), tokens };
+  const ms = Date.now() - startedAt;
+  if (modelReply === undefined) return { id: null, ranOutOfTime: true, ms, tokens };
+  return { ...readPick(modelReply, offeredIds), ms, tokens };
 }
 
 // An id that wasn't offered is no pick.
@@ -86,10 +93,15 @@ function readPick(modelReply: unknown, offeredIds: readonly string[]): Omit<Pick
   const id = toolCall ? toolCall.id : readTextPick(modelReply, offeredIds);
   const thought = toolCall?.thought;
   if (id === INAPPROPRIATE) return { id, thought };
-  if (id === null || !offeredIds.includes(id)) {
-    return { id: null, thought, ranOutOfRoom: ranOutOfRoom(modelReply) && !toolCall ? true : undefined };
-  }
+  if (id === null || !offeredIds.includes(id)) return noPick(id, thought, ranOutOfRoom(modelReply) && !toolCall);
   return toolCall ? { id, sentences: toolCall.sentences, thought } : { id };
+}
+
+// No pick: the id the model gave isn't one offered, if it gave one, and it
+// may have run out of room before it gave any.
+function noPick(id: string | null, thought: string | undefined, isCutOff: boolean): Omit<Picked, "tokens"> {
+  const unoffered = id === null || id === NONE ? undefined : id;
+  return { id: null, thought, unoffered, ranOutOfRoom: isCutOff ? true : undefined };
 }
 
 /** The first tool call that gives an id. */

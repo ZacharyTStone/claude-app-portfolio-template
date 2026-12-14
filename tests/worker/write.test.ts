@@ -119,6 +119,24 @@ test("the lines not answering, nothing written, or the model failing is no reply
   }
 });
 
+test("a yes or a no alone, or a no the lines never say, is asked for again with what was wrong; the second is checked the same", async () => {
+  const where: Writing = {
+    ...WRITING,
+    question: "Can Alex work for a company in Japan?",
+    lines: "Alex is based in New York and works with teams in Europe and Asia.",
+  };
+  const bare = writer(wrote("No."), wrote("Alex is based in New York and works with teams in Europe and Asia."));
+  assert.deepEqual(await write(bare.ai, DEFAULT_MODEL, where).then(({ reply, tries }) => [reply, tries]), [
+    "Alex is based in New York and works with teams in Europe and Asia.",
+    2,
+  ]);
+  assert.match(bare.sent[1]?.messages.at(-1)?.content ?? "", /only a yes or a no/);
+  const unsaid = writer(wrote("No, Alex is based in New York."), wrote("No, Alex works from New York."));
+  const written = await write(unsaid.ai, DEFAULT_MODEL, where);
+  assert.deepEqual([written.reply, written.why, written.tries], [undefined, "no", 2]);
+  assert.match(unsaid.sent[1]?.messages.at(-1)?.content ?? "", /don't say no/);
+});
+
 test("too long, or on more than one line, is asked for again, shorter", async () => {
   const long = `Alex knows ${"React and ".repeat(MAX_WRITTEN_LENGTH / 10)}Svelte.`;
   const { ai, sent } = writer(wrote(long), wrote("Alex knows Svelte."));

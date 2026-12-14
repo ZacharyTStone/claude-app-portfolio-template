@@ -44,6 +44,11 @@ type Summary = {
   /** The language the question was answered in, when it was written in
       another than the page's. */
   lang?: string;
+  /** How long the pick took, and the whole request in the Worker, in
+      milliseconds: a slow reply is the pick's, the rest of the models',
+      or (with a short `ms`) none of the Worker's. */
+  pickMs?: number;
+  ms?: number;
 };
 
 /** What it says only with ASK_LOG_QUESTIONS on: each of these may repeat
@@ -86,12 +91,14 @@ function errorCode(error: unknown): string {
 const shownBefore = (earlier: readonly EarlierTurn[]): string | undefined =>
   earlier.length ? earlier.map(({ answer }) => answer?.id ?? NONE).join(" ") : undefined;
 
-function answeredSummary({ answer, reply, neurons, earlier, lang }: Extract<Outcome, { kind: "answered" }>): Summary {
+function answeredSummary(outcome: Extract<Outcome, { kind: "answered" }>): Summary {
+  const { answer, reply, neurons, earlier, lang } = outcome;
   const { written, quoted } = reply;
   return {
     ask: answer.id,
     lang,
     neurons: rounded(neurons),
+    pickMs: outcome.picked.ms,
     after: shownBefore(earlier),
     wrote: written?.outcome,
     unwritten: written?.why,
@@ -106,6 +113,7 @@ function unansweredSummary(outcome: Extract<Outcome, { kind: "unanswered" }>): S
     ask: "none",
     lang,
     neurons: rounded(neurons),
+    pickMs: picked.ms,
     after: shownBefore(earlier),
     uncovered: uncoveredId,
     toOwner: saidToOwner?.outcome,
@@ -126,13 +134,13 @@ function summaryOf(outcome: Outcome): Summary | null {
     case "refused":
       return { ask: "refused", why: outcome.why };
     case "flagged":
-      return { ask: "blocked", neurons: rounded(outcome.neurons) };
+      return { ask: "blocked", neurons: rounded(outcome.neurons), pickMs: outcome.picked.ms };
     case "answered":
       return answeredSummary(outcome);
     case "unanswered":
       return unansweredSummary(outcome);
     case "timedOut":
-      return { ask: "error", error: "timeout", neurons: rounded(outcome.neurons) };
+      return { ask: "error", error: "timeout", neurons: rounded(outcome.neurons), pickMs: outcome.picked.ms };
     case "failed":
       return { ask: "error", error: errorCode(outcome.error), neurons: rounded(outcome.neurons) };
   }

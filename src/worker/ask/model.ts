@@ -66,6 +66,10 @@ export type TextLimits = {
   timeoutMs: number;
 };
 
+/** The model a reply, or a question said to the owner, is written with, and
+    how long it may take, every try together, in milliseconds. */
+export type Writer = { ai: Ai; model: string; timeoutMs: number };
+
 /** One call for a line of text. Rejects when Workers AI can't run the
     model. */
 export const callForText = (ai: Ai, model: string, prompt: Prompt, limits: TextLimits): Promise<Called> =>

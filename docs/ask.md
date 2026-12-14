@@ -11,12 +11,14 @@ answered from.
 
 ## How a question is answered
 
-1. **It picks.** The model reads every answer on your site, notes what the
-   visitor wants to know, then names one of your answers, from a fixed
-   list, and at most two of its lines (a sentence, an item of a list, a
-   row of a card). A pick has to cover the question: one that doesn't name
-   the tool, company or place the question names is dropped, so a near
-   miss doesn't read as a "no".
+1. **It picks.** The model reads your answers, notes what the visitor
+   wants to know, then names one of them, from a fixed list, and at most
+   two of its lines (a sentence, an item of a list, a row of a card). A
+   pick has to cover the question, so it's offered only the answers that
+   name every tool, company or place the question names (all of them, for
+   a question that names none): a near miss would read as a "no", and an
+   answer that does name it isn't passed over for a nearer one that
+   doesn't. With none to offer, it's still asked, to tell a rude question.
 2. **It writes.** From those lines a second, small call answers the
    question as it was asked, in its own words, in a sentence or two: "Does
    Alex know React?" gets "Yes, Alex knows React.", not the row of the
@@ -26,7 +28,10 @@ answered from.
    (`src/worker/ask/checks/grounded.ts`). Each has to be in the lines it
    was written from, their tab's name, your site's own question or your
    name, and never only in what the visitor typed, then or earlier in the
-   chat. The check also refuses
+   chat. A reply that's only "Yes" or "No" is refused, and so is one that
+   opens with "No" when its lines never say no in any way ("not", "never",
+   "n't"; ない, ません): "No" to "Can Alex work for a company in Japan?"
+   from a line saying Alex is based in New York is the model's guess. The check also refuses
    a reply with a character no reader can see, or a letter from a script
    the reply's language doesn't use. Any word with a dot (`t.me/x`,
    `Site.com/cv`) is an address the lines must have whole, and a
@@ -94,7 +99,8 @@ can't tell from one: a name in kana or kanji, a number in kanji. So a
 claim written entirely in ordinary lower-case words is not caught by this
 design. Keeping to what the lines say is only the model's instruction
 (`src/worker/ask/prompts/reply.ts`), so a reply can still put something
-wrongly: "No" where the lines mean yes. That is why the page
+wrongly: "Yes" where the lines mean no, or "No" from lines that say "not"
+of something else. That is why the page
 quotes the lines under every reply: what your site itself says is beside
 what the model made of it.
 
@@ -158,7 +164,9 @@ To pause it without a code change, set `ASK_ENABLED` to `"false"` in
 
 One line is logged per question, under the Worker's Observability tab:
 which answer was picked and what it cost in Neurons, or why the question
-was turned away. The visitor's address is never logged, and Cloudflare's
+was turned away, and how long it took: `pickMs` for the pick, `ms` for
+the whole request in the Worker. A reply the page waited long for with a
+short `ms` spent its time outside the Worker. The visitor's address is never logged, and Cloudflare's
 own line for each request, which has it among the headers, is off
 (`invocation_logs` in `wrangler.jsonc`). What was asked,
 what the model made of it and what was sent back are logged only if you
@@ -200,9 +208,12 @@ The site also takes at most 200 questions a day (`ASK_DAILY_LIMIT`), and
 no hour more than a third of them (67 of 200), so a flood ends Ask for the
 rest of that hour, not of the day. One visitor may ask 10 a minute and 30
 a day (`ASK_VISITOR_LIMIT`), and the addresses of one network (an IPv4
-/24, an IPv6 /48) twice that between them. A pick that takes longer than
-6 seconds counts as an error, and the visitor gets the "Something else"
-reply. All of these are set in `wrangler.jsonc`, and the Worker's
+/24, an IPv6 /48) twice that between them. A visitor is an address, so a
+browser that asks over both IPv4 and IPv6 is two. A pick that takes longer
+than 7.5 seconds counts as an error, and the visitor gets the "Something
+else" reply. The reply after it is written in what's left of 10.5
+seconds, five at most, and one that isn't written in time is quoted
+instead: the page gives up on `/ask` after 12. All of these are set in `wrangler.jsonc`, and the Worker's
 defaults are in `src/worker/settings.ts`.
 
 Ask fails closed. With the rate limiter, the Durable Object or a model
