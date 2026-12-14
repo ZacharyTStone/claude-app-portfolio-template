@@ -124,3 +124,15 @@
   overflow-y: auto;
   box-shadow: var(--popup-shadow);
 }
+
+/* Open over a composer, the card takes its place, as the app's own
+   question card does: one box to ask in, not two. The composer keeps its
+   room, out of sight under the card, so the tab above it stays the size it
+   was, and so does how far down it's read (page-answers.ts). A click
+   outside the card, or Escape, gives the composer back. */
+.dock > .follow-card {
+  bottom: calc(100% - var(--slim-height));
+}
+.dock:has(> .follow-card:not([hidden])) > .composer {
+  visibility: hidden;
+}

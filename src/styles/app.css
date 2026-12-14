@@ -3,6 +3,7 @@
    (Japanese, motion, narrow, print), and a site's own last. */
 
 @import "fonts.css";
+@import "japanese-fonts.css";
 @import "tokens.css";
 @import "base.css";
 @import "icons.css";

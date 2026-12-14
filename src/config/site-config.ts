@@ -88,6 +88,12 @@ export type SiteConfig = {
       Each language then needs strings.viewerOpen and strings.viewerClose.
       Leave out for no viewer. */
   viewer?: Record<string, string>;
+  /** Files the build fetches each time it runs, and serves as the site's
+      own, so each is as new as the last build: its path on the site, under
+      /assets/, and the address of its latest copy
+      ({ "/assets/resume.pdf": "https://docs.google.com/document/d/abc/export?format=pdf" }).
+      The build stops if it can't fetch one (docs/content.md#downloads). */
+  downloads?: Record<string, string>;
   /** A Writing tab, listing your posts on Qiita, Zenn, DEV, note, Medium,
       Substack, Hatena Blog or any blog's feed: { qiita: "alex-example" }.
       The build fetches them, and stops if it can't, so a new post shows

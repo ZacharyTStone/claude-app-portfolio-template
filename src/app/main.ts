@@ -10,6 +10,7 @@ import { initContactForm } from "./contact-form.ts";
 import { initCountUp } from "./count-up.ts";
 import { dropEmptyChat, forgetChats, initChats, restoreChats } from "./conversation/chats.ts";
 import { foldable } from "./folding.ts";
+import { loadTabsFonts } from "./fonts.ts";
 import { initHistoryRepos } from "./history-repos.ts";
 import { initHumanCheck } from "./human-check.ts";
 import { initGlobe } from "./globe/globe.ts";
@@ -84,6 +85,7 @@ function startFeatures(tabPattern: HTMLElement): void {
   initHistoryRepos();
   initPlay();
   initPanel();
+  loadTabsFonts();
   // Before the address is followed: it may name one of the form's notes,
   // which this puts the address of the note's tab in place of.
   initContactForm();

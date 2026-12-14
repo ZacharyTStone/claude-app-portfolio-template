@@ -280,6 +280,18 @@ function testLinksAndFiles(site: BuiltSite): void {
     );
   });
 
+  test(`${site.name}: every link to a part of its own page ("#about", a long tab's "#work_2") names a part it has`, () => {
+    const nowhere = site.pages.flatMap(({ file }) => {
+      const html = site.read(file);
+      const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id));
+      return [...html.matchAll(/<a\b[^>]*\shref="#([^"]*)"/g)]
+        .map(([, id = ""]) => id)
+        .filter((id) => !ids.has(id))
+        .map((id) => `${file}: #${id}`);
+    });
+    assert.deepEqual(nowhere, []);
+  });
+
   test(`${site.name}: everything the pages link to or load is in the build, under the site's path`, () => {
     const problems = site.pages.flatMap((page) => {
       const references = pageReferences(site, page);

@@ -197,6 +197,9 @@ const ADDED_BY_THE_SCRIPT = {
   removed: "removed",
   /** A question just jumped to. */
   flash: "flash",
+  /** A long tab's list of its later questions, under its first answer, and the words over it. */
+  jumpList: "jump-list",
+  jumpLabel: "jump-label",
   /** The line while a reply is on its way: its dots, its seconds and its
       word. */
   thinking: "thinking",

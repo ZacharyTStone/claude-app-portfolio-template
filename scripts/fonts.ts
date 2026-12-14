@@ -1,5 +1,7 @@
 /* The fonts the site ships cut down: the Latin serif to a fixed set of characters (scripts/fonts/latin.ts),
-   and, for a site with a Japanese page, the Japanese fonts to the characters the page uses.
+   and, for a site with a Japanese page, the Japanese fonts to the characters the page uses: the sans in two
+   files, what the page shows before a tab is opened and the rest, with their @font-face rules
+   (scripts/fonts/stylesheet.ts).
 
      npm run fonts          cut each from its source, and write it over the one in public/
      npm run fonts:check    fail if a font lacks a character it has to have
@@ -16,6 +18,7 @@ import { OUTPUT, ROOT } from "../src/site/repo.ts";
 import { makeSite } from "../src/site/site.ts";
 import {
   builtPagesIn,
+  firstScreenCharacters,
   isJapaneseLanguage,
   sansCharacters,
   serifCharacters,
@@ -23,6 +26,7 @@ import {
 } from "./fonts/characters.ts";
 import { LATIN_SERIF, LATIN_SERIF_CHARACTERS } from "./fonts/latin.ts";
 import { downloaded, NOTO_SANS_JP, NOTO_SERIF_JP, sourceFont, type SourceFont } from "./fonts/source.ts";
+import { JAPANESE_STYLESHEET, japaneseStylesheet } from "./fonts/stylesheet.ts";
 import { charactersIn, cutFont, type Cut } from "./fonts/subset.ts";
 
 /** One of the font files, and what it's cut from. */
@@ -44,6 +48,8 @@ const JAPANESE_FEATURES = ["kern", "palt", "halt"];
 
 const FONTS_FOLDER = "public/assets/fonts";
 
+const SANS_CUT: Cut = { axes: { wght: { min: 300, max: 900 } }, features: JAPANESE_FEATURES };
+
 /** Inside node_modules, which every site ignores and `npm ci` empties. */
 const SOURCE_FONTS_KEPT_IN = join(ROOT, "node_modules", ".cache", "fonts");
 
@@ -52,31 +58,53 @@ async function main(): Promise<void> {
   const latinSerif: CutFont = { ...LATIN_SERIF, characters: LATIN_SERIF_CHARACTERS, charactersAre: "of its set" };
   const cutOrCheck = values.check ? check : rebuild;
   await cutOrCheck(latinSerif);
-  for (const font of japaneseFonts()) await cutOrCheck(font);
+  const japanese = japaneseFonts();
+  if (!japanese) return;
+  for (const font of [...japanese.sans, japanese.serif]) await cutOrCheck(font);
+  const stylesheet = await japaneseStylesheet(japanese.sans, ROOT);
+  (values.check ? checkStylesheet : writeStylesheet)(stylesheet);
 }
 
-/** The Japanese fonts, with the characters the built Japanese page needs of each: none on a site without one. */
-function japaneseFonts(): CutFont[] {
+/** The Japanese fonts, with the characters the built Japanese page needs of each: the sans in its two files,
+    and the serif. None on a site without a Japanese page. */
+function japaneseFonts(): { sans: CutFont[]; serif: CutFont } | null {
   const siteHasJapanesePage = Object.keys(config.languages).some(isJapaneseLanguage);
   if (!siteHasJapanesePage) {
     console.log("No Japanese page, so no Japanese fonts.");
-    return [];
+    return null;
   }
   const pages = builtJapanesePages();
-  return [
-    {
-      file: `${FONTS_FOLDER}/noto-sans-jp.woff2`,
-      source: NOTO_SANS_JP,
-      cut: { axes: { wght: { min: 300, max: 900 } }, features: JAPANESE_FEATURES },
-      characters: sansCharacters(pages, wordingNotShownYet()),
-      charactersAre: "used by the Japanese text",
-    },
-    {
+  return {
+    sans: sansFiles(pages),
+    serif: {
       file: `${FONTS_FOLDER}/noto-serif-jp.woff2`,
       source: NOTO_SERIF_JP,
       cut: { axes: { wght: 400 }, features: JAPANESE_FEATURES },
       characters: serifCharacters(pages),
       charactersAre: "used by the Japanese in the serif",
+    },
+  };
+}
+
+/** Noto Sans JP's two files: what the Japanese page shows before a tab is opened, which the page preloads, and
+    the rest of what its text needs. */
+function sansFiles(pages: BuiltPages): CutFont[] {
+  const sans = sansCharacters(pages, wordingNotShownYet());
+  const firstScreen = firstScreenCharacters(pages, sans);
+  const isOnFirstScreen = new Set(firstScreen);
+  const sansFile = { source: NOTO_SANS_JP, cut: SANS_CUT };
+  return [
+    {
+      ...sansFile,
+      file: `${FONTS_FOLDER}/noto-sans-jp.woff2`,
+      characters: firstScreen,
+      charactersAre: "the Japanese page shows before a tab is opened",
+    },
+    {
+      ...sansFile,
+      file: `${FONTS_FOLDER}/noto-sans-jp-more.woff2`,
+      characters: sans.filter((character) => !isOnFirstScreen.has(character)),
+      charactersAre: "of the rest of the Japanese text",
     },
   ];
 }
@@ -109,9 +137,31 @@ async function rebuild(font: CutFont): Promise<void> {
   console.log(`${font.file}: ${font.characters.length} characters, ${cut.byteLength.toLocaleString("en-US")} bytes`);
 }
 
+function writeStylesheet(stylesheet: string): void {
+  writeFileSync(join(ROOT, JAPANESE_STYLESHEET), stylesheet);
+  console.log(`${JAPANESE_STYLESHEET}: the two files' characters as their unicode-ranges`);
+}
+
+/** Says whether the stylesheet gives each file of the sans exactly its characters, and fails the run if not. */
+function checkStylesheet(stylesheet: string): void {
+  const path = join(ROOT, JAPANESE_STYLESHEET);
+  if (existsSync(path) && readFileSync(path, "utf8") === stylesheet) {
+    console.log(`${JAPANESE_STYLESHEET} gives each file of the sans its characters`);
+    return;
+  }
+  console.log(`${JAPANESE_STYLESHEET} is out of date — run \`npm run fonts\``);
+  process.exitCode = 1;
+}
+
 /** Says whether the font's file has a glyph for every character it needs, and fails the run if it doesn't. */
 async function check(font: CutFont): Promise<void> {
-  const inFont = await charactersIn(readFileSync(join(ROOT, font.file)));
+  const path = join(ROOT, font.file);
+  if (!existsSync(path)) {
+    console.log(`${font.file} isn't there — run \`npm run fonts\``);
+    process.exitCode = 1;
+    return;
+  }
+  const inFont = await charactersIn(readFileSync(path));
   const missing = font.characters.filter((character) => !inFont.has(character));
   if (missing.length === 0) {
     console.log(`${font.file} has all ${font.characters.length} characters ${font.charactersAre}`);

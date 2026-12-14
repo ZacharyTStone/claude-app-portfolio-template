@@ -43,6 +43,12 @@ const SERIF_ELEMENT = new RegExp(
 // at the next one: the stylesheet sets it in the system's Japanese font (src/styles/japanese.css).
 // <a class="link-card" href="https://qiita.com/…" data-fetched>…</a>
 const FETCHED_ELEMENT = new RegExp(`<(\\w+)\\b[^>]*\\s${DATA.fetched}\\b[^>]*>.*?</\\1>`, "gis");
+// A tab: an <article> with the tab's class among its own, and all that's in it, which holds no other article.
+// <article class="tab" id="about" aria-labelledby="about-title">…</article>
+const TAB_ELEMENT = new RegExp(
+  `<article\\b[^>]*\\bclass="(?:[^"]*\\s)?${PAGE_CLASSES.tab}(?:\\s[^"]*)?"[^>]*>.*?</article>`,
+  "gis",
+);
 const ANY_TAG = /<[^>]+>/g;
 const SCRIPT_ELEMENT = /<script\b.*?<\/script>/gis;
 // A block of data for the page's script, with the JSON in it:
@@ -84,6 +90,14 @@ export function builtPagesIn(outputFolder: string): BuiltPages | undefined {
     `notShownYet`, wording the page will show once a later build has something for it to show. */
 export function sansCharacters({ japanese, notFound }: BuiltPages, notShownYet = ""): string[] {
   return inOrder(charactersNeedingAFont(`${shownOn(japanese)} ${japaneseOnNotFoundPage(notFound)} ${notShownYet}`));
+}
+
+/** What of `sans` the Japanese page shows before a tab is opened, in order: all but its tabs' text (the
+    sidebar, the panel, the home screen and the question card). Noto Sans JP is cut in two, and only this part
+    is loaded with the page. */
+export function firstScreenCharacters({ japanese }: BuiltPages, sans: string[]): string[] {
+  const onFirstScreen = charactersNeedingAFont(shownOn(japanese.replace(TAB_ELEMENT, " ")));
+  return sans.filter((character) => onFirstScreen.has(character));
 }
 
 /** What Noto Serif JP needs, in order: the text of the serif's elements on the Japanese page, and on 404.html

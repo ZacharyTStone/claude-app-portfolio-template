@@ -61,5 +61,11 @@
     "tests/sample-site.test.ts",
     "eslint-suppressions.json"
   ],
-  "own": ["src/styles/site.css", "public/assets/fonts/noto-sans-jp.woff2", "public/assets/fonts/noto-serif-jp.woff2"]
+  "own": [
+    "src/styles/site.css",
+    "src/styles/japanese-fonts.css",
+    "public/assets/fonts/noto-sans-jp.woff2",
+    "public/assets/fonts/noto-sans-jp-more.woff2",
+    "public/assets/fonts/noto-serif-jp.woff2"
+  ]
 }

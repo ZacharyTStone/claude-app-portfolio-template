@@ -63,14 +63,16 @@ export function answersReadIn(tab: HTMLElement): AskTurn[] {
     .map((question, i) => ({ question: questionText(question), id: threadAnswerId(tab.id, i + 1) }));
 }
 
-/** A message to show again elsewhere: without its buttons or the ids the
-    page already has, with nothing in it waiting to be scrolled to, and no
+/** A message to show again elsewhere: without its buttons, the ids the
+    page already has or the tab's list of its questions, with nothing in it waiting to be scrolled to, and no
     picture in it playing. A picture in it is a copy with a turn of its
     own to play by itself, from when the copy goes into the page (send.ts,
     chats.ts), whatever the picture it was copied from has done. */
 function copyMessage(message: Element): Element {
   const copy = clone(message);
   copy.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+  // A long tab's list of its questions links to them in the tab, not the copy.
+  copy.querySelectorAll(CLASS_SELECTOR.jumpList).forEach((list) => list.remove());
   showWhole(copy);
   restStill(copy);
   return copy;

@@ -46,8 +46,11 @@ Two things follow:
 - **A file you add inside a shared folder is removed by an update**, so
   keep your own files outside the folders in the `shared` list (`src/`,
   `docs/`, `tests/browser/`, `public/assets/fonts/` and the rest). The
-  exceptions are the `own` list's: `src/styles/site.css` and the Japanese
-  font subsets.
+  exceptions are the `own` list's: `src/styles/site.css`, the Japanese
+  font subsets, and the stylesheet `npm run fonts` writes for them
+  (`src/styles/japanese-fonts.css`). One your site doesn't have yet
+  starts as the template's copy: when `npm run verify` then says the
+  Japanese fonts are out of date, cut them again with `npm run fonts`.
 
 ## What an update trusts
 

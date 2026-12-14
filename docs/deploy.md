@@ -31,8 +31,16 @@ A path with nothing there gets the 404 page.
 
 The build writes `_headers` for every path (`/*`), so on Cloudflare and
 Netlify the tabs' pages have the same headers as the home page, and on any
-host each page carries its own policy in `<meta>` tags. The build sets no
-caching of its own: a host caches every page as it caches the home page.
+host each page carries its own policy in `<meta>` tags. A page is cached
+as the host caches it by default, which on Cloudflare and Netlify means a
+browser asks for it again each time, so a new build shows at once. The
+`_headers` file also says how long a browser keeps the files a page loads:
+Astro's own (`/_astro/`), whose names change with their contents, for a
+year without asking again; the files in `public/` (`/assets/`), which keep
+their names when they change, for an hour, then shown at once for a day
+while the browser asks for a newer one in the background. A changed
+picture or font can so reach a visitor who came back within the day one
+visit late.
 `/ask`, which Ask's Worker answers, `/assets/` and a language's folder are
 paths no tab can take (the build refuses a thread with one of those ids),
 and nor is `/blog/`.
