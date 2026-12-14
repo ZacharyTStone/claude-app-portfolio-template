@@ -165,6 +165,13 @@ the sample's user alone, and needs no token
 the parts show is worked out by pure functions in `src/site/history/`,
 each with its tests in `tests/site/history/`.
 
+A site with `downloads` fetches the files it names once the pages are
+built (`src/integrations/downloads.ts`, `src/site/downloads.ts`), with
+the same time limit and one more try, and writes each into `dist/`. A
+unit test passes `fetchDownload()` and `writeDownloads()` a `fetch` of
+their own; a build given `DOWNLOADS_FIXTURE` writes that file in place
+of each. The sample has no downloads.
+
 A post's text, which a build keeps for a site whose viewer shows its
 posts, is read into parts by `src/site/writing/body.ts`, with Astro's own
 Markdown reader (`satteri`, which only the build runs), and each post's

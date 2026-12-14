@@ -36,14 +36,9 @@
 }
 
 /* The Japanese fonts are cut down to the characters the Japanese page uses (npm run fonts). They come after
-   the Latin fonts in every stack, so only a page that shows those characters downloads them. */
-@font-face {
-  font-family: "Noto Sans JP Subset";
-  src: url("/assets/fonts/noto-sans-jp.woff2") format("woff2");
-  font-weight: 300 900;
-  font-style: normal;
-  font-display: swap;
-}
+   the Latin fonts in every stack, so only a page that shows those characters downloads them. The sans is in
+   two files, what the page shows before a tab is opened and the rest, each with its own characters as its
+   unicode-range: its rules are in japanese-fonts.css, which npm run fonts writes. */
 @font-face {
   font-family: "Noto Serif JP Subset";
   src: url("/assets/fonts/noto-serif-jp.woff2") format("woff2");

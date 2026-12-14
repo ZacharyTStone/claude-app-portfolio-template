@@ -71,6 +71,11 @@ tab's (`About · Your Name`), and its description the start of its first
 answer, or the page's own `meta.description` when that answer is all
 cards and figures. The home screen stays at `/`.
 
+A long thread, of six questions or more (`JUMP_LIST_FROM` in
+`src/site/jump-list.ts`), lists its later questions under its first
+answer, each a link down to it, as the title menu's "Jump to" lists them.
+Make that first answer the tab in brief, so the list follows a summary.
+
 Moving between tabs, the script stays on the page and changes the address
 as it goes, so Back and Forward step through the tabs; without JavaScript
 each row is a link to its tab's page. An address from before tabs had
@@ -139,6 +144,38 @@ diagram that moves is a picture too: see [Diagrams](diagrams.md).
 Sidebar rows, panel rows and link cards name an icon: `about`, `skills`,
 `file`, `contact`, `work` or `globe`. Panel rows and link cards can also be
 `github` or `linkedin`.
+
+### Downloads
+
+A file you keep somewhere else, like a resume in Google Docs, can be
+served as the site's own and kept up to date. Set `downloads` to each
+file's path on the site, under `/assets/`, and the address that gives
+its latest copy:
+
+```ts
+downloads: {
+  "/assets/resume.pdf": "https://docs.google.com/document/d/abc/export?format=pdf",
+},
+```
+
+Then link to the path, from the text (`[PDF](/assets/resume.pdf)`) or a
+link card. The build fetches each file once the pages are built and
+writes it at its path, so the copy is as new as the last build: each push,
+and each day if the Worker's cron calls your deploy hook
+([Writing](writing.md)). A Google Doc's PDF is its address with
+`/export?format=pdf` in place of `/edit…`. A Google Sheet's is the same,
+and can say how it's printed: `&gid=` the sheet's number, `&size=A4` or
+`A3`, `&portrait=false` for across, and `&scale=4` to fit the sheet to
+one page. The file has to be shared with anyone who has the link.
+
+The build stops if a file can't be fetched, so a host keeps the site it
+has, and with it the copy from the last build that could. Google
+answering with its sign-in page means the file isn't shared: that stops
+the build too. A path can't be a file `public/` has already. The dev
+server fetches nothing, so there a link to a download finds no file. A
+build with no way to the files' host, as in a sandbox, can be given
+`DOWNLOADS_FIXTURE`, the path of a file to write in place of each:
+`DOWNLOADS_FIXTURE=stand-in.pdf npm run build`.
 
 ## The question card and personal answers
 

@@ -9,6 +9,7 @@
    (tests/site/checks). */
 
 import type { Site } from "../site.ts";
+import { checkDownloads } from "./downloads.ts";
 import { PARTS_CHECKS } from "./language.ts";
 import { ADVICE } from "./notes.ts";
 import { checkTabPaths } from "./page-paths.ts";
@@ -30,7 +31,7 @@ export function checkSite(site: Site, stylesheetIcons: Set<string>, publicRoot: 
   const problemUnless: ProblemUnless = (isOk, problem) => {
     if (!isOk) findings.problems.push(problem);
   };
-  for (const check of [...SITE_CHECKS, ...WRITING_CHECKS]) check(site, problemUnless);
+  for (const check of [...SITE_CHECKS, ...WRITING_CHECKS, checkDownloads]) check(site, problemUnless);
   checkTabPaths(site, publicRoot, problemUnless);
   for (const code of site.codes) {
     const checks = languageChecks(site, code, stylesheetIcons, problemUnless);

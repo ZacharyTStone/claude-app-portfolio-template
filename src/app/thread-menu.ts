@@ -46,6 +46,18 @@ const rowMenu = make("div", {
 export function initThreadMenus(): void {
   asMenu(titleMenu);
   asMenu(rowMenu);
+  addEventListener("click", jumpFromList);
+}
+
+/** A link in a long tab's list of its questions jumps to its question as
+    "Jump to" does, and leaves the address as it is. */
+function jumpFromList(event: MouseEvent): void {
+  const link = event.target instanceof Element ? event.target.closest(`${CLASS_SELECTOR.jumpList} a`) : null;
+  const tab = link?.closest<HTMLElement>(CLASS_SELECTOR.tab);
+  const question = link instanceof HTMLAnchorElement ? document.getElementById(link.hash.slice(1)) : null;
+  if (!tab || !question) return;
+  event.preventDefault();
+  jumpToQuestion(question, find(tab, CLASS_SELECTOR.scroll));
 }
 
 /** The chevron beside a tab's title, for the thread's menu. */

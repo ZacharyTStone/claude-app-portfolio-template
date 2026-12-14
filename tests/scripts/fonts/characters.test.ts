@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   builtPagesIn,
+  firstScreenCharacters,
   isJapaneseLanguage,
   sansCharacters,
   serifCharacters,
@@ -133,4 +134,21 @@ test("The check passes on a Japanese page whatever its fetched posts say, once i
   const withPosts = (title: string) =>
     japanesePage(`<p>執筆</p><a href="https://qiita.com/sam/items/1" ${DATA.fetched}><span>${title}</span></a>`);
   assert.equal(sansOf(withPosts("昨日の記事")), sansOf(withPosts("今日書いた別の記事")));
+});
+
+test("The first screen is all but the tabs' text: the chrome, the home screen and the question card", () => {
+  const card = JSON.stringify({ title: "質問" });
+  const page = japanesePage(
+    `<nav><a>経歴</a></nav><main><section id="top"><h1>こんにちは</h1></section>` +
+      `<article class="tab" id="about"><p>本文と経歴</p></article>` +
+      `<article class="tab is-open" id="skills"><p>技術</p></article></main>` +
+      `<script type="application/json" id="questions">${card}</script>`,
+  );
+  const sans = sansCharacters({ japanese: page });
+  assert.equal(firstScreenCharacters({ japanese: page }, sans).join(""), "こちにはん問歴経質");
+});
+
+test("The first screen's characters are those of the sans it's given, in its order", () => {
+  const page = japanesePage('<nav>経歴</nav><article class="tab"><p>本</p></article>');
+  assert.equal(firstScreenCharacters({ japanese: page }, ["本", "歴"]).join(""), "歴");
 });

@@ -26,8 +26,18 @@ const PLAIN_SITES_HEADERS_FILE = [
   "  Referrer-Policy: strict-origin-when-cross-origin",
   "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
   "  Cross-Origin-Opener-Policy: same-origin",
+  "/portfolio/_astro/*",
+  "  Cache-Control: public, max-age=31536000, immutable",
+  "/portfolio/assets/*",
+  "  Cache-Control: public, max-age=3600, stale-while-revalidate=86400",
   "",
 ].join("\n");
+
+test("a site at its domain's root keeps its files from the root", () => {
+  const file = headersFile(makeSite(sampleConfig({ host: "cloudflare", url: "https://example.com/" }))) ?? "";
+  assert.match(file, /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m);
+  assert.match(file, /^\/assets\/\*\n {2}Cache-Control: public, max-age=3600, stale-while-revalidate=86400$/m);
+});
 
 for (const host of HOSTS_THAT_READ_A_HEADERS_FILE) {
   test(`${host} gets exactly the security headers in a _headers file, for every path`, () => {

@@ -50,9 +50,18 @@ writes a file for each.
 
 ## Japanese fonts
 
-Japanese fonts are large, so the site ships two cut down to the
+Japanese fonts are large, so the site ships them cut down to the
 characters its Japanese page uses: the files in `public/assets/fonts/`
-whose names start `noto-`. They are yours, and committed. After adding or
+whose names start `noto-`. The sans is cut in two. `noto-sans-jp.woff2`
+has what the Japanese page shows before a tab is opened (the sidebar, the
+panel, the home screen and the question card), and the page preloads it
+(the language's `preload` in `site.config.ts`); `noto-sans-jp-more.woff2`
+has the rest, and loads when a tab needs it, or once the page has loaded,
+when the browser is idle (`src/app/fonts.ts`), so a tab opens in its own
+font. `npm run fonts` also writes their `@font-face` rules,
+`src/styles/japanese-fonts.css`, with each file's characters as its
+`unicode-range`; no character is in both, so a browser never downloads
+the two for one. They are all yours, and committed. After adding or
 changing Japanese text, cut them again:
 
 ```sh
@@ -68,7 +77,8 @@ doesn't ask for them, and they're set in the system's Japanese font.
 The fonts are cut in TypeScript (`scripts/fonts.ts`, `scripts/fonts/`),
 so this needs nothing but `npm ci`. `npm run fonts:check`, a step of
 `npm run verify`, fails while the built page uses a character the fonts
-lack; it reads `dist/`, and says so when there is no build. A site with
+lack, or the first screen's characters have changed since the stylesheet
+was written; it reads `dist/`, and says so when there is no build. A site with
 no Japanese page needs none of this.
 
 ## The serif

@@ -52,9 +52,12 @@ type Globe = {
   turnedAt: number;
   /** When it landed (performance.now()), for its spark. */
   landedAt: number;
-  /** Whether it's drawn every frame once it has landed (drift.ts): not with
+  /** Whether it's drawn by itself once it has landed (drift.ts): not with
       motion reduced. Then its lights twinkle and its spark runs. */
   isLively: boolean;
+  /** Starts its drift again when it shows after the home screen was
+      hidden: nothing until it has landed, or with motion reduced. */
+  driftAgain: () => void;
 };
 
 /** Waits for the home screen to show, then turns the globe. */
@@ -87,7 +90,7 @@ async function start(holder: HTMLElement, here: Coordinates): Promise<void> {
   const globe: Globe = {
     ...{ holder, context, owner, here, scene, turn: turnOf(here, from), placing: null, isDone: false },
     ...{ view: { longitude: 0, tilt: 0 }, grab: null, isDrawingSoon: false, turnedAt: 0 },
-    ...{ landedAt: 0, isLively: false },
+    ...{ landedAt: 0, isLively: false, driftAgain: () => undefined },
   };
   fit(globe);
   new ResizeObserver(() => fit(globe)).observe(holder);
@@ -106,6 +109,7 @@ function fit(globe: Globe): void {
   if (globe.grab && globe.placing)
     globe.grab.style.top = `${globe.placing.y - globe.placing.radius - GRAB_ABOVE_RIM}px`;
   draw(globe, PLAY_MS);
+  if (globe.placing) globe.driftAgain();
 }
 
 /** How far down the globe's holder the home screen's text ends: every part
@@ -142,7 +146,7 @@ function land(globe: Globe): void {
     isOnGlobe: (event) => isOnGlobe(globe, event),
     turn: (by) => turnBy(globe, by),
   });
-  globe.isLively = drift({
+  const driftAgain = drift({
     isShowing: () => globe.placing !== null && globe.holder.clientWidth > 0,
     lastTurnedAt: () => globe.turnedAt,
     turn: (degrees) => {
@@ -150,6 +154,7 @@ function land(globe: Globe): void {
       draw(globe, PLAY_MS);
     },
   });
+  Object.assign(globe, { isLively: driftAgain !== null, driftAgain: driftAgain ?? globe.driftAgain });
   fit(globe);
 }
 
@@ -166,7 +171,7 @@ function turnBy(globe: Globe, by: Turned): void {
     longitude: globe.view.longitude + by.longitude,
     tilt: clamp(globe.view.tilt + by.tilt, -MOST_TILT, MOST_TILT),
   };
-  // A lively globe is drawn every frame already.
+  // A lively globe's drift draws it, every frame while it's turned.
   if (globe.isLively || globe.isDrawingSoon) return;
   globe.isDrawingSoon = true;
   requestAnimationFrame(() => {

@@ -409,3 +409,32 @@ test("the contact form goes under a thread the site has", () => {
     "contactForm.tab points at #contact, which isn't a thread",
   ]);
 });
+
+const RESUME_EXPORT = "https://docs.example.com/d/resume/export?format=pdf";
+
+test("Downloads go under /assets/, each a file with an extension, from an https address", () => {
+  assert.deepEqual(
+    problemsIn(
+      sampleConfig({ downloads: { "/assets/resume.pdf": RESUME_EXPORT, "/assets/cv/cv.ja.pdf": RESUME_EXPORT } }),
+    ),
+    [],
+  );
+});
+
+test("A download's path is a file's under /assets/, and its address an https one", () => {
+  const wrongPaths = [
+    "/resume.pdf",
+    "/assets/resume",
+    "/assets/../resume.pdf",
+    "/assets/my resume.pdf",
+    "assets/a.pdf",
+  ];
+  for (const path of wrongPaths) {
+    assert.deepEqual(problemsIn(sampleConfig({ downloads: { [path]: RESUME_EXPORT } })), [
+      `downloads has "${path}", which isn't a file's path under /assets/: name it like "/assets/resume.pdf" (docs/content.md#downloads)`,
+    ]);
+  }
+  assert.deepEqual(problemsIn(sampleConfig({ downloads: { "/assets/resume.pdf": "http://docs.example.com/r.pdf" } })), [
+    `downloads["/assets/resume.pdf"] is "http://docs.example.com/r.pdf", which isn't an https address to fetch the file from (docs/content.md#downloads)`,
+  ]);
+});
