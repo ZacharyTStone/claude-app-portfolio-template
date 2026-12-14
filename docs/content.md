@@ -71,11 +71,6 @@ tab's (`About · Your Name`), and its description the start of its first
 answer, or the page's own `meta.description` when that answer is all
 cards and figures. The home screen stays at `/`.
 
-A long thread, of six questions or more (`JUMP_LIST_FROM` in
-`src/site/jump-list.ts`), lists its later questions under its first
-answer, each a link down to it, as the title menu's "Jump to" lists them.
-Make that first answer the tab in brief, so the list follows a summary.
-
 Moving between tabs, the script stays on the page and changes the address
 as it goes, so Back and Forward step through the tabs; without JavaScript
 each row is a link to its tab's page. An address from before tabs had

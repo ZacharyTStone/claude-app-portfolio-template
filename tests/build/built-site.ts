@@ -280,7 +280,7 @@ function testLinksAndFiles(site: BuiltSite): void {
     );
   });
 
-  test(`${site.name}: every link to a part of its own page ("#about", a long tab's "#work_2") names a part it has`, () => {
+  test(`${site.name}: every link to a part of its own page ("#contact") names a part it has`, () => {
     const nowhere = site.pages.flatMap(({ file }) => {
       const html = site.read(file);
       const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id));

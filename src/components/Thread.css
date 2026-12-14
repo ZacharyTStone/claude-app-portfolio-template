@@ -80,26 +80,3 @@ code {
 .status + .answer {
   margin-top: -10px;
 }
-/* A long tab's later questions, under its first answer: what the tab
-   covers, each a link down to it. */
-.jump-list {
-  display: grid;
-  gap: 4px;
-  padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--line);
-}
-.jump-label {
-  color: var(--text-2);
-  font: 400 13px/20px var(--sans);
-}
-.answer .jump-list ul {
-  gap: 2px;
-  padding-left: 0;
-  list-style: none;
-}
-.answer .jump-list a:not(.link-card) {
-  text-decoration: none;
-}
-.answer .jump-list a:not(.link-card):hover {
-  text-decoration: underline;
-}
