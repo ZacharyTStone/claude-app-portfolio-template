@@ -137,7 +137,7 @@ export default {
           evening: `Good evening. Meet ${me.first}.`,
           late: `Up late? Meet ${me.first}.`,
         },
-        intro: `${me.name} is a software engineer in ${me.place} who builds web apps from the database to the button.`,
+        intro: "",
         hint: "Pick a tab on the left to learn more.",
         // Under the name at the top of a new chat, where a phone visit starts.
         tagline: `Software engineer in ${me.place}, working remotely`,

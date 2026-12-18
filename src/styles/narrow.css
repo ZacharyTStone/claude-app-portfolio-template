@@ -141,3 +141,16 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 }
+
+/* Leave room for the question card on shorter phones. */
+@media (max-width: 799px) and (min-height: 800px) {
+  .chat-hello {
+    padding-top: 5vh;
+    gap: 8px;
+  }
+  .chat-hello::before {
+    display: block;
+    width: 32px;
+    height: 32px;
+  }
+}
