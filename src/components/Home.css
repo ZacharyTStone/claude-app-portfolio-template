@@ -37,8 +37,9 @@
   font: 400 15px/21px var(--sans);
 }
 
+/* Keep the space for a two-line introduction when the greeting stands alone. */
 .home .intro:empty {
-  display: none;
+  min-height: 2lh;
 }
 
 /* They sit a little above the middle: the extra space below lifts them. */
