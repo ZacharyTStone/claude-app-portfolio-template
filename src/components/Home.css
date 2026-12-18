@@ -37,6 +37,10 @@
   font: 400 15px/21px var(--sans);
 }
 
+.home .intro:empty {
+  display: none;
+}
+
 /* They sit a little above the middle: the extra space below lifts them. */
 .home .under {
   justify-content: center;
@@ -57,6 +61,7 @@
   border-radius: 18px;
 }
 .home-ask .composer:focus-within {
+  outline: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
   background: var(--composer-hover);
   box-shadow:
     0 4px 20px 0 rgb(0 0 0 / 0.14),
@@ -102,23 +107,26 @@
 .home-ask input:placeholder-shown + .home-send {
   opacity: 0.45;
 }
-/* Narrower than the box, so four of them sit two and two, not three and one. */
 .prompts {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  max-width: 560px;
+  max-width: 100%;
   justify-self: center;
+}
+/* Keep four suggestions in balanced rows while letting three use the full width. */
+.prompts:has(> li:nth-child(4)) {
+  max-width: min(560px, 100%);
 }
 .prompts button {
   height: 34px;
   padding: 0 12px;
   border: 0;
   border-radius: 9px;
-  background: none;
+  background: var(--hairline);
   box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--text-2);
+  color: rgb(255 255 255 / 0.76);
   font: 400 14px/20px var(--sans);
   cursor: pointer;
   transition:
@@ -126,7 +134,7 @@
     color 0.2s var(--ease);
 }
 .prompts button:hover {
-  background: var(--row-hover);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--text);
 }
 .hint {
