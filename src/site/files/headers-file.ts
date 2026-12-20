@@ -23,16 +23,31 @@ const EVERY_PATH = "/*";
     by their contents, so a new build gives a changed one a new name: kept
     a year, and never asked about. A file in public/ keeps its name when it
     changes: kept an hour, then shown at once while the browser asks in the
-    background, for a day. A page is asked about each time, as the host
-    does by default, so a new build shows at once. */
+    background, for a day, so a changed picture or PDF is soon seen. A page
+    is asked about each time, as the host does by default, so a new build
+    shows at once. */
 const CACHING: readonly (readonly [path: string, cacheControl: string])[] = [
   ["/_astro/*", "public, max-age=31536000, immutable"],
   ["/assets/*", "public, max-age=3600, stale-while-revalidate=86400"],
 ];
 
-/** A rule for each path in CACHING, under the site's path if it has one. */
-const cachingRules = (site: Site): string =>
-  CACHING.map(([path, cacheControl]) => `${site.link(path)}\n  Cache-Control: ${cacheControl}\n`).join("");
+/** The fonts and icons every page is drawn with, which seldom change: kept a
+    day, then shown at once for a month while the browser asks, so a visitor
+    who comes back within it waits for none of them. */
+const KEPT_LONGER = ["/assets/fonts/*", "/assets/icons/*"];
+const KEPT_LONGER_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=2592000";
+
+/** A rule for each path in CACHING, under the site's path if it has one, then
+    those for KEPT_LONGER. A host joins the values of every rule a path
+    matches, so these first take off the one /assets/ has ("!"), which only
+    Cloudflare can do: on another host they're kept as the rest is. */
+function cachingRules(site: Site): string {
+  const rules = CACHING.map(([path, cacheControl]) => `${site.link(path)}\n  Cache-Control: ${cacheControl}\n`);
+  const longer = KEPT_LONGER.map(
+    (path) => `${site.link(path)}\n  ! Cache-Control\n  Cache-Control: ${KEPT_LONGER_CACHE_CONTROL}\n`,
+  );
+  return [...rules, ...(site.host === "cloudflare" ? longer : [])].join("");
+}
 
 /** What the site's policy allows beyond its own files: /ask when Ask is
     on, the contact form's post when it's on, frames from the sites its

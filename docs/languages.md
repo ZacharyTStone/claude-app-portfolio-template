@@ -94,10 +94,13 @@ character it hasn't. It's cut to weights from 400 up and sizes from 20px
 up: a lighter or smaller serif of your own in `src/styles/site.css` is
 drawn at 400 or as at 20px.
 
-The file is the same on every site, so it's shared, and an update brings
-it: a site never cuts it. `npm run fonts` cuts it again all the same, to
-the same file, and `npm run fonts:check` fails if it lacks a character of
-its set.
+Inter and Geist Mono, the text's fonts and code's, are cut the same way,
+each to its own set and to weights from 400 to 700.
+
+The files are the same on every site, so they're shared, and an update
+brings them: a site never cuts them. `npm run fonts` cuts them again all
+the same, to the same files, and `npm run fonts:check` fails if one lacks
+a character of its set.
 
 ## Letters the bundled fonts lack
 

@@ -33,6 +33,17 @@ const PLAIN_SITES_HEADERS_FILE = [
   "",
 ].join("\n");
 
+/** Cloudflare alone can take a header off a path that two rules match, and so keep some files longer. */
+const CLOUDFLARES_LONGER_RULES = [
+  "/portfolio/assets/fonts/*",
+  "  ! Cache-Control",
+  "  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000",
+  "/portfolio/assets/icons/*",
+  "  ! Cache-Control",
+  "  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000",
+  "",
+].join("\n");
+
 test("a site at its domain's root keeps its files from the root", () => {
   const file = headersFile(makeSite(sampleConfig({ host: "cloudflare", url: "https://example.com/" }))) ?? "";
   assert.match(file, /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m);
@@ -40,8 +51,9 @@ test("a site at its domain's root keeps its files from the root", () => {
 });
 
 for (const host of HOSTS_THAT_READ_A_HEADERS_FILE) {
-  test(`${host} gets exactly the security headers in a _headers file, for every path`, () => {
-    assert.equal(headersFile(plainSiteOn(host)), PLAIN_SITES_HEADERS_FILE);
+  test(`${host} gets exactly the security headers in a _headers file, for every path, and how long to keep files`, () => {
+    const longerRules = host === "cloudflare" ? CLOUDFLARES_LONGER_RULES : "";
+    assert.equal(headersFile(plainSiteOn(host)), PLAIN_SITES_HEADERS_FILE + longerRules);
   });
 }
 
@@ -104,6 +116,6 @@ test("a site whose viewer shows its posts may frame its own pages, and only it m
 });
 
 test("a site whose posts open in a new tab frames nothing, and nothing frames it", () => {
-  assert.equal(headersFile(withAWritingTab(false, "cloudflare")), PLAIN_SITES_HEADERS_FILE);
+  assert.equal(headersFile(withAWritingTab(false, "cloudflare")), PLAIN_SITES_HEADERS_FILE + CLOUDFLARES_LONGER_RULES);
   assert.equal(pagePolicy(withAWritingTab(false, "static")), contentSecurityPolicy({ ask: false, meta: true }));
 });

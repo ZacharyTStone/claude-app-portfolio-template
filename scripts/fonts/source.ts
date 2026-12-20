@@ -18,6 +18,14 @@ export const NOTO_SERIF_JP: SourceFont = {
   path: "ofl/notoserifjp/NotoSerifJP[wght].ttf",
   sha256: "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
 };
+export const INTER: SourceFont = {
+  path: "ofl/inter/Inter[opsz,wght].ttf",
+  sha256: "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+};
+export const GEIST_MONO: SourceFont = {
+  path: "ofl/geistmono/GeistMono[wght].ttf",
+  sha256: "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+};
 export const SOURCE_SERIF_4: SourceFont = {
   path: "ofl/sourceserif4/SourceSerif4[opsz,wght].ttf",
   sha256: "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",

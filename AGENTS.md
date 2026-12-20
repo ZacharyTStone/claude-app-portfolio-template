@@ -47,7 +47,7 @@ call anything done, run `npm run verify`.
 | `npm run typecheck` | `astro check` for the components, then `tsc` for the browser code, the Worker and the tests |
 | `npm test` | Builds, then runs the unit tests (`tests/**/*.test.ts`); some read `dist/`, and two build `tests/sample`, in the template alone |
 | `npm run lint:html` | Validates every built page |
-| `npm run fonts:check` | The cut-down fonts have every character they need: the Latin serif its set, the Japanese fonts what the built Japanese page uses |
+| `npm run fonts:check` | The cut-down fonts have every character they need: the Latin fonts their sets, the Japanese fonts what the built Japanese page uses |
 | `npm run test:browser` | The built pages in Chromium, with the real security headers, on the site, and in the template on the sample too |
 | `npm run build` | Type-checks `site.config.ts`, checks what a type can't, then builds `dist/` |
 | `npm run diagrams` | Writes each diagram in `diagrams/` as SVG files in `public/assets/` |
@@ -130,7 +130,7 @@ call anything done, run `npm run verify`.
   models are told and what is checked in a reply are a safety property:
   change them only as `docs/changing-the-code.md` says.
 - **Nothing built is committed**, but for three things a script writes:
-  the cut-down fonts (`npm run fonts`: the Latin serif, shared, and a
+  the cut-down fonts (`npm run fonts`: the Latin fonts, shared, and a
   site's Japanese subsets) and the diagrams' SVG files
   (`npm run diagrams`), in `public/`, and the globe's land
   (`npm run globe`), in `src/app/globe/land.ts`. A check fails while any

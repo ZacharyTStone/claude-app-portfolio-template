@@ -39,8 +39,9 @@ Astro's own (`/_astro/`), whose names change with their contents, for a
 year without asking again; the files in `public/` (`/assets/`), which keep
 their names when they change, for an hour, then shown at once for a day
 while the browser asks for a newer one in the background. A changed
-picture or font can so reach a visitor who came back within the day one
-visit late.
+picture can so reach a visitor who came back within the day one visit
+late. On Cloudflare the fonts and icons, which seldom change, are kept for
+a day, then shown at once for a month in the same way.
 `/ask`, which Ask's Worker answers, `/assets/` and a language's folder are
 paths no tab can take (the build refuses a thread with one of those ids),
 and nor is `/blog/`.
