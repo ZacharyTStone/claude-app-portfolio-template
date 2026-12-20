@@ -12,11 +12,11 @@ import { ROOT } from "../../../src/site/repo.ts";
 const inter = readFileSync(join(ROOT, "public", "assets", "fonts", "inter.woff2"));
 const faceOf = async (font: Buffer): Promise<Face> => new Face(new Blob(await fontverter.convert(font, "truetype")));
 
-/** A pair Inter kerns, and digits, which it has other features for (tabular figures, fractions). */
+/** A pair Inter kerns, and digits, which it has other features for (tabular figures). */
 const ASKED_FOR = ["A", "V", "1", "2"];
 const KERNING_ONLY = ["kern"];
 const aRangeOfWeights = await cutFont(inter, ASKED_FOR, {
-  axes: { wght: { min: 300, max: 700 } },
+  axes: { wght: { min: 400, max: 600 } },
   features: KERNING_ONLY,
 });
 const oneWeight = await cutFont(inter, ASKED_FOR, { axes: { wght: 400 }, features: KERNING_ONLY });
@@ -36,14 +36,14 @@ test("A cut font is smaller than the font it's cut from", () => {
 
 test("The same cut is the same file, byte for byte", async () => {
   assert.deepEqual(
-    await cutFont(inter, ASKED_FOR, { axes: { wght: { min: 300, max: 700 } }, features: KERNING_ONLY }),
+    await cutFont(inter, ASKED_FOR, { axes: { wght: { min: 400, max: 600 } }, features: KERNING_ONLY }),
     aRangeOfWeights,
   );
 });
 
 test("A font cut to a range of weights is variable over that range", async () => {
   const { wght } = (await faceOf(aRangeOfWeights)).getAxisInfos();
-  assert.deepEqual([wght?.min, wght?.max], [300, 700]);
+  assert.deepEqual([wght?.min, wght?.max], [400, 600]);
 });
 
 test("A font cut to one weight isn't variable", async () => {

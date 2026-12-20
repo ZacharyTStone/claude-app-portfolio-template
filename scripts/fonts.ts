@@ -1,4 +1,4 @@
-/* The fonts the site ships cut down: the Latin serif to a fixed set of characters (scripts/fonts/latin.ts),
+/* The fonts the site ships cut down: the Latin fonts to fixed sets of characters (scripts/fonts/latin.ts),
    and, for a site with a Japanese page, the Japanese fonts to the characters the page uses: the sans in two
    files, what the page shows before a tab is opened and the rest, with their @font-face rules
    (scripts/fonts/stylesheet.ts).
@@ -7,8 +7,8 @@
      npm run fonts:check    fail if a font lacks a character it has to have
 
    For the Japanese fonts both read the built pages, so run `npm run build` first, and again after a rebuild.
-   Only the rebuild downloads anything (scripts/fonts/source.ts). The Latin serif is the same on every site, so
-   a site never needs to cut it: the template does, and an update brings it. */
+   Only the rebuild downloads anything (scripts/fonts/source.ts). The Latin fonts are the same on every site,
+   so a site never needs to cut them: the template does, and an update brings them. */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -24,7 +24,7 @@ import {
   serifCharacters,
   type BuiltPages,
 } from "./fonts/characters.ts";
-import { LATIN_SERIF, LATIN_SERIF_CHARACTERS } from "./fonts/latin.ts";
+import { LATIN_FONTS, latinCharacters } from "./fonts/latin.ts";
 import { downloaded, NOTO_SANS_JP, NOTO_SERIF_JP, sourceFont, type SourceFont } from "./fonts/source.ts";
 import { JAPANESE_STYLESHEET, japaneseStylesheet } from "./fonts/stylesheet.ts";
 import { charactersIn, cutFont, type Cut } from "./fonts/subset.ts";
@@ -48,16 +48,18 @@ const JAPANESE_FEATURES = ["kern", "palt", "halt"];
 
 const FONTS_FOLDER = "public/assets/fonts";
 
-const SANS_CUT: Cut = { axes: { wght: { min: 300, max: 900 } }, features: JAPANESE_FEATURES };
+/** The weights the Latin text is in too (scripts/fonts/latin.ts). */
+const SANS_CUT: Cut = { axes: { wght: { min: 400, max: 700 } }, features: JAPANESE_FEATURES };
 
 /** Inside node_modules, which every site ignores and `npm ci` empties. */
 const SOURCE_FONTS_KEPT_IN = join(ROOT, "node_modules", ".cache", "fonts");
 
 async function main(): Promise<void> {
   const { values } = parseArgs({ options: { check: { type: "boolean", default: false } } });
-  const latinSerif: CutFont = { ...LATIN_SERIF, characters: LATIN_SERIF_CHARACTERS, charactersAre: "of its set" };
   const cutOrCheck = values.check ? check : rebuild;
-  await cutOrCheck(latinSerif);
+  for (const font of LATIN_FONTS) {
+    await cutOrCheck({ ...font, characters: latinCharacters(font), charactersAre: "of its set" });
+  }
   const japanese = japaneseFonts();
   if (!japanese) return;
   for (const font of [...japanese.sans, japanese.serif]) await cutOrCheck(font);
