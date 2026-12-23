@@ -46,7 +46,7 @@ export default {
   person: { worksFor: acme.company, country: "US" },
   // 1200×630; make your own from the sample in public/assets/og.png.
   social: { image: "/assets/og.png", width: 1200, height: 630 },
-  themeColor: "#191919",
+  themeColor: "#16181c",
   // Ask (optional, Cloudflare only): a typed question gets a reply of a
   // sentence or two, written from the answer here that fits, with the
   // lines it was written from quoted under it. Uncomment, and see
@@ -533,7 +533,7 @@ export default {
       account: {
         initial: me.first.charAt(0),
         name: me.first,
-        sub: `· ${me.place} · Remote`,
+        sub: `${me.place} · Remote`,
         label: "Account",
         clock: {
           me: `${me.first}, in ${me.place}`,

@@ -1,3 +1,1702 @@
-/* Your own styles, loaded last, so they win: a colour from tokens.css to
-   change, an @font-face for letters the bundled fonts lack. This file is
-   each site's own: the template's updates never replace it. */
+/* Your own styles, loaded last, so they win. This file is each site's own:
+   the template's updates never replace it. It starts with the sample's
+   look, night over the globe. Its colours are the variables just below,
+   and docs/content.md says how to put your picture in it. For the
+   template's plain grey look, delete everything in this file. */
+@property --map-first {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --glint {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 9deg;
+}
+
+/* Graphite surfaces and silver type under a cool sky, as on the globe:
+   silver carries everything, and the warm light on its horizon is kept
+   to a few small points that mark where you are and what you do now.
+   Print keeps its own palette. */
+@media screen {
+  :root {
+    --page: #0b0c0f;
+    --sidebar: #121317;
+    --text: #f4f3ef;
+    --nav: #d6d8dd;
+    --text-2: #b2b6be;
+    --text-3: #92969f;
+    --placeholder: var(--text-2);
+    --accent: #c2d5ed;
+    --light: #f6cfa6;
+    --light-bright: #ffecd8;
+    --blue: var(--light);
+    --syntax-string: var(--accent);
+    --green: #9fdab6;
+    --composer: #1f2126;
+    --composer-hover: #25282e;
+    --menu: #1b1d21;
+    --bubble: #23262b;
+    --code-bg: var(--sidebar);
+    --code-edge: var(--line);
+    --line: rgb(220 232 255 / 0.1);
+    --hairline: rgb(220 232 255 / 0.045);
+    --chip: rgb(220 232 255 / 0.08);
+    --row-selected: var(--line);
+    --row-hover: rgb(220 232 255 / 0.055);
+    --rim: rgb(220 232 255 / 0.15);
+    /* Whatever is raised catches light on its top edge and sits in a
+       close shadow and a deep one. */
+    --edge: inset 0 1px 0 rgb(255 255 255 / 0.07);
+    --card-shadow: var(--edge), inset 0 0 0 1px var(--line), 0 24px 44px -30px #000;
+    --composer-shadow: var(--edge), inset 0 0 0 1px var(--rim), 0 1px 2px #0005, 0 16px 32px -16px #000c;
+    --popup-shadow: var(--edge), inset 0 0 0 1px var(--rim), 0 2px 6px #0004, 0 30px 70px -18px #000;
+    --focus-ring: inset 0 0 0 2px var(--accent);
+    --accent-rim: color-mix(in srgb, var(--accent) 46%, transparent);
+    --tint: color-mix(in srgb, var(--accent) 9%, transparent);
+    /* What is pressed to send is silver, with the warm light under it. */
+    --lit: linear-gradient(180deg, #fff, #e3e9f2 55%, #c8d3e3);
+    --lit-hover: linear-gradient(180deg, #fff, #f3f6fa 55%, #dbe3ee);
+    --lit-shadow: inset 0 1px 0 #fff, 0 10px 26px -10px #ffb4728c;
+    --surface: linear-gradient(180deg, #16181c, #101114);
+    --sky:
+      radial-gradient(ellipse at 50% 88%, #222c3aad, #0b0c1071 55%, #0a0c10a8),
+      url("/assets/stars.svg") 55% 30% / 1060px auto, #0a0c10;
+    --sidebar-w: clamp(272px, 21vw, 332px);
+    --topbar-h: clamp(56px, 7.75vh, 78px);
+    --control: 36px;
+    --column: 760px;
+    --gutter: clamp(28px, 2.5vw, 40px);
+    --rail-pad: clamp(22px, 1.8vw, 30px);
+    --row-height: clamp(34px, 4.5vh, 42px);
+    --section-gap: clamp(14px, 2.5vh, 28px);
+  }
+
+  .home-body,
+  .tab,
+  .file-card {
+    container-type: inline-size;
+  }
+  .home .hello {
+    font-size: clamp(34px, 8.35cqi, 58px);
+    letter-spacing: -0.032em;
+    line-height: 1.1;
+  }
+  /* The greeting is lit from above, as the globe is. */
+  .hello {
+    padding-block: 0.08em;
+    background: linear-gradient(180deg, #fff 30%, #c3cddc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .home .hello:lang(ja) {
+    font-size: clamp(30px, 7.5cqi, 52px);
+    letter-spacing: 0.025em;
+    line-height: 1.4;
+  }
+  @media (min-width: 800px) and (min-height: 601px) {
+    .home .under {
+      padding-top: 23vh;
+    }
+  }
+  .home .hello::before,
+  .js .hint {
+    display: none;
+  }
+  html:not(.js) .hint {
+    display: flex;
+  }
+  .home-ask {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(650px, 100%);
+    gap: 16px;
+    margin-top: clamp(28px, 4vh, 40px);
+  }
+  .home-ask .composer,
+  .home-ask .composer:focus-within {
+    position: relative;
+    padding-inline: 23px 12px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #25282ee6, #17191de6);
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--rim),
+      0 1px 2px #0006,
+      0 18px 40px -18px #000,
+      0 30px 70px -30px #ffb47233;
+  }
+  .home-ask .composer:hover {
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px #b8c8df69,
+      0 1px 2px #0006,
+      0 18px 40px -18px #000,
+      0 30px 70px -30px #ffb47240;
+  }
+  .home-ask .composer:focus-within {
+    outline: none;
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent),
+      0 1px 2px #0006,
+      0 18px 40px -18px #000,
+      0 30px 80px -26px #ffb4725c;
+  }
+  /* On focus the light runs once around the rim, then rests where the
+     sun sits on the globe: up and to the left. */
+  .home-ask .composer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--glint),
+      transparent 60%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 74%,
+      var(--light-bright) 86%,
+      var(--light) 91%,
+      transparent
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 500ms ease;
+  }
+  .home-ask .composer:focus-within::before {
+    opacity: 1;
+  }
+  .slim:hover {
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--accent-rim),
+      0 1px 2px #0005,
+      0 16px 32px -16px #000c;
+  }
+  .home-ask input {
+    min-width: 0;
+    height: 64px;
+  }
+  .home-ask .home-send {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--page);
+    background: var(--lit);
+    box-shadow: var(--lit-shadow);
+    transition:
+      box-shadow 180ms,
+      color 180ms;
+  }
+  .home-ask .home-send::before {
+    color: inherit;
+    width: 19px;
+    height: 19px;
+  }
+  .home-ask input:placeholder-shown + .home-send {
+    opacity: 1;
+    color: var(--text-2);
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .prompts {
+    max-width: 100%;
+    gap: 6px;
+  }
+  .prompts button {
+    height: auto;
+    min-height: 40px;
+    padding: 6px 15px;
+    border-radius: 20px;
+    background: #14161b80;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--nav);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    transition:
+      background-color 180ms,
+      box-shadow 180ms,
+      color 180ms;
+  }
+  @container (max-width: 555px) {
+    .home-ask .composer {
+      padding-inline: 16px 10px;
+    }
+    .prompts button {
+      padding-inline: 8px;
+      font-size: 13px;
+    }
+  }
+  .prompts button:is(:hover, :focus-visible) {
+    color: var(--text);
+    background: #1d2026cc;
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--rim),
+      0 10px 22px -14px #000;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+  }
+
+  /* Navigation and timeline */
+  .side {
+    padding-inline: calc(var(--rail-pad) - 12px);
+  }
+  .brand {
+    padding-inline: 8px 4px;
+    gap: 6px;
+    container-type: inline-size;
+  }
+  .wordmark {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: -0.025em;
+    font-size: 22px;
+  }
+  .language-switch {
+    background: #0006;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .language-switch [aria-current] {
+    background: var(--chip);
+    box-shadow:
+      var(--edge),
+      0 1px 2px #0008;
+  }
+  .language-switch > * {
+    line-height: 26px;
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  /* Beside the languages, a longer name has less room. */
+  .brand:has(.language-switch) .wordmark {
+    font-size: clamp(15px, 7.4cqi, 22px);
+  }
+  @container (max-width: 230px) {
+    .wordmark {
+      font-size: clamp(15px, 8.4cqi, 19px);
+    }
+    .language-switch > * {
+      padding-inline: 4px;
+      white-space: nowrap;
+    }
+  }
+  @container (max-width: 195px) {
+    .side-toggle {
+      width: 26px;
+    }
+    .language-switch > * {
+      padding-inline: 3px;
+    }
+  }
+  .nav a {
+    height: var(--row-height);
+    gap: 13px;
+  }
+  .nav a,
+  .group-rows > li > a,
+  .account-row {
+    border-radius: 10px;
+    padding-inline: 12px;
+  }
+  .nav a,
+  .group-rows .row-name,
+  .panel-rows a,
+  .panel-rows li > span {
+    color: var(--nav);
+    letter-spacing: -0.01em;
+  }
+  .group-heading {
+    padding-left: 12px;
+    margin-block: var(--section-gap) 6px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .group-heading::after {
+    margin-left: auto;
+    margin-right: 8px;
+  }
+  .nav a::before {
+    color: var(--text-2);
+  }
+  .nav a:is(:hover, [aria-current])::before {
+    color: var(--text);
+  }
+  .side a[aria-current="page"],
+  .steps a:has(.now),
+  .group-heading,
+  .option-label,
+  .topbar .title {
+    font-weight: 550;
+  }
+  .group-rows .row-name:not(:has(.live)) {
+    padding-right: 32px;
+  }
+  .group-rows .row-name {
+    overflow-wrap: anywhere;
+    font-weight: 470;
+  }
+  .group-rows .row-hint {
+    font-size: 12px;
+    line-height: 19px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  :lang(ja):is(.row-hint, .option-hint) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .group-rows > li > a {
+    min-height: 56px;
+  }
+  /* With a timeline in view, the left column is a compact index. If the
+     timeline folds, closes or gives way to the viewer, dates return here. */
+  @media (width > 1199px) {
+    .shell:not(.no-panel, .viewing):has(.steps:not([hidden])) [aria-labelledby="group-work"] {
+      > li > a {
+        min-height: var(--row-height);
+        padding-block: 5px;
+      }
+      .row-hint {
+        display: none;
+      }
+    }
+  }
+  .account {
+    margin-inline: calc(12px - var(--rail-pad));
+    padding-inline: calc(var(--rail-pad) - 12px);
+  }
+  .account-row {
+    width: 100%;
+  }
+  .account-row .sub {
+    display: block;
+  }
+  .account-row[role="button"]::after {
+    margin-left: auto;
+  }
+  .side {
+    background: linear-gradient(180deg, #15171b, var(--sidebar) 45%, #0f1013);
+  }
+  .panel {
+    padding-inline: var(--rail-pad);
+    background: linear-gradient(180deg, #111216, #0d0e11);
+  }
+  /* On the home screen both rails are smoked glass over the same sky. */
+  .shell:has(.globe):not(:has(.tab.open)) :is(.side, .panel) {
+    background: linear-gradient(180deg, #16181ccc, #0e0f12b8);
+  }
+  .panel section:first-of-type .grip {
+    top: calc((var(--topbar-h) - 28px) / 2);
+  }
+  .panel h2 {
+    font: 500 19px/1.3 var(--serif);
+    letter-spacing: -0.02em;
+    gap: 8px;
+  }
+  .panel h2:lang(ja) {
+    font: 550 16px/1.5 var(--sans);
+    letter-spacing: 0;
+  }
+  .panel section + section {
+    padding-top: calc(var(--section-gap) - 6px);
+    margin-top: var(--section-gap);
+  }
+  .panel .grip {
+    top: var(--section-gap);
+  }
+  .steps {
+    --stop-pad: clamp(8px, 1.35vh, 16px);
+    gap: 6px;
+  }
+  .steps a {
+    gap: 14px;
+    padding-block: var(--stop-pad);
+    border-radius: 10px;
+    letter-spacing: -0.012em;
+    font-weight: 500;
+  }
+  .steps .when {
+    margin-top: 4px;
+    line-height: 18px;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  /* Align the travel line and its stops even if a job wraps. */
+  .steps li {
+    position: relative;
+  }
+  .steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--stop-pad) + 20px) auto calc(-6px - var(--stop-pad)) 7.5px;
+    width: 1px;
+    background-color: var(--rim);
+    pointer-events: none;
+    transition: background-color 420ms ease;
+  }
+  .tick:not(.now) {
+    background: transparent;
+  }
+  .tick:not(.now)::before {
+    mask: none;
+    border-radius: 50%;
+    width: 9px;
+    height: 9px;
+    box-shadow: inset 0 0 0 1.5px var(--text-3);
+    background: transparent;
+  }
+  .tick.now {
+    box-shadow:
+      inset 0 0 0 1.5px var(--light),
+      0 0 0 4px color-mix(in srgb, var(--light) 9%, transparent),
+      0 0 14px color-mix(in srgb, var(--light) 34%, transparent);
+  }
+  .side a[aria-current="page"],
+  .steps a:has(.now),
+  .steps a:hover {
+    color: var(--accent);
+  }
+  .panel-rows a,
+  .panel-rows li > span {
+    padding-block: 10px;
+    gap: 12px;
+  }
+  .panel-rows .logo {
+    color: var(--nav);
+    background: var(--chip);
+    font-size: 9px;
+  }
+  .panel-credit,
+  .under .credit {
+    color: var(--text-3);
+  }
+  .panel-rows a:not(:has(.row-meta))::after {
+    content: "";
+    margin-left: auto;
+    width: 14px;
+    height: 14px;
+    background: var(--text-3);
+    mask: url("/assets/icons/arrow-up-right.svg") center / contain no-repeat;
+  }
+  /* A link from the open answer names its site beneath it, as a project
+     names its stack, so neither is cut short in a narrow panel. */
+  .panel-rows[data-context-of] a:has(.row-meta) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 1px;
+  }
+  .panel-rows[data-context-of] a:has(.row-meta) > :first-child:not(.row-meta),
+  .panel-rows[data-context-of] a.icon:has(.row-meta)::before {
+    grid-row: span 2;
+  }
+  .panel-rows[data-context-of] .row-meta {
+    grid-column: 2;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
+  }
+
+  /* Reading and following a conversation */
+  /* Use the phone's icon-only share action when the rails leave little room. */
+  @container (max-width: 480px) {
+    .topbar .actions .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .topbar .actions .ghost-button {
+      width: var(--control);
+      padding: 0;
+      justify-content: center;
+    }
+  }
+  @container (max-width: 560px) {
+    .topbar {
+      height: auto;
+      min-height: var(--topbar-h);
+    }
+    .topbar:has(.pill):not(:has(.live)) {
+      display: grid;
+      grid-template-columns: auto minmax(0, max-content) max-content minmax(max-content, 1fr);
+      gap: 0 8px;
+      padding-block: 6px;
+      .menu-button {
+        grid-area: 1 / 1 / 3;
+      }
+      .title {
+        grid-area: 1 / 2;
+      }
+      .title-menu-button {
+        grid-area: 1 / 3;
+      }
+      .actions {
+        grid-area: 1 / 4 / 3;
+        white-space: nowrap;
+      }
+      .pill {
+        grid-area: 2 / 2 / 3 / 4;
+        justify-self: start;
+        margin: 0;
+        line-height: 18px;
+      }
+    }
+    .title-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      white-space: normal;
+      text-align: left;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+  }
+  .thread,
+  .answer {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  .topbar {
+    padding-inline: var(--rail-pad) calc(var(--rail-pad) - 8px);
+  }
+  .thread {
+    padding-top: clamp(20px, 3.4vh, 36px);
+    font-size: 16px;
+    line-height: 1.65;
+    gap: 26px;
+  }
+  .thread:lang(ja) {
+    line-height: 1.8;
+  }
+  .answer > :is(p, ul, ol) {
+    color: color-mix(in srgb, var(--text) 74%, var(--text-2));
+  }
+  .answer strong {
+    color: var(--text);
+  }
+  .tab:not(:has(.chat-hello)) .topbar {
+    box-shadow: inset 0 -1px var(--hairline);
+  }
+  /* A little of the sky's light falls on the top of what is being read. */
+  .tab:not(:has(.chat-hello)) {
+    background: radial-gradient(110% 360px at 50% -150px, #1a1f29, transparent) no-repeat;
+  }
+  .topbar .title {
+    font-size: 15px;
+    letter-spacing: -0.012em;
+  }
+  .topbar .actions {
+    color: var(--text-2);
+  }
+  .slim {
+    padding-inline: 16px;
+    gap: 12px;
+    transition-property: box-shadow, opacity;
+  }
+  .slim:is(:hover, :focus-visible) .composer-placeholder {
+    color: var(--text);
+  }
+  .question {
+    padding: 10px 17px;
+    border-radius: 18px 18px 6px;
+    font-size: 15px;
+    background: linear-gradient(180deg, #282b31, #1f2126);
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--hairline),
+      0 10px 20px -14px #000;
+  }
+  .answer {
+    gap: 18px;
+  }
+  .answer strong,
+  .ask h2 {
+    font-weight: 600;
+  }
+  .answer h2 {
+    font: 500 clamp(24px, 4.3cqi, 30px)/1.25 var(--serif);
+    letter-spacing: -0.025em;
+    gap: 6px;
+  }
+  .answer h2:lang(ja) {
+    font: 550 20px/1.5 var(--sans);
+    letter-spacing: 0;
+  }
+  .answer h2 span {
+    font-size: 13px;
+    font-weight: 550;
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+  /* A part's rule is strongest where the reading starts. */
+  .answer h2:not(:first-child) {
+    border-image: linear-gradient(90deg, var(--rim), var(--hairline) 60%, transparent) 1;
+  }
+  .quote,
+  .answer .cited {
+    border-color: var(--accent);
+    padding-left: 18px;
+  }
+  .quote blockquote:lang(en) {
+    font: 400 21px/1.48 var(--serif);
+  }
+  .answer a:not(.link-card, .play-button),
+  .post a {
+    text-decoration-color: var(--accent-rim);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition:
+      color 150ms,
+      text-decoration-color 150ms;
+  }
+  .answer a:not(.link-card, .play-button):hover,
+  .post a:hover {
+    text-decoration-color: currentColor;
+    color: var(--accent);
+  }
+  .status summary {
+    font-size: 14px;
+  }
+  .status summary b {
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: var(--hairline);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font: 400 12.5px/1.6 var(--mono);
+    transition:
+      color 150ms,
+      box-shadow 150ms;
+  }
+  .status summary:is(:hover, :focus-visible) b,
+  .status[open] summary b {
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent-rim);
+  }
+  .file-card {
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: 0 24px 44px -30px #000;
+  }
+  .file-card-head {
+    background: linear-gradient(180deg, #ffffff0a, #ffffff03);
+    padding: 12px 16px;
+  }
+  .file-card pre {
+    padding: 16px;
+    line-height: 1.8;
+  }
+  @container (max-width: 640px) {
+    .file-card pre {
+      white-space: normal;
+    }
+    .file-card-line,
+    .file-card-key,
+    .file-card-comment {
+      display: block;
+    }
+    .file-card-line:has(.file-card-key):not(:first-child) {
+      margin-top: 10px;
+    }
+  }
+  @container (max-width: 420px) {
+    .history-key .history-key-repos {
+      flex-basis: 100%;
+      gap: 6px;
+    }
+  }
+  .link-card,
+  .contact-form,
+  .figure:not(.round) {
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+  }
+  /* A picture fills its frame, so the frame's edge is drawn over it. */
+  .shot:not(.round) {
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
+  .link-card {
+    position: relative;
+    overflow: hidden;
+    padding: 12px 14px;
+    text-decoration: none;
+    transition:
+      background-color 200ms var(--ease),
+      box-shadow 200ms var(--ease);
+  }
+  /* Light crosses a card once as the pointer reaches it. */
+  .link-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 38%, #fff3dc12 50%, transparent 62%);
+    translate: -100% 0;
+    pointer-events: none;
+  }
+  .answer .link-card {
+    color: var(--text);
+  }
+  .link-card .name {
+    font-size: 15px;
+  }
+  .link-card .kind {
+    margin-top: 3px;
+    line-height: 19px;
+  }
+  .link-card:is(:hover, :focus-visible) {
+    background: linear-gradient(180deg, #1c1e23, #141519);
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--rim),
+      0 24px 44px -28px #000;
+  }
+  .link-card:is(:hover, :focus-visible)::after,
+  .slim .icon::before {
+    color: var(--accent);
+  }
+  .post {
+    line-height: 1.75;
+  }
+  .post h1,
+  .link-card .name {
+    text-wrap: pretty;
+  }
+
+  /* Keep the diagrams readable at rest. Leave the animation controls
+     in the caption, out of the way of labels and routes. */
+  .shot img[src*=".svg"] {
+    /* The diagram kit bakes orange on neutral grey into its SVGs. Give
+       stills and animation frames the globe's cool tones, and their paper
+       the cards' graphite (#1f1f1f lands on #16181b), without tinting
+       screenshots. */
+    --diagram-filter: sepia(0.6) hue-rotate(178deg) saturate(0.62) contrast(1.12) brightness(0.98);
+    filter: var(--diagram-filter);
+  }
+  .js .played-figure .stage > :first-child:not(.play-button) {
+    opacity: 0.94;
+    filter: var(--diagram-filter, none);
+  }
+  .shot figcaption {
+    padding: 12px 16px;
+  }
+  .played-figure:has(figcaption) figcaption {
+    padding-right: 104px;
+    min-height: 56px;
+    align-content: center;
+    text-wrap: pretty;
+  }
+  .answer .played-figure .play-button {
+    top: calc(100% - 28px);
+    left: calc(100% - 12px);
+    translate: -100% -50%;
+    height: 32px;
+    padding-inline: 12px;
+    background: var(--composer-hover);
+    color: var(--text);
+    opacity: 1;
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px var(--rim);
+  }
+  .answer .played-figure:has(figcaption) .play-button {
+    top: calc(100% + 28px);
+  }
+  .played-figure .play-button:hover {
+    color: var(--accent);
+  }
+  @container (max-width: 519px) {
+    .answer .playing .play-button {
+      width: 32px;
+      padding: 0;
+    }
+  }
+
+  /* An empty chat gives its picker real space. Once a question is sent
+     the normal floating picker leaves the thread's scroll position alone. */
+  .tab:has(.chat-hello) .dock:has(.follow-card:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+  }
+  .tab:has(.chat-hello) .follow-card {
+    position: relative;
+    inset: auto;
+    order: -1;
+    max-height: calc(100dvh - var(--topbar-h) - 112px - env(safe-area-inset-bottom));
+    box-shadow: var(--composer-shadow);
+  }
+  .tab:has(.chat-hello) .dock:has(.follow-card:not([hidden])) .composer {
+    display: none;
+  }
+  .scroll:has(.chat-hello) {
+    container-type: size;
+    mask-image: none;
+  }
+  .thread:has(.chat-hello) {
+    min-height: 100%;
+    align-content: center;
+    padding-block: 14px;
+  }
+  .chat-hello {
+    padding-top: 0;
+    gap: 8px;
+  }
+  .chat-hello::before {
+    display: block;
+    width: clamp(28px, 14cqh, 44px);
+    height: auto;
+    aspect-ratio: 1;
+    margin-bottom: 8px;
+  }
+  @container (max-height: 205px) {
+    .chat-hello::before {
+      display: none;
+    }
+  }
+  @container (max-height: 130px) {
+    .thread:has(.chat-hello) {
+      padding-block: 4px;
+    }
+    .thread .chat-hello .chat-name {
+      font-size: 26px;
+    }
+  }
+  @container (max-height: 106px) {
+    .chat-hello .intro {
+      display: none;
+    }
+  }
+  .ask {
+    padding: 16px 18px 12px;
+    overscroll-behavior: contain;
+    border-radius: 20px;
+    background: linear-gradient(150deg, #212328, #131418);
+  }
+  /* Over a thread the picker and the menus are smoked glass. An empty
+     chat's picker keeps its plain fill: its press guard is fixed to the
+     window, and a filtered box would hold it in. */
+  .tab:not(:has(.chat-hello)) .follow-card,
+  .pop {
+    background: linear-gradient(150deg, #24272ddb, #141519e6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+  }
+  /* What was copied is said in the menus' glass, lit by one warm point. */
+  .toast {
+    padding: 9px 18px 9px 15px;
+    border-radius: 999px;
+    background: linear-gradient(150deg, #24272ddb, #141519e6);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow: var(--popup-shadow);
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .toast::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--light);
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--light) 60%, transparent);
+    vertical-align: 2px;
+  }
+  .ask h2 {
+    padding: 4px 2px 10px;
+    text-wrap: balance;
+  }
+  .ask h2:lang(en) {
+    font: 500 21px/1.25 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .pager {
+    font-size: 13px;
+  }
+  .option-number {
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--hairline);
+    font: 500 13px/1 var(--mono);
+  }
+  .options li {
+    border-color: var(--hairline);
+  }
+  .options li:last-child {
+    border-bottom: 0;
+  }
+  .option-label {
+    letter-spacing: -0.012em;
+  }
+  .option-hint {
+    text-wrap: pretty;
+    margin-top: 2px;
+  }
+  /* On touch screens the four top-level topics carry their own symbols, in
+     the question card's order: change these with it. A keyboard visitor sees the number keys that activate them. */
+  @media (pointer: coarse) {
+    .ask:has(.pager[hidden]) .options {
+      li:first-child {
+        --symbol: url("/assets/icons/experience.svg");
+      }
+      li:nth-child(2) {
+        --symbol: url("/assets/icons/about.svg");
+      }
+      li:nth-child(3) {
+        --symbol: url("/assets/icons/globe.svg");
+      }
+      li:last-child {
+        --symbol: url("/assets/icons/contact.svg");
+      }
+      .option-number {
+        font-size: 0;
+        box-shadow: none;
+        background: none;
+      }
+      .option-number::before {
+        content: "";
+        width: 19px;
+        height: 19px;
+        background: var(--accent);
+        mask: var(--symbol) center/contain no-repeat;
+      }
+    }
+  }
+  .options :is(a, button):is(:hover, :focus-visible) .option-number,
+  .ask-else:focus-within .option-number {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  .options button:not(:has(.on))::after {
+    content: "";
+    mask: url("/assets/icons/chevron-right.svg") center / contain no-repeat;
+    width: 16px;
+    height: 16px;
+    background: var(--text-3);
+  }
+  .ask-else {
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 5px 6px 5px 10px;
+    background: var(--page);
+    box-shadow: inset 0 0 0 1px var(--rim);
+    border-radius: 15px;
+    transition: box-shadow 180ms;
+  }
+  .ask-else .option-number {
+    width: 20px;
+    background: none;
+    box-shadow: none;
+  }
+  .ask-else:focus-within {
+    box-shadow:
+      inset 0 0 0 1px var(--accent-rim),
+      0 0 0 4px var(--tint);
+  }
+  .ask-else .ask-send {
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+  .contact-form {
+    max-width: none;
+    gap: 16px;
+    padding: 18px;
+  }
+  .contact-label {
+    color: var(--text);
+    font-size: 14px;
+  }
+  .contact-input {
+    padding-block: 11px;
+    background: var(--page);
+    box-shadow:
+      inset 0 0 0 1px var(--rim),
+      inset 0 2px 6px #0008;
+  }
+  .contact-input:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--accent),
+      0 0 0 4px var(--tint);
+  }
+  textarea.contact-input {
+    height: 108px;
+    min-height: 96px;
+  }
+  .ask-send,
+  .contact-button,
+  .bye-back {
+    min-height: 40px;
+    font-weight: 550;
+  }
+  .contact-button,
+  .bye-back,
+  .ask-else:has(input:not(:placeholder-shown)) .ask-send {
+    color: var(--page);
+    background: var(--lit);
+    box-shadow: var(--lit-shadow);
+  }
+  :is(.contact-button, .bye-back):hover,
+  .ask-else:has(input:not(:placeholder-shown)) .ask-send:hover,
+  .home-ask input:not(:placeholder-shown) + .home-send:hover {
+    background: var(--lit-hover);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 10px 30px -8px #ffb472b8;
+    filter: none;
+  }
+  .contact-status:not(:empty) {
+    flex-basis: 100%;
+  }
+  .lost,
+  .bye {
+    height: 100dvh;
+    overflow-y: auto;
+    justify-content: safe center;
+    background: var(--sky);
+    background-blend-mode: normal, screen;
+  }
+  .lost-links a,
+  .bye-links a {
+    padding: 11px 18px;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 180ms;
+  }
+  :is(.lost-links, .bye-links) a:is(:hover, :focus-visible) {
+    background: linear-gradient(180deg, #1c1e23, #141519);
+    box-shadow:
+      var(--edge),
+      inset 0 0 0 1px var(--rim),
+      0 24px 44px -28px #000;
+  }
+
+  :is(a, button, summary, [role="button"]):not(.fold-button):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    -webkit-text-fill-color: var(--text);
+  }
+  .side,
+  .panel,
+  .scroll,
+  .follow-card {
+    scrollbar-color: var(--line) transparent;
+  }
+  @media (hover: none) {
+    .options :is(a, button):hover:not(:active, :focus-visible) {
+      background: none;
+      .option-number {
+        background: var(--chip);
+        color: var(--text-2);
+      }
+    }
+  }
+  .nav a,
+  .group-rows a,
+  .steps a,
+  .panel-rows a,
+  .options :is(button, a),
+  .option-number,
+  .contact-button,
+  .ask-send,
+  .pop [role="menuitem"],
+  .ghost-button,
+  .icon-button {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tab:is(.open, :target) .thread > :nth-child(n) {
+      animation-duration: 220ms;
+      animation-delay: 0s;
+    }
+    :is(.ask-send, .contact-button, .home-send, .bye-back):active {
+      scale: 0.97;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .side,
+    .shell::after,
+    .shot .play-button,
+    .group-heading::after,
+    .panel h2::after {
+      transition: none;
+    }
+  }
+  @media (min-width: 800px) and (max-height: 820px) {
+    :root {
+      --section-gap: clamp(10px, 1.8vh, 15px);
+    }
+    .brand {
+      margin-bottom: 2px;
+    }
+    .group-rows > li > a {
+      min-height: 44px;
+      padding-block: 3px;
+    }
+  }
+  @media (max-width: 799px) {
+    :root {
+      --control: 42px;
+      --rail-pad: 20px;
+      --topbar-h: 56px;
+      --control-small: 36px;
+      --gutter: clamp(12px, 4vw, 20px);
+    }
+    .topbar {
+      padding-inline: var(--gutter) 12px;
+    }
+    .dock {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .hint::before {
+      rotate: 45deg;
+    }
+    .thread {
+      gap: 20px;
+      padding-top: 18px;
+    }
+    .answer {
+      gap: 16px;
+    }
+    .chat-hello .chat-name {
+      font-size: 39px;
+      letter-spacing: -0.035em;
+    }
+    .chat-hello .intro {
+      max-width: 28ch;
+      font-size: 15px;
+    }
+    .ask,
+    .contact-form {
+      padding: clamp(12px, 4vw, 18px);
+    }
+    .ask h2:lang(en) {
+      font-size: clamp(18px, 5.3vw, 21px);
+    }
+    .options :is(a, button) {
+      gap: 12px;
+    }
+    .option-hint {
+      font-size: 13px;
+    }
+    @media (max-height: 690px) {
+      .ask {
+        padding-block: 10px;
+      }
+      .options :is(a, button) {
+        padding-block: 6px;
+        gap: 8px;
+      }
+    }
+    .under .credit {
+      text-wrap: balance;
+    }
+    .link-card {
+      gap: 10px;
+      padding: 12px;
+    }
+    .contact-button {
+      width: 100%;
+      min-height: 44px;
+    }
+    .pop [role="menuitem"],
+    .nav a {
+      min-height: 42px;
+    }
+    .pop .key {
+      display: none;
+    }
+    .menu-button,
+    .side .drawer-close {
+      justify-content: center;
+      width: var(--control);
+    }
+  }
+  /* One sky behind the greeting, globe and both panel entrances. */
+  .shell:has(.globe):not(:has(.tab.open)),
+  .shell:has(.tab.open .chat-hello),
+  .flying .shell {
+    background: var(--sky);
+    background-blend-mode: normal, screen;
+  }
+  /* The hidden game's ship and score, in the site's silver blue. */
+  .arcade {
+    --accent: #c2d5ed;
+  }
+  .globe {
+    container-type: inline-size;
+    --page: #0b1018;
+    --accent: #e5ebfa;
+    --globe-night: #9ebfdc;
+    --globe-day: #dfefff;
+    --globe-light: #fff8ed;
+  }
+  .globe canvas {
+    filter: brightness(1.33) saturate(0.84);
+    mask-image: linear-gradient(black 65%, #0006);
+  }
+
+  /* The drag surface starts 24px above the horizon. Match the radius
+     from placing.ts so the rim follows the globe as the columns resize. */
+  .globe-grab {
+    --radius: clamp(420px, 80cqi, 1000px);
+    --horizon: 24px;
+  }
+  .globe-grab::before,
+  .globe-grab::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  .globe-grab::before {
+    inset: 0;
+    background: radial-gradient(
+      circle var(--radius) at 50% calc(var(--horizon) + var(--radius)),
+      transparent calc(100% - 45px),
+      #53729530 calc(100% - 14px),
+      #90b7df61 calc(100% - 3px),
+      #edf6ffdc calc(100% - 1px),
+      #97bee44a 100%,
+      #4366a01c calc(100% + 7px),
+      transparent calc(100% + var(--horizon))
+    );
+    mask-image: linear-gradient(black var(--horizon), transparent calc(var(--radius) * 0.34));
+  }
+  .globe-grab::after {
+    /* The light touches the sphere eleven degrees west of its apex. */
+    left: calc(50% - var(--radius) * 0.19);
+    top: calc(var(--horizon) + var(--radius) * 0.0182);
+    width: min(68%, 550px);
+    height: 220px;
+    translate: -50% -50%;
+    rotate: -11deg;
+    background:
+      radial-gradient(ellipse 6% 3%, white, #ffe5d5a1 50%, transparent),
+      radial-gradient(ellipse 23% 1%, #ffedcd90, transparent),
+      radial-gradient(ellipse 19% 8%, #fff8d3c7, #ff97515c 52%, transparent),
+      radial-gradient(ellipse 37% 34%, #ff936843, transparent),
+      radial-gradient(ellipse closest-side, #ffa19022, transparent);
+    mix-blend-mode: screen;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .globe-grab::before,
+    .globe-grab::after {
+      animation: dawn 1.15s ease-out backwards;
+    }
+    @keyframes dawn {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  /* Phones start in an empty chat. Let only the decorative globe show
+     through behind the name. The home controls stay out of the tab order. */
+  :where(:root:not(.flying)) .main:has(.tab.open .chat-hello) {
+    position: relative;
+    .home {
+      display: block;
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+    }
+    .home > :not(.globe),
+    .globe-marker {
+      display: none;
+    }
+    .globe-grab {
+      pointer-events: none;
+    }
+    .globe-grab::after {
+      height: 140px;
+    }
+    &:has(.follow-card:not([hidden]) .pager:not([hidden])) .globe {
+      opacity: 0.15;
+    }
+    .globe {
+      visibility: visible;
+      inset: 8% 0 auto;
+      height: 48%;
+      mask-image: linear-gradient(transparent, #000 10%, #000a 25%, transparent 48%);
+      @media (max-height: 740px) {
+        opacity: 0.24;
+      }
+      @media (max-height: 600px) {
+        display: none;
+      }
+    }
+  }
+  /* The compact button becomes the full-width composer on the first
+     question. Switch its fill with the text so contrast stays intact. */
+  .tab:has(.chat-hello) .slim {
+    margin: 0 auto;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0 22px;
+    border-radius: 32px;
+    background: var(--lit);
+    box-shadow: var(--lit-shadow);
+    .composer-placeholder,
+    .icon::before {
+      color: var(--page);
+      font-weight: 550;
+    }
+  }
+  .tab:has(.chat-hello) .slim:hover {
+    background: var(--lit-hover);
+    box-shadow: var(--lit-shadow);
+  }
+  .tab:has(.chat-hello) .scroll {
+    position: relative;
+  }
+  .side a[aria-current="page"]::after {
+    border-radius: 10px;
+    background:
+      linear-gradient(var(--light), var(--light)) 0 50% / 2px calc(100% - 18px) no-repeat,
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 14%, transparent),
+        color-mix(in srgb, var(--accent) 5%, transparent) 72%
+      );
+  }
+  .pill:has(.live) {
+    color: var(--text);
+    background: var(--hairline);
+  }
+  .live {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--light) 55%, transparent);
+  }
+  .resizer::after {
+    background: var(--accent);
+  }
+  .globe-marker::before {
+    background: var(--light);
+    box-shadow: 0 0 12px 2px color-mix(in srgb, var(--light) 60%, transparent);
+  }
+  .account .avatar {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 0 0 2px var(--sidebar),
+      0 0 0 3px var(--line);
+    transition: box-shadow 220ms ease;
+  }
+  .account-row:is(:hover, :focus-visible, [aria-expanded="true"]) .avatar {
+    box-shadow:
+      inset 0 0 0 1px var(--line),
+      0 0 0 2px var(--sidebar),
+      0 0 0 3px var(--accent-rim);
+  }
+  .side a[aria-current="page"] .row-name,
+  .nav a[aria-current="page"]::before {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Use the active article's own scroll range. Short threads don't
+       create an active timeline and have no line under the title. */
+    @supports (animation-timeline: scroll()) and (timeline-scope: --reading) {
+      .tab {
+        timeline-scope: --reading;
+      }
+      .scroll {
+        scroll-timeline: --reading block;
+      }
+      .tab .topbar::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent) 45%, var(--light-bright));
+        pointer-events: none;
+        scale: 0 1;
+        transform-origin: left;
+        animation: thread-progress linear both;
+      }
+      /* The timeline is set apart from the shorthand: the build's
+         minifier folds one set beside it into the shorthand, where no
+         browser reads it, and the animation is dropped whole. */
+      .tab > .topbar::before,
+      .tab:not(:has(.chat-hello)) > .topbar::after {
+        animation-timeline: --reading;
+      }
+      /* Once the thread moves, what leaves under the bar fades out
+         rather than being cut. */
+      .tab:not(:has(.chat-hello)) .topbar::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        z-index: 1;
+        height: 26px;
+        background: linear-gradient(var(--page), transparent);
+        pointer-events: none;
+        opacity: 0;
+        animation: topbar-shade linear both;
+      }
+      .tab:not(:has(.chat-hello)) > .topbar::after {
+        animation-range: 0 90px;
+      }
+      @keyframes topbar-shade {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes thread-progress {
+        from {
+          scale: 0 1;
+        }
+        to {
+          scale: 1 1;
+        }
+      }
+    }
+    .nav a::before,
+    .panel-rows a::after {
+      transition: transform 260ms var(--ease);
+    }
+    .nav a:is(:hover, :focus-visible)::before {
+      transform: translateY(-1px) scale(1.12);
+    }
+    .panel-rows a:is(:hover, :focus-visible)::after {
+      transform: translate(2px, -2px);
+    }
+    .home:has(.globe-grab:active) .home-body {
+      opacity: 0.7;
+    }
+    .home-body {
+      transition: opacity 320ms var(--ease);
+    }
+  }
+  /* Show the same globe in the same place throughout. The renderer marks
+     the actual landing, including when the land data arrives late. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 601px) {
+    body:has(.shell) {
+      /* A tap, typed question or direct link skips the wait. Keep that
+         choice through focus changes. Unblock even if the globe fails. */
+      transition: --map-first 0s 4s;
+      animation: map-fallback 0s 4s forwards;
+    }
+    body:has(.tab.open):not(:has(.tab.open .chat-hello)),
+    body:has(
+      .globe.landed,
+      .globe-marker[hidden],
+      .shell:active,
+      .side:focus-within,
+      .panel:focus-within,
+      .home-ask input:not(:placeholder-shown),
+      .shell :focus-visible:not(.home-ask input, h1),
+      .skip:focus-visible
+    ) {
+      --map-first: 0;
+      transition: none;
+    }
+    @keyframes map-fallback {
+      to {
+        --map-first: 0;
+      }
+    }
+    .shell {
+      --arrival: 1.1s ease-in-out;
+    }
+    /* Leave both grid tracks in place so the globe never moves or resizes.
+       Only a normal landing animates. Skipping reveals everything at once. */
+    @media (min-width: 800px) {
+      .shell:has(.globe.landed):not(:has(.tab.open)) {
+        :is(.home-body, .home .topbar, .globe-marker) {
+          transition: opacity var(--arrival);
+        }
+        :is(.side, .panel) {
+          transition:
+            translate 1s cubic-bezier(0.28, 0.68, 0.22, 1),
+            opacity 500ms ease-out;
+        }
+        :is(.side, .panel):has(:focus-visible) {
+          transition: none;
+        }
+      }
+    }
+    .main:has(.globe.landed) .tab.open:has(.chat-hello) {
+      transition: opacity var(--arrival);
+    }
+    /* Soften the vertical canvas edges only while the panels are absent. */
+    .shell:not(:has(.tab.open)) .globe:not(:has(.globe-grab)) {
+      mask: linear-gradient(90deg, transparent, #000 16% 84%, transparent) center / 150% 100%;
+      transition: mask-size 500ms ease-in;
+    }
+    /* The canvas is sized with a still before the first route frame. */
+    .globe:not(.landed) canvas[width] {
+      animation: map-in 180ms 50ms ease-in backwards;
+    }
+    @keyframes map-in {
+      from {
+        opacity: 0;
+      }
+    }
+    /* Keep the press inside the open picker through the click browsers
+       dispatch after touchend. It must not select a hidden suggestion. */
+    .shell:not(:has(.tab.open))::before,
+    .tab.open:has(.chat-hello) .follow-card::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: var(--layer-drawer-backdrop);
+      visibility: hidden;
+      transition: visibility 0s 120ms;
+    }
+    @container style(--map-first: 1) {
+      @media (min-width: 800px) {
+        .shell:not(:has(.tab.open)) .side {
+          translate: -100% 0;
+        }
+        .shell:not(:has(.tab.open)) .panel {
+          translate: 100% 0;
+        }
+      }
+      .shell:not(:has(.tab.open)) :is(.side, .panel, .home-body, .home .topbar),
+      .tab.open:has(.chat-hello) {
+        opacity: 0;
+        transition: none;
+      }
+      .shell:not(:has(.tab.open))::before,
+      .tab.open:has(.chat-hello) .follow-card::before {
+        visibility: visible;
+        transition: none;
+      }
+      .shell:not(:has(.tab.open)) .globe:not(:has(.globe-grab)) {
+        mask-size: 100% 100%;
+        transition: none;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes lift-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+    }
+    .tab:has(.chat-hello) .options li {
+      animation: lift-in 320ms var(--ease) backwards;
+    }
+    .tab:has(.chat-hello) .options li:nth-child(2) {
+      animation-delay: 45ms;
+    }
+    .tab:has(.chat-hello) .options li:nth-child(3) {
+      animation-delay: 90ms;
+    }
+    .tab:has(.chat-hello) .options li:nth-child(n + 4) {
+      animation-delay: 135ms;
+    }
+    .tab:has(.chat-hello) .options li:focus-within {
+      animation: none;
+    }
+    /* Keep the click targets still. Only their contents move. */
+    .shot > a:not(.play-button) {
+      overflow: hidden;
+    }
+    .slim .icon,
+    .home-send::before,
+    .link-card::after {
+      transition: transform 270ms var(--ease);
+    }
+    .slim:is(:hover, :focus-visible) .icon {
+      transform: rotate(90deg);
+    }
+    .home-ask input:not(:placeholder-shown) + .home-send:hover::before {
+      transform: translateY(-2px);
+    }
+    .link-card:is(:hover, :focus-visible)::after {
+      transform: translate(2px, -2px);
+    }
+    .shot > a img {
+      transition: scale 520ms var(--ease);
+    }
+    .shot > a:is(:hover, :focus-visible) img {
+      scale: 1.025;
+    }
+    .contact-label,
+    .contact-input,
+    .link-card .tile,
+    .options button::after {
+      transition:
+        color 160ms,
+        background-color 160ms,
+        translate 200ms var(--ease);
+    }
+    .contact-field:focus-within .contact-label {
+      color: var(--accent);
+      translate: 2px 0;
+    }
+    .contact-input:focus {
+      background: var(--composer);
+    }
+    .contact-status:not(:empty) {
+      animation: lift-in 220ms var(--ease);
+    }
+    .home-ask .composer:focus-within::before {
+      animation: glint 1.7s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+    }
+    @keyframes glint {
+      from {
+        --glint: -351deg;
+      }
+    }
+    .link-card:is(:hover, :focus-visible)::before {
+      translate: 100% 0;
+      transition: translate 950ms var(--ease);
+    }
+    .prompts button:is(:hover, :focus-visible) {
+      translate: 0 -1px;
+    }
+    .prompts button {
+      transition:
+        background-color 180ms,
+        box-shadow 180ms,
+        color 180ms,
+        translate 260ms var(--ease);
+    }
+    .link-card:is(:hover, :focus-visible) .tile {
+      background: var(--tint);
+      translate: 0 -2px;
+    }
+    .options button:is(:hover, :focus-visible)::after {
+      background: var(--accent);
+      translate: 3px 0;
+    }
+    .steps a:is(:hover, :focus-visible) .tick {
+      scale: 1.15;
+    }
+    .steps .tick,
+    .steps .tick::before {
+      transition:
+        scale 200ms var(--ease),
+        box-shadow 200ms ease,
+        background-color 200ms ease;
+    }
+  }
+}
