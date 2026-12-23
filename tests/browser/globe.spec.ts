@@ -26,6 +26,33 @@ const pixelsDrawn = (page: Page): Promise<number> =>
     return drawn;
   });
 
+/** Makes the canvas `past` CSS pixels wider at each side, and says how many of its pixels over the home screen
+    changed (some at its old edges do), and how many are drawn past them. */
+const widenCanvas = (page: Page, past: number): Promise<{ changed: number; past: number }> =>
+  page.locator(`${GLOBE} canvas`).evaluate(async (canvas, by) => {
+    if (!(canvas instanceof HTMLCanvasElement)) return { changed: 0, past: 0 };
+    const alphas = (): { width: number; at: (x: number, y: number) => number } => {
+      const { width, height } = canvas;
+      const data = canvas.getContext("2d")?.getImageData(0, 0, width, height).data;
+      return { width, at: (x, y) => data?.[(y * width + x) * 4 + 3] ?? 0 };
+    };
+    const before = alphas();
+    canvas.style.left = `${-by}px`;
+    canvas.style.width = `calc(100% + ${2 * by}px)`;
+    // It's drawn again once its new size has been seen, before the next frame is over.
+    await new Promise((seen) => requestAnimationFrame(() => requestAnimationFrame(seen)));
+    const [after, side] = [alphas(), by * devicePixelRatio];
+    const counts = { changed: 0, past: 0 };
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < after.width; x++) {
+        const isHome = x >= side && x < side + before.width;
+        if (isHome && Math.abs(after.at(x, y) - before.at(x - side, y)) > 8) counts.changed++;
+        if (!isHome && after.at(x, y)) counts.past++;
+      }
+    }
+    return counts;
+  }, past);
+
 test.describe("the home screen's globe", () => {
   test("turns to where the owner is, and marks it", async ({ page, globe: _globe }) => {
     await page.goto("./");
@@ -65,6 +92,15 @@ test.describe("the home screen's globe", () => {
     test("has already turned when the home screen shows", async ({ page, globe: _globe }) => {
       await page.goto("./");
       await expect(page.locator(GLOBE)).toContainClass(PAGE_CLASSES.landed, { timeout: SHOWS_AT_ONCE_WITHIN_MS });
+    });
+
+    test("shows more of itself on a wider canvas, and stays where it was", async ({ page, globe: _globe }) => {
+      await page.goto("./");
+      await expect(page.locator(GLOBE)).toContainClass(PAGE_CLASSES.landed, { timeout: SHOWS_AT_ONCE_WITHIN_MS });
+      test.skip((await pixelsDrawn(page)) === 0, "the globe has no room to show");
+      const { changed, past } = await widenCanvas(page, 100);
+      expect(past).toBeGreaterThan(1000);
+      expect(changed).toBeLessThan(200);
     });
   });
 

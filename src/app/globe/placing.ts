@@ -3,10 +3,14 @@
    it as it is. */
 import { clamp, easeInOut, turnTowards, type Coordinates } from "./sphere.ts";
 
-/** Where the globe sits on its canvas, in CSS pixels: the canvas's size,
-    the globe's middle and radius, and the latitude it's seen from. Its
-    middle is under the canvas, so only its top shows. */
+/** Where the globe sits in the home screen, in CSS pixels: the home
+    screen's size, the globe's middle and radius, and the latitude it's seen
+    from. Its middle is under the home screen, so only its top shows. */
 export type Placing = { width: number; height: number; x: number; y: number; radius: number; latitude: number };
+
+/** Where the canvas's sides are, from the home screen's left: its own, or
+    past them where a stylesheet makes the canvas wider. */
+export type Sides = { left: number; right: number };
 
 /** One moment of the turn: the longitude the globe faces, how much of the
     way is drawn, how far it has settled since landing, and how far the
@@ -66,7 +70,7 @@ export const LANDS_MS = PLAY.lands;
 /** When the turn is over. */
 export const PLAY_MS = PLAY.lands + PLAY.settleMs;
 
-/** Where the globe sits on a canvas `width` × `height` whose text ends
+/** Where the globe sits in a home screen `width` × `height` whose text ends
     `textBottom` from its top, seen from above `latitude` turned so that a
     marker there sits MARKER_SHARE of the way down what shows. None when
     there's too little room under the text. */

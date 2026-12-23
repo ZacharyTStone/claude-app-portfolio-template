@@ -2,7 +2,7 @@
    land as dots lit by the sun (with a town's lights here and there on the
    night side, twinkling once it has landed), and the way drawn to where its
    owner is from where they're from, which a spark runs again now and then. */
-import type { Moment, Placing } from "./placing.ts";
+import type { Moment, Placing, Sides } from "./placing.ts";
 import { clamp, seeAll, seenFrom, type Vector } from "./sphere.ts";
 
 /** A colour's red, green and blue, 0 to 255. */
@@ -28,6 +28,8 @@ export type Scene = {
       points along it. */
   way: Vector[];
   colours: Colours;
+  /** Where the canvas's sides are: they move as it's sized. */
+  sides: Sides;
 };
 
 /** How high above the globe the way rises in its middle, as a share of
@@ -54,7 +56,7 @@ const rgba = ([red, green, blue]: Rgb, alpha: number): string => `rgba(${red}, $
 
 /** Draws the globe at `moment`. */
 export function drawFrame(context: CanvasRenderingContext2D, scene: Scene, placing: Placing, moment: Moment): void {
-  context.clearRect(0, 0, placing.width, placing.height);
+  context.clearRect(scene.sides.left, 0, scene.sides.right - scene.sides.left, placing.height);
   drawAir(context, scene.colours, placing, moment.shown);
   seeAll({ longitude: moment.longitude, latitude: placing.latitude }, scene.land, scene.seen);
   for (const group of scene.groups) {
@@ -102,17 +104,17 @@ function fillCircle(
     dimmer towards the rim. */
 function drawDots(
   context: CanvasRenderingContext2D,
-  { seen, brightness }: Scene,
+  { seen, brightness, sides }: Scene,
   { colour, points }: DotGroup,
   { placing, shown, at }: { placing: Placing; shown: number; at: number | undefined },
 ): void {
-  const { x, y, radius, width, height } = placing;
+  const { x, y, radius, height } = placing;
   context.fillStyle = rgba(colour, 1);
   for (const point of points) {
     const depth = seen[point * 3 + 2] ?? -1;
     const dotX = x + radius * (seen[point * 3] ?? 0);
     const dotY = y - radius * (seen[point * 3 + 1] ?? 0);
-    if (depth <= 0 || dotY > height || dotX < 0 || dotX > width) continue;
+    if (depth <= 0 || dotY > height || dotX < sides.left || dotX > sides.right) continue;
     const size = AT_RIM.size + depth;
     const lit = (brightness[point] ?? 0) * (AT_RIM.brightness + (1 - AT_RIM.brightness) * depth) * shown;
     context.globalAlpha = lit * twinkleOf(point, at);

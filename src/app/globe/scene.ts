@@ -52,7 +52,7 @@ export function sceneOf(context: CanvasRenderingContext2D, land: Float32Array, p
     twinkles: kind === "light",
   }));
   const way = parts.from ? wayBetween(parts.from, parts.here, WAY_STEPS) : [];
-  return { land, seen: new Float32Array(land.length), brightness, groups, way, colours };
+  return { land, seen: new Float32Array(land.length), brightness, groups, way, colours, sides: { left: 0, right: 0 } };
 }
 
 /** A night point's lights are spread by a hash of its place in the

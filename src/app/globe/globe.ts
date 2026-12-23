@@ -22,6 +22,7 @@ import {
   turnOf,
   type Moment,
   type Placing,
+  type Sides,
   type Turn,
 } from "./placing.ts";
 import { sceneOf } from "./scene.ts";
@@ -42,6 +43,8 @@ type Globe = {
   scene: Scene;
   /** None while there's no room for it, or the home screen is hidden. */
   placing: Placing | null;
+  /** How far into its turn it is, in ms. */
+  turnMs: number;
   isDone: boolean;
   /** Where the visitor has turned it to, once it has landed. */
   view: Turned;
@@ -88,27 +91,38 @@ async function start(holder: HTMLElement, here: Coordinates): Promise<void> {
   const scene = sceneOf(context, landPoints(LAND), { from, here, colours: getComputedStyle(holder) });
   const owner = find(holder, CLASS_SELECTOR.globeMarker);
   const globe: Globe = {
-    ...{ holder, context, owner, here, scene, turn: turnOf(here, from), placing: null, isDone: false },
+    ...{ holder, context, owner, here, scene, turn: turnOf(here, from), placing: null, turnMs: 0, isDone: false },
     ...{ view: { longitude: 0, tilt: 0 }, grab: null, isDrawingSoon: false, turnedAt: 0 },
     ...{ landedAt: 0, isLively: false, driftAgain: () => undefined },
   };
   fit(globe);
-  new ResizeObserver(() => fit(globe)).observe(holder);
+  const resizes = new ResizeObserver(() => fit(globe));
+  for (const sized of [holder, context.canvas]) resizes.observe(sized);
   play(globe);
 }
 
-/** Sizes the canvas to the home screen, sharp on any screen, and puts the
-    globe under the text. */
+/** Where an element's sides are, in the screen's own pixels: the browser
+    draws a canvas from one whole one to another. */
+function sidesOf(element: HTMLElement): Sides {
+  const { left, right } = element.getBoundingClientRect();
+  return { left: Math.round(left * devicePixelRatio), right: Math.round(right * devicePixelRatio) };
+}
+
+/** Sizes the canvas to its box, sharp on any screen, and puts the globe
+    under the home screen's text. A canvas wider than the home screen shows
+    more of the globe at its sides, and the globe stays where it was. */
 function fit(globe: Globe): void {
-  const { holder, context } = globe;
+  const { holder, context, scene } = globe;
   const [width, height, scale] = [holder.clientWidth, holder.clientHeight, devicePixelRatio || 1];
-  [context.canvas.width, context.canvas.height] = [Math.round(width * scale), Math.round(height * scale)];
-  context.setTransform(scale, 0, 0, scale, 0, 0);
+  const [canvas, home] = [sidesOf(context.canvas), sidesOf(holder)];
+  scene.sides = { left: (canvas.left - home.left) / scale, right: (canvas.right - home.left) / scale };
+  [context.canvas.width, context.canvas.height] = [canvas.right - canvas.left, Math.round(height * scale)];
+  context.setTransform(scale, 0, 0, scale, home.left - canvas.left, 0);
   globe.placing = width && height ? placeGlobe(width, height, textBottomIn(holder), globe.here[1]) : null;
   globe.owner.hidden = !globe.placing;
   if (globe.grab && globe.placing)
     globe.grab.style.top = `${globe.placing.y - globe.placing.radius - GRAB_ABOVE_RIM}px`;
-  draw(globe, PLAY_MS);
+  draw(globe);
   if (globe.placing) globe.driftAgain();
 }
 
@@ -126,7 +140,8 @@ function play(globe: Globe): void {
   const startedAt = performance.now();
   const frame = (now: number): void => {
     const ms = now - startedAt;
-    draw(globe, ms);
+    globe.turnMs = ms;
+    draw(globe);
     if (ms >= PLAY_MS) return land(globe);
     if (ms >= LANDS_MS) globe.holder.classList.add(PAGE_CLASSES.landed);
     requestAnimationFrame(frame);
@@ -151,7 +166,7 @@ function land(globe: Globe): void {
     lastTurnedAt: () => globe.turnedAt,
     turn: (degrees) => {
       globe.view = { ...globe.view, longitude: globe.view.longitude + degrees };
-      draw(globe, PLAY_MS);
+      draw(globe);
     },
   });
   Object.assign(globe, { isLively: driftAgain !== null, driftAgain: driftAgain ?? globe.driftAgain });
@@ -176,7 +191,7 @@ function turnBy(globe: Globe, by: Turned): void {
   globe.isDrawingSoon = true;
   requestAnimationFrame(() => {
     globe.isDrawingSoon = false;
-    draw(globe, PLAY_MS);
+    draw(globe);
   });
 }
 
@@ -189,12 +204,12 @@ function landedMoment(globe: Globe): Moment {
   return { ...moment, at, spark: sparkAt(at - globe.landedAt) };
 }
 
-/** Draws the globe `ms` into its turn, or as the visitor has turned it once
-    it's landed, with each mark over its place. */
-function draw(globe: Globe, ms: number): void {
+/** Draws the globe as far as it is into its turn, or as the visitor has
+    turned it once it's landed, with each mark over its place. */
+function draw(globe: Globe): void {
   if (!globe.placing) return;
   const placing = { ...globe.placing, latitude: globe.placing.latitude + globe.view.tilt };
-  const moment = globe.isDone ? landedMoment(globe) : momentAt(ms, globe.turn);
+  const moment = globe.isDone ? landedMoment(globe) : momentAt(globe.turnMs, globe.turn);
   drawFrame(globe.context, globe.scene, placing, moment);
   const longitude = globe.isDone ? moment.longitude : globe.turn.end;
   const owner: Mark = { marker: globe.owner, point: vectorOf(globe.here) };
