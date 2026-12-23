@@ -598,6 +598,10 @@ html:lang(ja) .rocket-ask-title {
   line-height: 1.6;
   text-wrap: balance;
 }
+/* Japanese breaks between phrases, not inside a word. */
+.rocket-ask:lang(ja) {
+  word-break: auto-phrase;
+}
 .rocket-ask .rocket-card-button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
