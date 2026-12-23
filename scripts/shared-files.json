@@ -29,6 +29,7 @@
     "tests/docs",
     "tests/worker",
     "tests/ask-eval.ts",
+    "public/assets/arcade",
     "public/assets/icons",
     "public/assets/fonts",
     ".github/workflows/check.yml",

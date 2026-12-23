@@ -79,7 +79,7 @@ call anything done, run `npm run verify`.
 | `src/app/` | The browser code: `main.ts` starts it; a feature of several files is a folder |
 | `src/worker/` | `POST /ask`, `POST /contact` and the daily rebuild, the only server code; its settings are `src/worker/settings.ts` |
 | `src/shared/config.ts` | Only the path an older site's config imports its types from |
-| `public/` | Files served as they are: favicons, the social card, pictures, icons, fonts |
+| `public/` | Files served as they are: favicons, the social card, pictures, icons, fonts, and the hidden game (`assets/arcade/`), a script of its own that `src/app/arcade.ts` loads |
 | `diagrams/` | Pictures that move, as code (each site's own) |
 | `scripts/` | The diagram kit (`diagram.ts`), the fonts (`fonts.ts`), the globe's land (`globe.ts`), the update and its list |
 | `tests/` | Unit tests mirroring `src/`, the browser checks (`tests/browser/`), the sample site, Ask's eval |

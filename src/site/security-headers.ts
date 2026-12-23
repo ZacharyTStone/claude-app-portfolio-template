@@ -118,9 +118,8 @@ function strictTransportSecurity({ includeSubDomains, preload }: Hsts = {}): str
 }
 
 /** What the page may use of the browser's: no camera, microphone,
-    location, payments or USB, and no part in the Topics API's ad
-    targeting. */
-const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()";
+    location, payments or USB. */
+const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
 
 /** Every header, for every path, in the order they're written. */
 export function securityHeaders({

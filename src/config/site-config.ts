@@ -81,6 +81,11 @@ export type SiteConfig = {
         It isn't a secret: every page carries it. */
     siteKey: string;
   };
+  /** Alien Invaders, a hidden arcade game that flies over the home screen's
+      globe. There are two ways in, and nothing says so on the page: a note
+      in the browser's console, and a small rocket on the goodbye that "Log
+      out" shows (docs/content.md#the-hidden-game). Leave out for no game. */
+  arcade?: boolean;
   /** Links that open in a panel beside the conversation, in a frame,
       instead of in a new tab: each link's `href` exactly as this config has
       it, and the address the frame shows

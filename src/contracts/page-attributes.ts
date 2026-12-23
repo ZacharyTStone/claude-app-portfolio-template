@@ -15,6 +15,9 @@ export const DATA = {
   /** On <body>: the Turnstile site key, when the config has `turnstile`.
       Questions and messages then carry a token (contracts/turnstile.ts). */
   turnstile: "data-turnstile",
+  /** On <body>: the folder the hidden game's files are in, when the config
+      has `arcade` (contracts/arcade.ts). */
+  arcade: "data-arcade",
   /** On <body>: its language's home page, as the pages link to it ("/",
       "/ja/"). Each of the language's tabs has its page under it
       (tabPagePath). On a link to another language's page: that

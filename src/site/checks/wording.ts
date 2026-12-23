@@ -30,6 +30,9 @@ const QUESTION_PLACEHOLDER = "{question}";
 /** Where the page puts the file's name into a thread's "Read …" line. */
 const FILE_PLACEHOLDER = "{file}";
 
+/** Where the console's note says what to type to play the hidden game. */
+const LAUNCH_PLACEHOLDER = "{launch}";
+
 /** Without its placeholder the email would be sent without the question,
     and the file's name would run on from the last word of "Read …". */
 const checkPlaceholders: LanguageCheck = ({ language, problemUnless }) => {
@@ -40,6 +43,16 @@ const checkPlaceholders: LanguageCheck = ({ language, problemUnless }) => {
   problemUnless(
     language.strings.status.includes(FILE_PLACEHOLDER),
     `strings.status should have ${FILE_PLACEHOLDER} in it, where the file goes ("Read ${FILE_PLACEHOLDER}")`,
+  );
+};
+
+/** Without it the note would say there's a game, and never how to start it. */
+const checkArcadeNote: LanguageCheck = ({ site, language, problemUnless }) => {
+  const { arcadeNote } = language.strings;
+  if (!site.config.arcade || !arcadeNote) return;
+  problemUnless(
+    arcadeNote.includes(LAUNCH_PLACEHOLDER),
+    `strings.arcadeNote should have ${LAUNCH_PLACEHOLDER} in it, where what to type goes`,
   );
 };
 
@@ -89,6 +102,7 @@ const checkPartWording: LanguageCheck = ({ site, language, problemUnless }) => {
       isOnTheSite: answerBlocksIn(language).some((block) => picturesIn(block).some((picture) => picture.still)),
       nameInProblem: "a picture with a still",
     },
+    arcade: { isOnTheSite: Boolean(site.config.arcade), nameInProblem: "arcade" },
     contactForm: { isOnTheSite: Boolean(site.config.contactForm), nameInProblem: "contactForm" },
     askForm: { isOnTheSite: formForQuestions(site.config) !== undefined, nameInProblem: "ask with contactForm" },
     writing: { isOnTheSite: Boolean(site.config.writing), nameInProblem: "writing" },
@@ -115,6 +129,7 @@ const checkPartWording: LanguageCheck = ({ site, language, problemUnless }) => {
 export const WORDING_CHECKS: LanguageCheck[] = [
   checkEveryStringIsStated,
   checkPlaceholders,
+  checkArcadeNote,
   checkLanguageRow,
   checkLinkedInWording,
   checkPartWording,

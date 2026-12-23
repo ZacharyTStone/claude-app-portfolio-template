@@ -269,6 +269,29 @@ motion sees it already turned, and a screen too short to show it under
 the text leaves it out. Its land is a script of its own (about 12 KB),
 which loads only when the home screen first shows.
 
+## The hidden game
+
+`arcade: true` hides Alien Invaders in the site: an arcade shooter of seven
+levels, flown over the home screen's globe. The sample has it on. Nothing
+on the page says it's there, and there are two ways in:
+
+- **The browser's console.** A small alien and a line of text there say to
+  type `launch()`, which opens the game in a tab of its own, away from the
+  developer tools.
+- **"Log out".** The goodbye it shows has a small rocket in its lower right
+  corner. It takes off from there.
+
+It's flown with the arrow keys, or a finger on a phone; it fires by
+itself, and Escape ends it. Its files (about 60 KB as they're sent) are in
+`public/assets/arcade/` and load only when someone plays. The visitor's best
+score, and whether the music is on, stay in their browser.
+
+What the console says, and what a screen reader calls the rocket, are
+`arcadeNote`, `arcadeReply` and `arcadeRocket` in a language's `strings`:
+English has its own, and any other language states them. The game itself
+speaks English and Japanese, and English on a page in any other language.
+The ship's colour is `--accent` of `.arcade`, which `site.css` can set.
+
 ## The panel's Context
 
 The details panel's `context` is your own rows: where else to find you.

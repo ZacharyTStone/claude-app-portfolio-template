@@ -1,12 +1,14 @@
 /* "Log out" really does: the page gives way to a goodbye with your contact
-   links, and "Log back in" (or Escape) brings it back, at the start. */
+   links, and "Log back in" (or Escape) brings it back, at the start. With
+   the hidden game, a small rocket in its corner starts it (arcade.ts). */
 import { DATA } from "../contracts/page-attributes.ts";
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { PAGE_IDS, panelId } from "../contracts/page-ids.ts";
 import { ATTRIBUTE_SELECTOR, CLASS_SELECTOR } from "../contracts/page-selectors.ts";
+import { flyFrom, hasArcade } from "./arcade.ts";
 import { clone, findAll, make } from "./lib/dom.ts";
 import { goHome } from "./navigation.ts";
-import { detailsPanel } from "./page.ts";
+import { detailsPanel, words } from "./page.ts";
 
 /** The rows of the config's panel.context, not the links it gathers from
     the answers. */
@@ -56,7 +58,18 @@ function makeGoodbye(logoutRow: HTMLElement, accountMenu: HTMLElement, logBackIn
     make("p", { class: PAGE_CLASSES.intro }, wording(DATA.byeText)),
     make("p", { class: PAGE_CLASSES.byeLinks }, ...contactLinks(accountMenu)),
     logBackInButton,
+    ...(hasArcade ? [rocketToFly()] : []),
   );
+}
+
+function rocketToFly(): HTMLElement {
+  const label = words.arcadeRocket;
+  const rocket = make("button", {
+    ...{ type: "button", class: `${PAGE_CLASSES.byeRocket} icon i-rocket` },
+    ...{ "aria-label": label, title: label },
+  });
+  rocket.addEventListener("click", () => void flyFrom(rocket));
+  return rocket;
 }
 
 /** The details panel's contact links, or else the account menu's email. */

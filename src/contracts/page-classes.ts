@@ -231,6 +231,11 @@ const ADDED_BY_THE_SCRIPT = {
   bye: "bye",
   byeLinks: "bye-links",
   byeBack: "bye-back",
+  /** With the hidden game: the rocket on the goodbye that starts it, what
+      the game shows itself in, and, on <html>, that it's being flown. */
+  byeRocket: "bye-rocket",
+  arcade: "arcade",
+  flying: "flying",
   /** The viewer's panel, its bar, the name of what it shows, its "Open in
       a new tab" and "Close" buttons, and where its frame goes; on the shell
       while it's open; on the frame's place until its page has loaded. */

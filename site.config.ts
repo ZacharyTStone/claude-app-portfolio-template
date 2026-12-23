@@ -93,6 +93,11 @@ export default {
   // (each language's home.place): "A globe on the home screen" in
   // docs/content.md has those.
   globe: { here: me.city },
+  // The hidden game (optional): Alien Invaders, an arcade shooter over the
+  // globe. Nothing on the page says it's there: a visitor finds it in the
+  // browser's console, or on the goodbye after "Log out". Remove this line
+  // for no game.
+  arcade: true,
   // GitHub history (optional): your whole history of contributions on
   // GitHub, which an answer shows in parts, each a block where it fits:
   // { github: "stats" }, "calendar", "languages" and "rhythm" (the Skills

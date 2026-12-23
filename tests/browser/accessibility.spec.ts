@@ -6,7 +6,11 @@
    matters, and where on the page it is. */
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { CLASS_SELECTOR as CLASS } from "../../src/contracts/page-selectors.ts";
+import {
+  ATTRIBUTE_SELECTOR as ATTRIBUTE,
+  CLASS_SELECTOR as CLASS,
+  ID_SELECTOR as ID,
+} from "../../src/contracts/page-selectors.ts";
 import { A_PHONE, expect, test } from "./fixtures.ts";
 
 const WCAG_A_AND_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
@@ -82,6 +86,14 @@ test.use({ reducedMotion: "reduce" });
 
 test.describe("with JavaScript", () => {
   checkEachKindOfPage();
+
+  test('the goodbye "Log out" shows passes', async ({ page, site }) => {
+    await page.goto(site.home);
+    await page.locator(CLASS.accountRow).click();
+    await page.locator(`${ID.accountMenu} ${ATTRIBUTE.logout}`).click();
+    await expect(page.locator(CLASS.bye)).toBeVisible();
+    expect(await findingsOn(page), "what axe-core finds on the goodbye").toEqual([]);
+  });
 });
 
 test.describe("without JavaScript", () => {

@@ -3,6 +3,7 @@
    each, so it all works without JavaScript, and the script moves between them in place. The script gets its
    wording as data-* attributes on <body>, and the question card as JSON. */
 import Document from "../layouts/Document.astro";
+import { ARCADE_FOLDER } from "../contracts/arcade.ts";
 import { ASK_PATH } from "../contracts/ask.ts";
 import { SCRIPT_STRING_NAMES, SCRIPT_STRING_ATTRIBUTES } from "../config/strings.ts";
 import { DATA } from "../contracts/page-attributes.ts";
@@ -37,6 +38,7 @@ for (const key of SCRIPT_STRING_NAMES) {
   if (wording !== undefined) scriptAttributes[SCRIPT_STRING_ATTRIBUTES[key]] = wording;
 }
 if (site.config.ask) scriptAttributes[DATA.ask] = site.link(ASK_PATH);
+if (site.config.arcade) scriptAttributes[DATA.arcade] = site.link(ARCADE_FOLDER);
 const { turnstile } = site.config;
 if (turnstile) scriptAttributes[DATA.turnstile] = turnstile.siteKey;
 // Where the script finds the language's tabs' pages, and what the home screen's window is called.

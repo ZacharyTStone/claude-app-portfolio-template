@@ -9,6 +9,7 @@ import {
   HISTORY_REPO_STRING_NAMES,
   HISTORY_STRING_NAMES,
   PAGE_STRING_NAMES,
+  PART_STRINGS,
   REQUIRED_SCRIPT_STRING_NAMES,
   WRITING_STRING_NAMES,
   type Strings,
@@ -37,6 +38,11 @@ testEachProblem([
     wrong: `the "Read …" line's wording without {file}`,
     change: (_, english) => (statedStrings(english).status = "Read"),
     problems: [`en: strings.status should have {file} in it, where the file goes ("Read {file}")`],
+  },
+  {
+    wrong: "the hidden game's note in the console without {launch}",
+    change: (_, english) => (statedStrings(english).arcadeNote = "Type something."),
+    problems: ["en: strings.arcadeNote should have {launch} in it, where what to type goes"],
   },
   {
     wrong: "a site in two languages without the account menu's language row",
@@ -103,7 +109,7 @@ testEachProblem([
   },
   {
     wrong:
-      "a language other than English with no strings at all, on a site with a viewer, a picture that moves, the contact form, a Writing tab with posts on Zenn and links to their translations, activity in the panel and a GitHub history",
+      "a language other than English with no strings at all, on a site with a viewer, a picture that moves, the hidden game, the contact form, a Writing tab with posts on Zenn and links to their translations, activity in the panel and a GitHub history",
     change: inFrench((french) => delete french.strings),
     problems: [
       ...[...PAGE_STRING_NAMES, ...REQUIRED_SCRIPT_STRING_NAMES].map(
@@ -113,6 +119,7 @@ testEachProblem([
       "fr: strings.viewerClose is missing (viewer needs it)",
       "fr: strings.play is missing (a picture with a still needs it)",
       "fr: strings.pause is missing (a picture with a still needs it)",
+      ...PART_STRINGS.arcade.map((name) => `fr: strings.${name} is missing (arcade needs it)`),
       ...CONTACT_FORM_STRING_NAMES.map((name) => `fr: strings.${name} is missing (contactForm needs it)`),
       ...ASK_FORM_STRING_NAMES.map((name) => `fr: strings.${name} is missing (ask with contactForm needs it)`),
       ...WRITING_STRING_NAMES.map((name) => `fr: strings.${name} is missing (writing needs it)`),

@@ -471,6 +471,11 @@ export default function japanese(me: SampleFacts): Language {
       viewerClose: "閉じる",
       play: "再生",
       pause: "一時停止",
+      // With `arcade` in site.config.ts: the hidden game.
+      arcadeNote:
+        "コンソールを開きましたね。地球の向こうの何かが気づいたようです。\n{launch} と入力すると、迎え撃ちに飛び立てます。",
+      arcadeReply: "発射準備中…",
+      arcadeRocket: "ロケットで飛ぶ",
       // With `writing` in site.config.ts: the Writing tab.
       writingTitle: "執筆",
       writingQuestion: `${ja.first}は何を書いているの？`,

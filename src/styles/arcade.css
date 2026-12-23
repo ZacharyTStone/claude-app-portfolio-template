@@ -1,0 +1,53 @@
+/* The hidden game (src/app/arcade.ts): the rocket that starts it, in the goodbye's corner, and the page while
+   it's flown. What the game itself shows is styled in public/assets/arcade/arcade.css, which loads with it. */
+.bye-rocket {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease),
+    translate 0.4s var(--ease);
+}
+.bye-rocket::before {
+  width: 14px;
+  height: 22px;
+}
+.bye-rocket:is(:hover, :focus-visible) {
+  color: var(--accent);
+  translate: 0 -3px;
+}
+
+/* In flight the home screen's globe has the whole window, whatever was open, and the rest is out of sight. */
+.flying .shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+.flying .shell > :not(.main),
+.flying .main > :not(.home),
+.flying .home > :not(.globe, .home-body),
+.flying .globe-marker {
+  display: none;
+}
+.flying .main .home {
+  display: flex;
+}
+/* Its text stays where it was, unseen: the globe is placed under it. */
+.flying :is(.bye, .home-body) {
+  visibility: hidden;
+}
+.arcade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-arcade);
+  overflow: hidden;
+  pointer-events: none;
+}
