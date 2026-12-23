@@ -1,8 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // What other repos import: the diagram kit, and the path a site made before src/config imports its types from;
-  // and the unit tests, which scripts/unit-tests.ts finds as files.
-  "entry": ["scripts/diagram.ts", "src/shared/config.ts", "tests/**/*.test.ts"],
+  // the unit tests, which scripts/unit-tests.ts finds as files; and the hidden game, which src/app/arcade.ts loads
+  // by its address.
+  "entry": ["scripts/diagram.ts", "src/shared/config.ts", "tests/**/*.test.ts", "public/assets/arcade/arcade.js"],
   // A site's own content.
   "ignore": ["site.config.ts", "diagrams/**", "examples/**"],
 }

@@ -4,6 +4,7 @@ import { PAGE_CLASSES } from "../contracts/page-classes.ts";
 import { CLASS_SELECTOR, PART_SELECTOR } from "../contracts/page-selectors.ts";
 import { clone, find, findAll, isComposing } from "./lib/dom.ts";
 import { initAccountMenu } from "./account-menu.ts";
+import { initArcade } from "./arcade.ts";
 import { followAddress, keepOwnAddress } from "./address.ts";
 import { initCard, wireComposer } from "./question-card/card.ts";
 import { initContactForm } from "./contact-form.ts";
@@ -91,6 +92,7 @@ function startFeatures(tabPattern: HTMLElement): void {
   initContactForm();
   handleLinksHere();
   addEventListener("keydown", closeTopmostOnEscape);
+  initArcade();
 }
 
 function wire({ tabs, tabRows, groupHeadings }: OwnParts): void {

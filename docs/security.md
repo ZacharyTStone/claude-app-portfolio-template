@@ -24,7 +24,7 @@ in the code, see the security policy in the template's repository.
   `hsts`); `nosniff`; `X-Frame-Options: DENY` (`SAMEORIGIN` with
   `writing.viewer`); a referrer policy that gives another site the origin
   at most; a Permissions-Policy that turns off the camera, microphone,
-  location, payments, USB and ad topics; and
+  location, payments and USB; and
   `Cross-Origin-Opener-Policy: same-origin`.
 - Every page carries its Content-Security-Policy and referrer policy in
   `<meta>` tags, whatever `host` the config names, so a site deployed
@@ -37,7 +37,8 @@ in the code, see the security policy in the template's repository.
   weakens one fails a test.
 - The site has no analytics and no cookies, and loads nothing from another
   site by itself: the fonts and icons are its own files. Chats and layout
-  are kept in `localStorage`, in the visitor's browser only. A link to
+  are kept in `localStorage`, in the visitor's browser only, and so are the
+  hidden game's best score and whether its music is on. A link to
   another site opens with `noopener noreferrer`.
 - The one exception for scripts is Cloudflare Web Analytics, and only on a
   site that sets `analytics: "cloudflare"` ([Deploying](deploy.md)).

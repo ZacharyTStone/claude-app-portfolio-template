@@ -228,7 +228,7 @@ export const HISTORY_REPO_STRING_NAMES = [
 ] as const satisfies readonly (keyof HistoryRepoStrings)[];
 
 /** The wording the browser code shows, with the attribute on <body> that
-    carries each to it. The last four are for the parts only some sites
+    carries each to it. The last seven are for the parts only some sites
     have (PART_STRINGS). */
 export const SCRIPT_STRING_ATTRIBUTES = {
   /** A toast, and for a moment the share button's own words, after a link
@@ -299,6 +299,15 @@ export const SCRIPT_STRING_ATTRIBUTES = {
   play: "data-play",
   /** The same button while the picture plays: "Pause". */
   pause: "data-pause",
+  /** With `arcade`: the note in the browser's console, with {launch} for
+      what to type there to play: "Something is out there. Type {launch}
+      to fly." */
+  arcadeNote: "data-arcade-note",
+  /** With `arcade`: what the console says back: "Fuelling up…". */
+  arcadeReply: "data-arcade-reply",
+  /** With `arcade`: what screen readers, and a tooltip, call the rocket on
+      the goodbye that "Log out" shows: "Fly the rocket". */
+  arcadeRocket: "data-arcade-rocket",
 } as const;
 
 type ScriptStringName = keyof typeof SCRIPT_STRING_ATTRIBUTES;
@@ -316,6 +325,7 @@ export const SCRIPT_STRING_NAMES = Object.keys(SCRIPT_STRING_ATTRIBUTES) as Scri
 export const PART_STRINGS = {
   viewer: ["viewerOpen", "viewerClose"],
   movingPictures: ["play", "pause"],
+  arcade: ["arcadeNote", "arcadeReply", "arcadeRocket"],
   contactForm: CONTACT_FORM_STRING_NAMES,
   askForm: ASK_FORM_STRING_NAMES,
   writing: WRITING_STRING_NAMES,

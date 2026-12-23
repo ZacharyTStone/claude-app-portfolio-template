@@ -1,0 +1,689 @@
+/* Alien Invaders (arcade.js): what it shows over the page. The page's own rules for a flight, what it hides and
+   where its globe goes, are in src/styles/arcade.css. */
+.arcade {
+  color: var(--text);
+  font: 400 15px/1.6 var(--sans);
+}
+/* In the site's own colours, but for the ship's, which a site can set (site.css: .arcade { --accent: … }). */
+:where(.arcade) {
+  --accent: #9ff1d6;
+  --bg: var(--page);
+  --surface: var(--menu);
+  --muted: var(--text-2);
+  --rule: var(--line);
+  --pill: 25px;
+}
+
+/* The canvas everything in the air is drawn on. In flight it takes touches: drag anywhere to fly. */
+.rocket-sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Flight HUD and mission card: pill chips on --surface, mono labels in the accent. A firmer edge and a shadow
+   lift them off the globe. */
+:is(.rocket-hud, .rocket-mission, .rocket-objective) {
+  --hud-edge: color-mix(in srgb, var(--muted) 35%, var(--rule));
+  --hud-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 14px 32px -14px rgb(0 0 0 / 0.45);
+  --hud-danger: #ff7b72;
+}
+
+/* Two pills: stats over controls. */
+.rocket-hud {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.rocket-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem 0.55rem;
+  max-width: 100%;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid var(--hud-edge);
+  border-radius: var(--pill);
+  background: var(--surface);
+  box-shadow: var(--hud-shadow);
+}
+.rocket-hud-row > span + span::before {
+  content: "·";
+  content: "·" / "";
+  margin-right: 0.55rem;
+  opacity: 0.6;
+}
+.rocket-hud kbd {
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 0 0.5em;
+  border: 1px solid var(--rule);
+  border-radius: var(--pill);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+}
+.rocket-stat-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.rocket-stat b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* The hull: a row of big glowing hearts, like the ones downed enemies
+   drop, the only thing in the bottom readout so it can't be missed. */
+.rocket-stats {
+  --heart-color: #ff4d6d;
+  padding: 0.35rem 1.1rem;
+}
+/* hearts and bombs sit apart by a gap, not a dot, so they wrap cleanly */
+.rocket-stats {
+  column-gap: 1.1rem;
+}
+.rocket-hud-row.rocket-stats > .is-bomb::before {
+  content: none;
+}
+.rocket-stats .rocket-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.rocket-stats .rocket-stat-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--heart-color);
+}
+.rocket-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--heart-color) 60%, transparent));
+}
+.rocket-pips b {
+  margin-left: 0.25rem;
+  font-size: 1rem;
+}
+.rocket-pips i {
+  --heart: url("heart.svg");
+  width: 1.4rem;
+  height: 1.22rem;
+  --full: var(--heart-color);
+  --empty: color-mix(in srgb, var(--muted) 28%, var(--surface));
+  background: var(--full);
+  -webkit-mask: var(--heart) center / contain no-repeat;
+  mask: var(--heart) center / contain no-repeat;
+  transition: background-color 0.2s;
+}
+.rocket-stat.is-low .rocket-pips i {
+  --full: var(--hud-danger);
+}
+.rocket-stat.is-low .rocket-stat-label {
+  color: var(--hud-danger);
+}
+.rocket-pips i.is-empty {
+  background: var(--empty);
+}
+/* a heart chipped by a bolt, or mending: filled from the left as far as it's whole */
+.rocket-pips i.is-part {
+  background: linear-gradient(to right, var(--full) var(--fill), var(--empty) var(--fill));
+}
+.rocket-stat[hidden] {
+  display: none;
+}
+/* From level 3: the bombs left, little glowing orbs. */
+.rocket-stats .is-bomb {
+  --bomb-color: #fcc419;
+}
+.rocket-stats .is-bomb .rocket-stat-label {
+  color: var(--bomb-color);
+}
+.rocket-bombs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.rocket-bombs i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6cc, var(--bomb-color) 55%, #e67700);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--bomb-color) 70%, transparent);
+}
+.rocket-bombs i.is-empty {
+  background: color-mix(in srgb, var(--muted) 28%, var(--surface));
+  box-shadow: none;
+}
+.rocket-touch.is-bomb {
+  border-color: #fcc419;
+  color: #fcc419;
+}
+/* Just unlocked: the bombs and their key glow until the first one's used. */
+.rocket-controls .is-new kbd {
+  border-color: #fcc419;
+  color: #fcc419;
+}
+.rocket-controls span.is-new {
+  color: #fcc419;
+  font-weight: 600;
+}
+.rocket-mission.is-unlock {
+  border-color: #fcc419;
+}
+.rocket-mission.is-unlock .rocket-mission-label {
+  color: #fcc419;
+}
+.rocket-mission.is-unlock .rocket-mission-title {
+  font-size: 2rem;
+  color: #fcc419;
+}
+/* Tips some levels give the same way: grab the upgrades, the hearts, meet the wingmen. */
+.rocket-mission.is-hint {
+  --hint-color: #51cf66;
+  border-color: var(--hint-color);
+}
+.rocket-mission.is-hearts {
+  --hint-color: #ff4d6d;
+}
+.rocket-mission.is-wingmen {
+  --hint-color: #74c0fc;
+}
+.rocket-mission.is-hint .rocket-mission-label {
+  color: var(--hint-color);
+}
+.rocket-mission.is-hint .rocket-mission-title {
+  font-size: 2rem;
+  color: var(--hint-color);
+}
+.rocket-touch.is-bomb:disabled {
+  opacity: 0.4;
+}
+.rocket-wreck {
+  color: var(--hud-danger);
+  font-weight: 600;
+}
+
+/* Touch screens: buttons for what the keys do. */
+.rocket-touch-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.rocket-touch {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--pill);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rocket-touch[hidden] {
+  display: none;
+}
+.rocket-touch:active {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+}
+.rocket-win .rocket-touch {
+  margin-left: 0.5rem;
+}
+.rocket-hud-row > .rocket-touch-row::before,
+.rocket-hud-row > .rocket-touch-row + span::before {
+  content: none;
+}
+
+/* The readout, top left: corner brackets in the level's colour over
+   frosted glass, the score big, and a climb meter running up to the boss. */
+.rocket-objective {
+  --hud-accent: var(--accent);
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: min(17rem, calc(100% - 2rem));
+  padding: 0.7rem 1rem 0.8rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--hud-accent) 45%, var(--hud-edge));
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--hud-shadow);
+  pointer-events: none;
+}
+.rocket-objective[data-level="2"] {
+  --hud-accent: #cc5de8;
+}
+.rocket-objective[data-level="3"] {
+  --hud-accent: #f03e3e;
+}
+.rocket-objective[data-level="4"] {
+  --hud-accent: #ff922b;
+}
+.rocket-objective[data-level="5"] {
+  --hud-accent: #f59f00;
+}
+.rocket-objective[data-level="6"] {
+  --hud-accent: #ff3d7f;
+}
+.rocket-objective[data-level="7"] {
+  --hud-accent: #ff2a2a;
+}
+.rocket-objective.is-won {
+  --hud-accent: var(--accent);
+}
+/* corner brackets */
+.rocket-objective::before {
+  --c: var(--hud-accent);
+  --l: 12px;
+  --t: 2px;
+  content: "";
+  position: absolute;
+  inset: 5px;
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t),
+    linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.rocket-objective-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rocket-objective-label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+}
+.rocket-best {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rocket-best b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rocket-objective.is-record .rocket-best b {
+  color: var(--hud-accent);
+}
+.rocket-score {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.5rem;
+}
+.rocket-score-value {
+  display: inline-block;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--hud-accent) 35%, transparent);
+  transform-origin: left center;
+}
+.rocket-combo {
+  margin-left: auto;
+  padding: 0.05em 0.55em;
+  border-radius: var(--pill);
+  background: var(--hud-accent);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.rocket-combo[hidden] {
+  display: none;
+}
+.rocket-objective-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rocket-objective-bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 22%, var(--surface));
+}
+.rocket-objective-bar i {
+  display: block;
+  width: calc(var(--done, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--hud-accent);
+  transition: width 0.3s var(--ease);
+}
+.rocket-objective-boss {
+  color: var(--hud-danger);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.rocket-objective.is-won .rocket-objective-boss {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.rocket-mission .nowrap {
+  white-space: nowrap;
+}
+/* Phones: a slimmer banner across the top, and a HUD that fits. */
+@media (max-width: 600px) {
+  .rocket-objective {
+    top: 0.5rem;
+    left: 0.5rem;
+    width: calc(100% - 1rem);
+    padding: 0.45rem 0.75rem 0.5rem;
+  }
+  .rocket-score {
+    margin: 0.05rem 0 0.35rem;
+  }
+  .rocket-score-value {
+    font-size: 1.2rem;
+  }
+  .rocket-pips i {
+    width: 1.15rem;
+    height: 1rem;
+  }
+  .rocket-hud {
+    bottom: 0.6rem;
+    max-width: calc(100% - 1rem);
+    font-size: 0.78rem;
+  }
+  .rocket-hud-row {
+    padding: 0.3rem 0.6rem;
+  }
+  .rocket-mission {
+    max-width: calc(100% - 2rem);
+    padding: 0.9rem 1.1rem 1rem;
+  }
+  /* too narrow to keep phrases whole: let them wrap anywhere */
+  .rocket-mission .nowrap {
+    white-space: normal;
+  }
+}
+.rocket-win {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The call to action at takeoff, fading out as the enemies arrive. */
+.rocket-mission {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: max-content;
+  max-width: min(24rem, calc(100% - 2rem));
+  padding: 1.1rem 1.6rem 1.2rem;
+  border: 1px solid var(--hud-edge);
+  border-radius: 1.25rem;
+  background: var(--bg);
+  box-shadow: var(--hud-shadow);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.rocket-mission-label {
+  margin: 0 0 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.rocket-mission-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+html:lang(ja) .rocket-mission-title {
+  letter-spacing: 0.02em;
+}
+.rocket-mission.is-victory {
+  border-color: var(--accent);
+}
+.rocket-mission.is-victory .rocket-mission-title {
+  font-size: 2rem;
+  color: var(--accent);
+}
+.rocket-mission-body {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+/* A win card's way on: the next level as the big obvious button, another
+   go beside it. The card stays up until one is picked. */
+.rocket-mission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.rocket-card-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--pill);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rocket-card-button.is-next {
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.05rem;
+}
+.rocket-card-button kbd {
+  padding: 0 0.45em;
+  border: 1px solid currentColor;
+  border-radius: var(--pill);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+.rocket-card-button:hover {
+  border-color: var(--accent);
+}
+.rocket-card-button.is-next:hover {
+  filter: brightness(1.08);
+}
+.rocket-card-button:active {
+  transform: translateY(1px);
+}
+
+/* Asked before the game starts from the console: play, or not now. */
+.rocket-ask {
+  pointer-events: auto;
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.3rem 1.6rem 1.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 1.25rem;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 24px 48px -16px rgb(0 0 0 / 0.5);
+  text-align: center;
+}
+.rocket-ask::backdrop {
+  background: rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.rocket-ask-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+html:lang(ja) .rocket-ask-title {
+  letter-spacing: 0.02em;
+}
+.rocket-ask-body {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+/* Japanese breaks between phrases, not inside a word. */
+.rocket-ask:lang(ja) {
+  word-break: auto-phrase;
+}
+.rocket-ask .rocket-card-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--pill);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rocket-mission {
+    animation: rocket-mission 3.4s var(--ease) both;
+  }
+  .rocket-mission.is-victory {
+    animation-duration: 6s;
+  }
+  /* a win card fades in and stays; its next-level button gently pulses */
+  .rocket-mission.is-win {
+    animation: rocket-mission-in 0.5s var(--ease) both;
+  }
+  .rocket-card-button.is-next {
+    animation: rocket-next 1.6s ease-in-out 0.8s infinite;
+  }
+  @keyframes rocket-mission-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -42%) scale(0.97);
+    }
+  }
+  @keyframes rocket-next {
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+  }
+  /* low on hull: the hearts left beat */
+  .rocket-stat.is-low .rocket-pips i:not(.is-empty) {
+    animation: rocket-heartbeat 0.9s ease-in-out infinite;
+  }
+  @keyframes rocket-heartbeat {
+    15% {
+      transform: scale(1.25);
+    }
+    30% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.15);
+    }
+    60% {
+      transform: scale(1);
+    }
+  }
+  .rocket-ask[open] {
+    animation: rocket-ask-in 0.3s var(--ease);
+  }
+  .rocket-stat.is-new,
+  .rocket-controls .is-new {
+    animation: rocket-new 1s ease-in-out infinite;
+  }
+  @keyframes rocket-new {
+    50% {
+      filter: drop-shadow(0 0 6px #fcc419) brightness(1.3);
+      transform: scale(1.06);
+    }
+  }
+  @keyframes rocket-ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+  }
+  @keyframes rocket-mission {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -42%) scale(0.97);
+    }
+    10%,
+    82% {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%);
+    }
+  }
+}

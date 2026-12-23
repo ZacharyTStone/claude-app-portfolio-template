@@ -11,7 +11,8 @@ script for the chats, menus and question card. An answer can hold more
 than text: file cards, bars, flows, pictures, quotes, and diagrams that
 move. A globe behind the home screen turns to your city as the page
 opens and marks it, and an answer sent into a chat comes in a word at a
-time, as a model's does. A link you choose, such as
+time, as a model's does. An arcade game is hidden in it, for a visitor
+who opens the console or logs out. A link you choose, such as
 a resume in Google Docs, can open in a viewer beside the conversation
 instead of a new tab. Each tab has a page of its own (`/about/`), so a
 link to one opens on it and previews as it.

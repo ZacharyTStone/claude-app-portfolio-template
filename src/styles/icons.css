@@ -43,6 +43,9 @@
 .i-globe {
   --icon: url("/assets/icons/globe.svg");
 }
+.i-rocket {
+  --icon: url("/assets/icons/rocket.svg");
+}
 .i-copy {
   --icon: url("/assets/icons/copy.svg");
 }

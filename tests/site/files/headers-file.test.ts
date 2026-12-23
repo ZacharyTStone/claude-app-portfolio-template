@@ -24,7 +24,7 @@ const PLAIN_SITES_HEADERS_FILE = [
   "  X-Content-Type-Options: nosniff",
   "  X-Frame-Options: DENY",
   "  Referrer-Policy: strict-origin-when-cross-origin",
-  "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+  "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "  Cross-Origin-Opener-Policy: same-origin",
   "/portfolio/_astro/*",
   "  Cache-Control: public, max-age=31536000, immutable",
