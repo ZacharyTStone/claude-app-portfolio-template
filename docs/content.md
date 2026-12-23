@@ -375,3 +375,32 @@ says it loads nothing from elsewhere, make that sentence true again.
 colour is changed there by giving one of the variables in
 `src/styles/tokens.css` another value. An update never replaces that file
 ([Updating](updating.md)).
+
+It starts with the sample's look: graphite and silver under a night sky
+(`public/assets/stars.svg`), with a little warm light. Its colours are the
+variables at its top. Set `themeColor` in `site.config.ts` with them: a
+phone's browser shows it around the page. Delete everything in the file
+for the template's plain grey look, with its own colours.
+
+On a phone, that look gives the question card's four topics a symbol each,
+in the sample's order: work, about, personal, contact. With topics of your
+own, change the ones after "four top-level topics" to match.
+
+To show your picture in the account row and above a new chat, put a square
+one in `public/assets/` and add this to the end of the file:
+
+```css
+@media screen {
+  .avatar,
+  .chat-hello::before {
+    background: url("/assets/portrait.webp") center / cover no-repeat;
+    color: transparent;
+  }
+  .chat-hello::before {
+    width: 84px;
+    border-radius: 50%;
+    mask: none;
+    animation: none;
+  }
+}
+```

@@ -398,7 +398,7 @@ export default function japanese(me: SampleFacts): Language {
     account: {
       initial: me.first.charAt(0),
       name: me.first,
-      sub: `· ${ja.place} · リモート`,
+      sub: `${ja.place} · リモート`,
       label: "アカウント",
       clock: {
         me: `${ja.first}（${ja.place}）`,
