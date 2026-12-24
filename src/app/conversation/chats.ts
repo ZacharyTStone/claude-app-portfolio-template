@@ -227,8 +227,12 @@ export function addToChat(tab: HTMLElement, exchange: Exchange): number | null {
   const chat = chatOf(tab);
   if (!chat) return null;
   chat.sources.push(toSaved(exchange));
-  if (!chat.row) listChat(chat);
   if (emptyChat === chat) emptyChat = null;
+  if (!chat.row) {
+    listChat(chat);
+    // The sidebar marks the chat's own row, not "New tab" in its place.
+    if (tab === currentTab()) showOpenTab();
+  }
   chatChanged(chat);
   return chat.sources.length - 1;
 }

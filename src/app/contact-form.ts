@@ -108,9 +108,12 @@ async function post(form: HTMLFormElement): Promise<boolean> {
   }
 }
 
-/** Says one of the form's notes in the line under Send, link and all. */
+/** Says one of the form's notes in the line under Send, link and all, and
+    scrolls to it if it's out of sight behind the composer. */
 function say(form: Element, note: Element): void {
-  find(form, CLASS_SELECTOR.contactStatus).replaceChildren(...clone(note).childNodes);
+  const status = find(form, CLASS_SELECTOR.contactStatus);
+  status.replaceChildren(...clone(note).childNodes);
+  status.scrollIntoView({ block: "nearest" });
 }
 
 /** A visitor the Worker sent back to a note, or Netlify answered at one

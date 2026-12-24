@@ -67,6 +67,8 @@ textarea.contact-input {
 .contact-status {
   flex: 1;
   min-width: 0;
+  /* Scrolled to, it stops clear of the fade over the composer. */
+  scroll-margin-bottom: 44px;
 }
 /* A note shows when the address names it: the Worker sends a visitor without JavaScript back to one. With
    JavaScript the status says it instead, and the address goes back to the tab's. */

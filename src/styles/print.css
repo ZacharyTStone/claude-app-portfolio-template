@@ -95,7 +95,8 @@
     padding-top: 12px;
     padding-bottom: 8px;
   }
-  .thread > *,
+  /* An answer can run over a page: kept whole, a long one would leave the
+     rest of the page before it empty. */
   .file-card,
   .figure,
   .quote,

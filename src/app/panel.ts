@@ -2,13 +2,15 @@
    visit), with sections that fold and can be moved into another order by
    their grips (remembered per browser). */
 import { PAGE_CLASSES } from "../contracts/page-classes.ts";
+import { PAGE_IDS } from "../contracts/page-ids.ts";
 import { ATTRIBUTE_SELECTOR } from "../contracts/page-selectors.ts";
-import { findAll, make, onClick } from "./lib/dom.ts";
+import { byId, find, findAll, make, onClick } from "./lib/dom.ts";
 import { local } from "./lib/storage.ts";
 import { foldable } from "./folding.ts";
 import { detailsPanel, shell, words } from "./page.ts";
 import { sectionAbove, sectionBelow, startDrag } from "./panel-drag.ts";
 import { sectionOrder } from "./panel-order.ts";
+import { currentTab } from "./tabs.ts";
 import { closeViewer, isViewerOpen } from "./viewer.ts";
 
 /** In localStorage: the ids of the sections' headings, in the order they
@@ -53,9 +55,13 @@ function showPanel(): void {
   tellPanelToggles(document);
 }
 
+/** The focus, if it was in the panel, goes to the button in the top bar
+    that brings the panel back. */
 function hidePanel(): void {
+  const hadFocus = detailsPanel.contains(document.activeElement);
   shell.classList.add(PAGE_CLASSES.noPanel);
   tellPanelToggles(document);
+  if (hadFocus) find(currentTab() ?? byId(PAGE_IDS.home), ATTRIBUTE_SELECTOR.panelToggle).focus();
 }
 
 const panelSections = (): HTMLElement[] => findAll(detailsPanel, SECTION);

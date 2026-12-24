@@ -91,7 +91,21 @@ function markCurrentRow(currentRow: Element | null): void {
     if (row === currentRow) row.setAttribute("aria-current", "page");
     else row.removeAttribute("aria-current");
   }
+  if (currentRow) scrollSidebarTo(currentRow);
   glideInto(currentRow, highlightWas);
+}
+
+/** Scrolls the sidebar, and nothing around it, only as far as shows a row
+    whole, clear of whatever is pinned to its head or foot (the room its
+    scroll-padding leaves them). */
+function scrollSidebarTo(row: Element): void {
+  const { top, bottom } = row.getBoundingClientRect();
+  const view = sidebar.getBoundingClientRect();
+  const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(sidebar);
+  const head = view.top + (parseFloat(scrollPaddingTop) || 0);
+  const foot = view.bottom - (parseFloat(scrollPaddingBottom) || 0);
+  if (bottom > foot) sidebar.scrollTop += bottom - foot;
+  else if (top < head) sidebar.scrollTop -= head - top;
 }
 
 /** The home screen and a chat with nothing sent in it yet have no row of
