@@ -165,6 +165,12 @@ test.describe("the details panel", () => {
     await expect(page.locator(ID.panel)).toBeVisible();
   });
 
+  test("hidden by its own button, leaves the focus on the one that brings it back", async ({ page }) => {
+    await page.locator(`${ID.panel} ${ATTRIBUTE.panelToggle}`).press("Enter");
+    await expect(page.locator(ID.panel)).toBeHidden();
+    await expect(page.locator(`${ID.home} ${ATTRIBUTE.panelToggle}`)).toBeFocused();
+  });
+
   test.describe("with its first section moved down by ArrowDown on its grip", () => {
     test.beforeEach(async ({ page }) => {
       await page.locator(PANEL_SECTIONS).first().locator(CLASS.grip).focus();

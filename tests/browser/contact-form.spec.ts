@@ -33,6 +33,9 @@ const EMAIL = "jane@example.org";
 const TO_THE_FORM = `a${ATTRIBUTE.formQuestion}`;
 const MESSAGE = "Hello! Are you free for a call next week?";
 
+/** A window with no room for the whole form over the composer. */
+const A_SHORT_WINDOW = { width: 1280, height: 520 };
+
 /** The form in its tab, and its parts. */
 function formIn(page: Page, form: ContactForm) {
   const element = page.locator(`#${form.tab} ${CLASS.contactForm}`);
@@ -161,6 +164,16 @@ test.describe("the contact form, with JavaScript", () => {
     await expect(form.message).toHaveValue("");
     await expect(page).toHaveURL((url) => url.pathname === site.pathOf(contactForm.tab) && url.hash === "");
     await expect(form.note("sent")).toBeHidden();
+  });
+
+  test("in a short window, the line under Send scrolls into view", async ({ page, contactForm }) => {
+    await page.setViewportSize(A_SHORT_WINDOW);
+    await standIn(page, contactForm, "sent");
+    await fillIn(page, contactForm);
+    const form = formIn(page, contactForm);
+    await form.send.click();
+    await expect(form.status).toHaveText(contactForm.sent);
+    await expect(form.status).toBeInViewport({ ratio: 1 });
   });
 
   test("when it doesn't go, the line under Send says so, with a link to email instead, and what was typed stays", async ({

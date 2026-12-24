@@ -63,7 +63,7 @@ and not in a name list.
 - A component's rules are in `Name.css` beside `Name.astro`. What the
   script makes is styled in `src/styles/`, a file per module of
   `src/app/`. Shared rules, the tokens (`src/styles/tokens.css`) and the
-  four overlays stay in `src/styles/` too.
+  five overlays stay in `src/styles/` too.
 - `src/styles/app.css` is the ordered list of every stylesheet: a new one
   is added there, before `site.css`, which loads last.
 - A class is a whole word, `component` or `component-part`. One the script

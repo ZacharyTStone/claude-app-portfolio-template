@@ -1,0 +1,32 @@
+/* A visitor's own few colours (Windows' high contrast): the browser takes every background and shadow away, so
+   the icons, which are backgrounds, and the edges, which are shadows, are drawn again in the visitor's colours. */
+@media (forced-colors: active) {
+  .icon::before,
+  .icon-after::after,
+  .group-heading::after,
+  .account-row[role="button"]::after,
+  .status summary::after,
+  .pop .chevron,
+  .options .on,
+  .tick::before,
+  .flow li + li::before {
+    forced-color-adjust: none;
+    background: CanvasText !important;
+  }
+  .composer,
+  .contact-input,
+  .contact-button,
+  .icon-button,
+  .link-card,
+  .figure {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  /* Its initial stays behind the picture, with no plate of its own. */
+  .avatar {
+    forced-color-adjust: none;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

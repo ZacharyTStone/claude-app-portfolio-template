@@ -206,6 +206,9 @@ test.describe("a thread renamed", () => {
   });
 });
 
+/** A window with room for Share's icon alone. */
+const TOO_NARROW_FOR_LABELS = { width: 600, height: 800 };
+
 test.describe("copying a tab's link", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
@@ -221,6 +224,20 @@ test.describe("copying a tab's link", () => {
     await expect(share).toHaveText(site.words.copied);
     expect(await pasteIntoTheCard(page, tab)).toBe(new URL(site.firstThread.path, baseURL).href);
     await expect(share).toHaveText(itsOwnName, { timeout: SHARE_NAMED_AGAIN_WITHIN_MS });
+  });
+
+  test("Share keeps its width while it says so, so nothing beside it moves", async ({ page, site }) => {
+    const share = page.locator(`#${site.firstThread.id} ${ATTRIBUTE.copyLink}:has(${CLASS.label})`);
+    const width = (await share.boundingBox())?.width ?? 0;
+    await share.click();
+    await expect(share).toContainText(site.words.copied);
+    expect((await share.boundingBox())?.width).toBeGreaterThanOrEqual(width);
+  });
+
+  test("Share says so in a toast where it shows only its icon", async ({ page, site }) => {
+    await page.setViewportSize(TOO_NARROW_FOR_LABELS);
+    await page.locator(`#${site.firstThread.id} ${ATTRIBUTE.copyLink}:has(${CLASS.label})`).click();
+    await expect(page.locator(`${CLASS.toast}${CLASS.show}`)).toHaveText(site.words.copied);
   });
 
   test('"Copy link" in the thread\'s menu says it copied', async ({ page, site }) => {

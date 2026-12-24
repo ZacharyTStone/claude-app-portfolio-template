@@ -162,6 +162,13 @@ test.describe("a chat with a question in it", () => {
     await expect(page.locator(`${CHAT_ROWS} ${CLASS.rowName}`)).toHaveText([QUESTION]);
   });
 
+  test("is the sidebar's current row, in place of New tab, and can be seen whole", async ({ page }) => {
+    const row = page.locator(CHAT_ROWS).first();
+    await expect(row).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(NEW_TAB)).not.toHaveAttribute("aria-current");
+    await expect(row).toBeInViewport({ ratio: 1 });
+  });
+
   test("is whole on the next visit, and names the window", async ({ page, site }) => {
     await revisit(page, "./");
     await page.locator(CHAT_ROWS).first().click();

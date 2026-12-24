@@ -1,6 +1,6 @@
 /* The one stylesheet, in the order its rules apply: where two rules are as specific, the later wins. So what
-   everything shares comes first, then the components, then what the script makes, then the four overlays
-   (Japanese, motion, narrow, print), and a site's own last. */
+   everything shares comes first, then the components, then what the script makes, then the five overlays
+   (Japanese, motion, narrow, print, forced colours), and a site's own last. */
 
 @import "fonts.css";
 @import "japanese-fonts.css";
@@ -56,5 +56,6 @@
 @import "motion.css";
 @import "narrow.css";
 @import "print.css";
+@import "forced-colors.css";
 
 @import "site.css";

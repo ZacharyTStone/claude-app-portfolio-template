@@ -18,21 +18,25 @@ const touchScreen = matchMedia("(pointer: coarse)");
     can come while it still says "Copied". */
 const ownTextOf = new WeakMap<Element, string>();
 
+/** What will put each button's own words back: another click starts the
+    wait again. */
+const resetOf = new WeakMap<Element, number>();
+
 export function initShare(): void {
   onClick(ATTRIBUTE_SELECTOR.copyLink, (button) => void shareOrCopyTabLink(button));
   onClick(ATTRIBUTE_SELECTOR.copyDraft, (button) => void copyDraftBeside(button));
 }
 
-/** The share button tries the share sheet first, and says in its label
+/** The share button tries the share sheet first, and otherwise says
     whether the link was copied. */
 async function shareOrCopyTabLink(button: HTMLElement): Promise<void> {
   const tab = button.closest<HTMLElement>(CLASS_SELECTOR.tab);
-  const label = button.querySelector(CLASS_SELECTOR.label);
+  const label = button.querySelector<HTMLElement>(CLASS_SELECTOR.label);
   if (!tab || !label) return;
   const url = tabLink(tab);
   const hasShareSheet = Boolean(navigator.share) && touchScreen.matches;
   if (hasShareSheet && (await shareBySheet(url))) return;
-  showResultInLabel(label, await copyText(url));
+  showResult(label, await copyText(url));
 }
 
 /** Says whether that settles it: the link was shared, or the visitor
@@ -48,14 +52,30 @@ async function shareBySheet(url: string): Promise<boolean> {
   }
 }
 
-function showResultInLabel(label: Element, wasCopied: boolean): void {
-  const ownWords = ownText(label, () => label.textContent);
-  label.textContent = wasCopied ? words.copied : words.copyFailed;
-  setTimeout(() => (label.textContent = ownWords), RESULT_SHOWS_MS);
+/** In the button's own words, or in a toast where it shows only its icon
+    (its label is there for screen readers, 1px wide). */
+function showResult(label: HTMLElement, wasCopied: boolean): void {
+  const { width } = label.getBoundingClientRect();
+  if (width <= 1) sayCopied(wasCopied);
+  else showResultInLabel(label, wasCopied, width);
 }
 
-function ownText(element: Element, read: () => string): string {
-  if (!ownTextOf.has(element)) ownTextOf.set(element, read());
+/** The button stays at least as wide as it was, so the ones beside it stay
+    where they are. */
+function showResultInLabel(label: HTMLElement, wasCopied: boolean, width: number): void {
+  const ownWords = ownText(label);
+  clearTimeout(resetOf.get(label));
+  label.style.minWidth ||= `${width}px`;
+  label.textContent = wasCopied ? words.copied : words.copyFailed;
+  const reset = (): void => {
+    label.textContent = ownWords;
+    label.style.minWidth = "";
+  };
+  resetOf.set(label, setTimeout(reset, RESULT_SHOWS_MS));
+}
+
+function ownText(element: Element): string {
+  if (!ownTextOf.has(element)) ownTextOf.set(element, element.textContent);
   return ownTextOf.get(element) ?? "";
 }
 
