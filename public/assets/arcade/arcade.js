@@ -42,6 +42,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
           shower: "流星群！",
           hole: "ブラックホール！",
           storm: "イオン嵐！稲妻に注意",
+          lock: "ロックオン！動き続けろ",
         },
         unlock: [
           "新兵器",
@@ -154,6 +155,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
           shower: "METEOR SHOWER!",
           hole: "BLACK HOLE!",
           storm: "ION STORM! WATCH FOR LIGHTNING",
+          lock: "LOCKED ON! KEEP MOVING",
         },
         unlock: [
           "New weapon",
@@ -643,7 +645,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
       drones: 4,
       flails: 2,
       armour: 4,
-      bossHp: 9,
+      bossHp: 11,
       bosses: 1,
       bossPhase: 1,
       wild: true,
@@ -708,7 +710,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
       drones: 5,
       flails: 3,
       armour: 5,
-      bossHp: 15.5,
+      bossHp: 19,
       bosses: 1,
       bossPhase: 2,
       wild: true,
@@ -955,6 +957,22 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
   const STRIKE_R = 24; // px either side of its line that it burns
   const STRIKE_DAMAGE = 8; // to an alien, times the level's punch
   const STRIKE_HURT = 2; // to you
+  // On a narrow view a boss has nowhere to go but over you, where every shot
+  // lands, and it would be down in seconds: its hull grows, and the lock-on
+  // below comes round sooner, by up to CRAMPED times
+  const ROOMY = 1100; // px of view with room for a boss to get away
+  const CRAMPED = 1.5;
+  /* ── Lock-on, on every level: hold one spot for long and the aliens
+     find your range. A target closes in on where you are, then the spot
+     goes up. Flying on out of the ring is all it takes. ── */
+  const LOCK_ROAM = 110; // px from where you settled that counts as moving on
+  const LOCK_TIME = 2200; // ms in one spot before they lock on
+  const LOCK_AGAIN = 1100; // ms before the next one, if you stay
+  const LOCK_FIRST = 6000; // ms into a level before they start looking: its opening cards are gone by then
+  const LOCK_WARN = 950; // ms the target takes to close in
+  const LOCK_R = 62; // px the blast covers
+  const LOCK_HURT = 2;
+  const LOCK_MORE = 2; // and this much more each time you stay for another
 
   /* The rogues' gallery. `from` is how far up the sky (in tenths of the
      climb) a kind starts showing up on level 1, `weight` how often it's
@@ -1416,11 +1434,15 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
   let strikes = []; // lightning, warning or striking
   let nextStrikeAt = 0;
   let stormSaid = false; // the ion storm's been announced this level
+  let settled = { x: 0, y: 0, since: 0, hits: 0 }; // the spot in the view you're holding, since when, and its lock-ons so far
+  let lock = null; // a target closing in on it
+  let lockSaid = false; // lock-on's been announced this level
   let overdriveUntil = 0; // just unlocked and not tried yet: the HUD shows them off
   let unlockTimer = 0;
   let hp = MAX_HP;
   let alive = true;
   let shieldUntil = 0;
+  let chipped = false; // that shield is only a chip's, which a lock-on goes through
   let hurtAt = -Infinity;
   let wreckedAt = 0;
   let nextEnemyAt = 0;
@@ -1872,6 +1894,8 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
   }
   const floor = () => Math.max(viewH() * 0.5, Math.min(viewH(), hudTop) - FLOOR);
   const ceiling = () => Math.min(viewH() * 0.3, Math.max(EDGE, bannerBottom + FLOOR));
+  // how much a narrow view hems you and a boss in: 1 with room to spare
+  const cramped = () => clamp(ROOMY / viewW(), 1, CRAMPED);
   // the boss hovers a little lower on a tall view
   const bossY = () => clamp(viewH() * 0.3, 150, BOSS.y);
 
@@ -3318,7 +3342,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     const trio = n > 1;
     const mothership = !trio && mode().bossStyle === "split";
     const overlord = !trio && mode().bossStyle === "overlord";
-    const hp = BOSS.hp * mode().bossHp * (trio ? 0.65 : mothership ? MOTHER_HP : overlord ? OVERLORD_HP : 1);
+    const hp = BOSS.hp * mode().bossHp * (trio ? 0.65 : mothership ? MOTHER_HP : overlord ? OVERLORD_HP : cramped());
     return {
       x: (viewW() * (i + 1)) / (n + 1),
       y: bossY(),
@@ -3721,6 +3745,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     resetEvents(now);
     makeSky(); // the new level's nebulae, planet and the rest of its sky
     wingmen = makeWingmen();
+    chipped = false;
     shieldUntil = now + SPAWN_SHIELD;
     nextEnemyAt = now + 1000;
     showCard(LEVEL_CARDS[level].start, MISSION_TIME);
@@ -3751,6 +3776,9 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     strikes = [];
     nextStrikeAt = now + 5000;
     stormSaid = false;
+    settled = { x, y: y - cam, since: now + LOCK_FIRST, hits: 0 };
+    lock = null;
+    lockSaid = false;
     nextEventAt = now + EVENT_FIRST;
     lastEvent = null;
     shower = null;
@@ -3921,6 +3949,91 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     }
   }
 
+  /** Holding one spot gets it blown up, a closing target first. */
+  function updateLock(now) {
+    if (!alive || won) {
+      lock = null;
+      return;
+    }
+    // where you are in the view, which is what you hold as it climbs
+    const vy0 = y - cam;
+    const tight = cramped();
+    if (gap(x, vy0, settled.x, settled.y) > LOCK_ROAM / tight) {
+      settled = { x, y: vy0, since: Math.max(now, settled.since), hits: 0 };
+    }
+    if (!lock) {
+      if (now - settled.since < LOCK_TIME / tight) return;
+      lock = { x, y: vy0, t0: now };
+      if (!lockSaid) {
+        lockSaid = true;
+        sayLocked(now);
+      }
+      beep();
+      return;
+    }
+    if (now - lock.t0 < LOCK_WARN) return;
+    const at = { x: lock.x, y: lock.y + cam };
+    lock = null;
+    settled.since = Math.max(settled.since, now - (LOCK_TIME - LOCK_AGAIN) / tight);
+    settled.hits += 1;
+    booms.push(
+      { ...at, r: LOCK_R, t0: now, color: HOSTILE, dur: 600 },
+      { ...at, r: LOCK_R * 0.6, t0: now + 70, color: FLAME },
+    );
+    burst(at.x, at.y, HOSTILE, 16, 380);
+    rattle(8);
+    crunch(0.5, 0.2);
+    if (gap(at.x, at.y, x, y) > LOCK_R + SHIP_R * 0.5) return;
+    if (chipped) shieldUntil = now;
+    if (now < shieldUntil) return;
+    knock(at.x, at.y);
+    hurt(LOCK_HURT + LOCK_MORE * (settled.hits - 1), now);
+  }
+
+  /** Said once a level beside the target, above it unless there's no room. */
+  function sayLocked(now) {
+    const edge = Math.min(viewW() / 2, 220); // keeps the line inside the view
+    const off = LOCK_R * 2.6;
+    labels.push({
+      x: clamp(lock.x, edge, viewW() - edge),
+      y: cam + (lock.y - off > viewH() * 0.2 ? lock.y - off : lock.y + off),
+      text: HUD.events.lock,
+      color: HOSTILE,
+      t0: now,
+      big: true,
+      ride: true,
+    });
+  }
+
+  /** A lock-on: the ring that'll go up, and a target closing in on it. */
+  function drawLock(now) {
+    const p = clamp((now - lock.t0) / LOCK_WARN, 0, 1);
+    ctx.save();
+    ctx.translate(lock.x, lock.y);
+    ctx.strokeStyle = HOSTILE;
+    ctx.fillStyle = HOSTILE;
+    ctx.globalAlpha = 0.08 + 0.16 * p;
+    ctx.beginPath();
+    ctx.arc(0, 0, LOCK_R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // four brackets, turning as they close in
+    const r = LOCK_R * (1 + 1.3 * (1 - easeOut(p)));
+    if (!CALM) ctx.rotate((1 - p) * 1.2);
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a - 0.3, a + 0.3);
+      ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.lineTo(Math.cos(a) * (r - 12), Math.sin(a) * (r - 12));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   /** Lightning: a flickering line where it'll land, then a jagged bolt
       down the whole view. */
   function drawStrikes(h, now) {
@@ -4056,12 +4169,14 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     shots = [];
     beams = [];
     waves = [];
+    lock = null;
     const top = cam;
     const h = viewH();
     const inView = (o, r) => o.y > top - r && o.y < top + h + r;
     for (const e of [...enemies]) if (inView(e, e.r)) hitEnemy(e, BOMB_DAMAGE * mode().power, now);
     for (const b of [...bosses]) if (b.seen) hitBoss(b, now, b.maxHp * BOMB_BOSS);
     for (let i = rocks.length - 1; i >= 0; i--) if (i < rocks.length && inView(rocks[i], rocks[i].r)) breakRock(i, now);
+    chipped = false;
     shieldUntil = Math.max(shieldUntil, now + BOMB_SHIELD);
     const reach = Math.hypot(viewW(), h);
     booms.push(
@@ -4093,6 +4208,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     hurtAt = now;
     combo = 0; // a hit breaks the combo
     rattle(damage < 1 ? 5 : 12);
+    chipped = damage < 1;
     shieldUntil = now + HURT_SHIELD;
     booms.push({ x, y, r: 24, t0: now, color: HOSTILE });
     if (hp <= 0) wreck(now);
@@ -4171,6 +4287,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     hearts = [];
     respawnAt = 0;
     hurtAt = -Infinity;
+    chipped = false;
     shieldUntil = now + SPAWN_SHIELD;
     nextEnemyAt = now + ENEMY_FIRST;
     spawnRocks();
@@ -5037,6 +5154,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     ctx.restore();
 
     if (strikes.length) drawStrikes(h, now);
+    if (lock) drawLock(now);
 
     // a bomb: the whole view flashes white
     const blast = 1 - (now - bombAt) / BOMB_FLASH;
@@ -5146,6 +5264,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     updateEnemies(dt, now, W);
     updateEvents(dt, now);
     updateHazards(dt, now, W);
+    updateLock(now);
     setRumble(alive && Math.hypot(vx, vy) > 60);
 
     // the view follows the camera, gliding there after a reset
@@ -5221,6 +5340,7 @@ export function createArcade({ host, lang, onTakeoff, onLanding }) {
     shower = null;
     boosts = [];
     strikes = [];
+    lock = null;
     sky.hidden = true;
     hud.hidden = true;
     objective.hidden = true;
