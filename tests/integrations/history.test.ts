@@ -107,11 +107,11 @@ test("a fixture that isn't there is a failure like any other, not a crash", asyn
 test("a mark in no year of the history is a problem that names it and the years there are", async () => {
   const history = await sampleHistory();
   const marks = [
-    { at: "2012-04", label: "Rapptr Labs" },
-    { at: "2025-01", label: "Sellfire" },
+    { at: "2012-04", label: "Globex" },
+    { at: "2025-01", label: "Acme" },
   ];
   assert.deepEqual(marksProblems({ user: "sam-sample", marks }, history), [
-    `githubHistory.marks has "Rapptr Labs" at 2012-04, but sam-sample's history on GitHub runs from 2019 to 2026: a mark goes in one of its years`,
+    `githubHistory.marks has "Globex" at 2012-04, but sam-sample's history on GitHub runs from 2019 to 2026: a mark goes in one of its years`,
   ]);
   assert.deepEqual(marksProblems(SAMPLE, history), []);
 });
