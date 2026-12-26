@@ -31,8 +31,8 @@ last build. On Cloudflare a build each day keeps it a day old at most
    githubHistory: {
      user: "alex-example",
      marks: [
-       { at: "2022-04", label: "Rapptr Labs" },
-       { at: "2025-01", label: "Sellfire" },
+       { at: "2021-06", label: "Globex" },
+       { at: "2024-03", label: "Acme" },
      ],
      repos: { hide: ["dotfiles"] },
    },
@@ -193,7 +193,7 @@ mark is in one of its years. A mark in no year of it stops the build,
 and says which:
 
 ```text
-githubHistory.marks has "Rapptr Labs" at 2012-04, but alex-example's history on GitHub runs from 2019 to 2026: a mark goes in one of its years
+githubHistory.marks has "Globex" at 2012-06, but alex-example's history on GitHub runs from 2019 to 2026: a mark goes in one of its years
 ```
 
 The dev server says so and serves on, with the calendar leaving that mark

@@ -28,12 +28,12 @@ type HiddenRepos = {
   hide: string[];
 };
 
-/** { at: "2022-04", label: "Rapptr Labs" }. */
+/** { at: "2021-06", label: "Globex" }. */
 export type HistoryMark = {
-  /** The month, as "YYYY-MM": "2022-04". It has to be in a year the
+  /** The month, as "YYYY-MM": "2021-06". It has to be in a year the
       calendar shows. */
   at: string;
-  /** A name, the same in every language: "Rapptr Labs". */
+  /** A name, the same in every language: "Globex". */
   label: string;
 };
 

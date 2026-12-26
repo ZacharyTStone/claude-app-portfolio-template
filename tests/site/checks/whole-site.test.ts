@@ -216,14 +216,13 @@ testEachProblem([
   },
   {
     wrong: "a mark on the history at a month written without its 0",
-    change: (sample) =>
-      (sample.githubHistory = { user: "sam-sample", marks: [{ at: "2022-4", label: "Rapptr Labs" }] }),
-    problems: [`githubHistory.marks has "Rapptr Labs" at "2022-4", which should be a month, like "2022-04"`],
+    change: (sample) => (sample.githubHistory = { user: "sam-sample", marks: [{ at: "2022-4", label: "Globex" }] }),
+    problems: [`githubHistory.marks has "Globex" at "2022-4", which should be a month, like "2022-04"`],
   },
   {
     wrong: "a mark on the history at a thirteenth month",
-    change: (sample) => (sample.githubHistory = { user: "sam-sample", marks: [{ at: "2022-13", label: "Sellfire" }] }),
-    problems: [`githubHistory.marks has "Sellfire" at "2022-13", which should be a month, like "2022-04"`],
+    change: (sample) => (sample.githubHistory = { user: "sam-sample", marks: [{ at: "2022-13", label: "Acme" }] }),
+    problems: [`githubHistory.marks has "Acme" at "2022-13", which should be a month, like "2022-04"`],
   },
   {
     wrong: "a mark on the history without a label",

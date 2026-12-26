@@ -36,7 +36,7 @@ const withActivityItCantFetch = buildOfAConfigWith('config.activity = { github: 
 const withHistoryItCantFetch = buildOfAConfigWith('config.githubHistory = { user: "someone-else" };', "no-history");
 // A mark has to be in a year the history it's fetched has.
 const withAMarkOffTheTimeline = buildOfAConfigWith(
-  'config.githubHistory = { user: "sam-sample", marks: [{ at: "2012-04", label: "Rapptr Labs" }] };',
+  'config.githubHistory = { user: "sam-sample", marks: [{ at: "2012-04", label: "Globex" }] };',
   "mark-off-the-timeline",
 );
 
@@ -85,7 +85,7 @@ test("a build stops when a mark has no year of the GitHub history to go in, and 
   assert.equal(withAMarkOffTheTimeline.status, 1);
   assert.ok(
     withAMarkOffTheTimeline.said.includes(
-      `The GitHub history can't place its marks, so the build stops:\n- githubHistory.marks has "Rapptr Labs" at 2012-04, but sam-sample's history on GitHub runs from 2019 to 2026: a mark goes in one of its years`,
+      `The GitHub history can't place its marks, so the build stops:\n- githubHistory.marks has "Globex" at 2012-04, but sam-sample's history on GitHub runs from 2019 to 2026: a mark goes in one of its years`,
     ),
     withAMarkOffTheTimeline.said,
   );
