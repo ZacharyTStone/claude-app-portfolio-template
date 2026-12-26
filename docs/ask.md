@@ -81,6 +81,22 @@ about French?" there is read without the Spanish before it. The same goes
 for a chat saved before follow-ups, whose questions have no id. The log's
 `after` lists the answers a question was read after.
 
+### A pick that names the wrong answer
+
+The picker says in a sentence what the visitor wants to know and which
+lines say it, then gives an answer's id. A small model can read the right
+lines and give another answer's id: asked "Can Alex do backend?", one
+thought "acme.3 says Alex builds the services, each with its own
+database", which is a line of the Skills tab and nowhere in `acme.3`, and
+the visitor was shown `acme.3`. So when that sentence repeats six or more
+words in a row of a line of your site, and the line is in one other answer
+than the one named and not in the one named, the visitor is shown the
+answer the line is in, and the reply is made from that line
+(`src/worker/ask/meant.ts`). Whatever is shown is still your site's own
+answer, and one that names what the question names. The log line then has
+`misnamed`, the id the picker gave. A sentence in the model's own words
+moves nothing: the pick stands, right or wrong.
+
 No good fit, or Ask over its limits, and the reply is "Something else".
 There the visitor's question goes into the email and the message the page
 offers, and on a site with the
@@ -179,7 +195,9 @@ own line for each request, which has it among the headers, is off
 (`invocation_logs` in `wrangler.jsonc`). What was asked,
 what the model made of it and what was sent back are logged only if you
 set `ASK_LOG_QUESTIONS` to `"true"`; if you do, say so on your site. With
-it on, the `thought` in a line tells you why Ask answered as it did.
+it on, the `thought` in a line tells you why Ask answered as it did. A
+line with `misnamed` is a pick that named one answer and read another
+([above](#a-pick-that-names-the-wrong-answer)).
 
 To see how well it picks, put questions about you in
 `tests/ask-questions.json`, raise `ASK_VISITOR_LIMIT` above their number,

@@ -36,8 +36,11 @@ export type Outcome =
   /** The question was inappropriate. The models read it all the same, so
       what that cost is counted. */
   | ({ kind: "flagged"; visitorHash: string } & Asked)
-  /** An answer says what was asked. */
-  | ({ kind: "answered"; answer: AskAnswer; reply: Reply } & Asked & Allowance)
+  /** An answer says what was asked. `lineNumbers` are the lines of it the
+      reply was made from. With `misnamedId`, the picker gave that id and
+      its thinking repeated this answer's lines (meant.ts). */
+  | ({ kind: "answered"; answer: AskAnswer; lineNumbers: unknown; misnamedId?: string; reply: Reply } & Asked &
+      Allowance)
   /** None does: nothing was picked, or what was picked doesn't name what
       was asked (`uncoveredId`). */
   | ({ kind: "unanswered"; uncoveredId?: string; saidToOwner?: SaidToOwner } & Asked & Allowance)
