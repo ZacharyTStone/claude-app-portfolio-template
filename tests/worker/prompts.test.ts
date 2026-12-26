@@ -82,10 +82,13 @@ const SCENARIOS: Scenario[] = [
   {
     file: "follow-up-en.txt",
     story:
-      "An English page, in a chat that has asked two questions: one with no answer, then one about Acme. The follow-up refers back to the second; the writer's first reply names what only the first had.",
+      "An English page, in a chat that has asked two questions: one answered from About, then one about Acme. The follow-up refers back to the second; the writer's first reply names what only the first question had.",
     question: "How long has he been there?",
     lang: "en",
-    earlier: [{ question: "Has Alex worked at Globex?" }, { question: "What does Alex do at Acme?", id: "acme.1" }],
+    earlier: [
+      { question: "Has Alex worked at Globex?", id: "about.1" },
+      { question: "What does Alex do at Acme?", id: "acme.1" },
+    ],
     picks: toolCall("acme.1", [1]),
     writes: [wrote("Alex has been at Acme since 2024, after Globex."), wrote("Alex has been at Acme since 2024.")],
   },

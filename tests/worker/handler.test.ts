@@ -16,14 +16,19 @@ import {
   type Price,
 } from "../../src/worker/ask/known-models.ts";
 import { LLAMA_GUARD_OPTIONS, LLAMA_GUARD_PROMPT_TOKENS } from "../../src/worker/ask/moderation.ts";
-import { MAX_PICK_TOKENS, MAX_PLAIN_PICK_TOKENS, PICK_TIMEOUT_MS } from "../../src/worker/ask/pick.ts";
+import {
+  MAX_PICK_TOKENS,
+  MAX_PLAIN_PICK_TOKENS,
+  PICK_AGAIN_AFTER_MS,
+  PICK_TIMEOUT_MS,
+} from "../../src/worker/ask/pick.ts";
 import { INAPPROPRIATE } from "../../src/worker/ask/prompts/pick.ts";
 import { WRITE_TIMEOUT_MS } from "../../src/worker/ask/write.ts";
 import { NONE } from "../../src/worker/ask/prompts/wording.ts";
 import { ASK_GUARD_REPLY } from "../../src/worker/guard/wire.ts";
 import { SETTINGS } from "../../src/worker/settings.ts";
 import { askedOf, firstAsked, type GuardStub } from "./support/guard.ts";
-import { models, toolCall, using } from "./support/models.ts";
+import { models, toolCall, using, type Call, type Run } from "./support/models.ts";
 import { ADDRESS, UNADDRESSED, UNWRITTEN, costs, hashToday, lines, stubs } from "./support/worker.ts";
 
 // A model's price, which it must have.
@@ -134,20 +139,53 @@ test("a pick is waited for until just before its time is up", async (t) => {
   assert.deepEqual(await replying, { id: "skills.1" });
 });
 
+// What a pick the clock cut off is counted as costing: the model read what
+// it was sent and wrote all it may.
+function cutOffPickCost(call: Call | undefined): number {
+  const { messages, tools } = call?.input ?? {};
+  const mostItMayWrite = KNOWN_MODELS.get(DEFAULT_MODEL)?.reasoningIsOff ? MAX_PLAIN_PICK_TOKENS : MAX_PICK_TOKENS;
+  return neuronCost({ input: estimateJsonTokens({ messages, tools }), output: mostItMayWrite }, PICKER);
+}
+
+test("a picker slow to pick is asked once more beside the first call, and the pick that comes first is shown", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let picksAsked = 0;
+  // The first call never answers; the second does at once.
+  const run: Run = (model) => {
+    if (model === LLAMA_GUARD_MODEL) return SAFE;
+    picksAsked++;
+    return picksAsked === 1 ? new Promise(() => {}) : PICK;
+  };
+  const { askJson, calls, guard } = stubs({ run });
+  const replying = askJson("Postgres?");
+  while (!calls.length) await nextTurn();
+  t.mock.timers.tick(PICK_AGAIN_AFTER_MS - 1);
+  for (let turn = 0; turn < 5; turn++) await nextTurn();
+  assert.equal(calls.length, 1, "not before its time");
+  t.mock.timers.tick(1);
+  assert.deepEqual(await replying, { id: "skills.1" });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1]?.input, calls[0]?.input, "the same question, asked the same way");
+  // Both calls are paid for: the one that answered, and the one left running.
+  near(spent(guard), costAt(PICKER) + cutOffPickCost(calls[0]));
+});
+
 test("a pick that isn't done in time is no answer, as a model that failed, and is paid for all the same", async (t) => {
   const { replying, calls, writeCalls, rewriteCalls, guard, logged } = await waitingForAPick(t, new Promise(() => {}));
-  t.mock.timers.tick(PICK_TIMEOUT_MS);
+  t.mock.timers.tick(PICK_AGAIN_AFTER_MS);
+  while (calls.length < 2) await nextTurn();
+  // The second call has what's left of the first's time, and no more.
+  t.mock.timers.tick(PICK_TIMEOUT_MS - PICK_AGAIN_AFTER_MS);
   assert.deepEqual(await replying, { id: null, why: "error" });
   assert.deepEqual([writeCalls.length, rewriteCalls.length], [0, 0], "the model is asked nothing more");
 
-  // It's counted as having read what it was sent and written all it may.
-  const { messages, tools } = calls[0]?.input ?? {};
-  const mostItMayWrite = KNOWN_MODELS.get(DEFAULT_MODEL)?.reasoningIsOff ? MAX_PLAIN_PICK_TOKENS : MAX_PICK_TOKENS;
-  const pick = neuronCost({ input: estimateJsonTokens({ messages, tools }), output: mostItMayWrite }, PICKER);
+  // Each of the two calls is counted as having read what it was sent and
+  // written all it may.
+  const picks = cutOffPickCost(calls[0]) + cutOffPickCost(calls[1]);
   const verdict = neuronCost({ input: 300, output: 2 }, GUARD);
-  near(spent(guard), pick + verdict);
+  near(spent(guard), picks + verdict);
   assert.deepEqual(lines(logged), [JSON.stringify({ ask: "error", error: "timeout" })]);
-  assert.deepEqual(costs(logged), [Math.round((pick + verdict) * 10) / 10]);
+  assert.deepEqual(costs(logged), [Math.round((picks + verdict) * 10) / 10]);
 });
 
 test("a reply is written in what's left of the question's time once the pick is done, and the log says how long each took", async (t) => {

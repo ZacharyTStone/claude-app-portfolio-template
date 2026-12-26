@@ -42,6 +42,59 @@ function tokensAssumed(assumed: Tokens | CountedBySize, modelReply: unknown, was
   };
 }
 
+/** A call with a time limit. */
+type TimedCall = ModelCall & { timeoutMs: number };
+
+/** A call, made once more beside itself if its reply hasn't come after
+    `againAfterMs`: the reply that comes first is the one read, whichever
+    call it's from, and both end when the first's time is up. One slow call
+    says little about the next, so the second often answers when the first
+    won't in time. Both are paid for: the one not waited for is counted as
+    having written all it may. Rejects when Workers AI couldn't run either;
+    with one that failed, the other is all there is. */
+export async function callModelAgainIfSlow(
+  ai: Ai,
+  model: string,
+  call: TimedCall,
+  againAfterMs: number,
+): Promise<Called> {
+  const first = callModel(ai, model, call);
+  const inGoodTime = await withinTime(first, againAfterMs);
+  if (inGoodTime !== undefined) return inGoodTime;
+  const second = callModel(ai, model, { ...call, timeoutMs: call.timeoutMs - againAfterMs });
+  const both = [settled(first), settled(second)];
+  const sooner = await Promise.race(both);
+  if ("called" in sooner && sooner.called.modelReply !== undefined) {
+    const stillRunning = tokensAssumed(call.tokensIfUnreported, undefined, true);
+    return { modelReply: sooner.called.modelReply, tokens: together([sooner.called.tokens, stillRunning]) };
+  }
+  return theOneThatReplied(await Promise.all(both));
+}
+
+/** A call that's over: with what came of it, or why it couldn't be run. */
+type Settled = { called: Called } | { error: unknown };
+
+const settled = (calling: Promise<Called>): Promise<Settled> =>
+  calling.then(
+    (called) => ({ called }),
+    (error: unknown) => ({ error }),
+  );
+
+const together = (used: Tokens[]): Tokens => ({
+  input: used.reduce((sum, tokens) => sum + tokens.input, 0),
+  output: used.reduce((sum, tokens) => sum + tokens.output, 0),
+});
+
+// Of two calls that are both over: the reply of the one that has one, or
+// none, counted as what the calls that ran used. With neither run, it
+// rejects as the first did.
+function theOneThatReplied(over: Settled[]): Called {
+  const ran = over.flatMap((call) => ("called" in call ? [call.called] : []));
+  if (!ran.length) throw over.flatMap((call) => ("error" in call ? [call.error] : []))[0];
+  const replied = ran.find((called) => called.modelReply !== undefined);
+  return { modelReply: replied?.modelReply, tokens: together(ran.map((called) => called.tokens)) };
+}
+
 const isTokenCount = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value >= 0;
 

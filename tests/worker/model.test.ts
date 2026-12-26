@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { estimateJsonTokens } from "../../src/worker/ask/cost.ts";
 import { DEFAULT_MODEL, reasoningOptionsOf } from "../../src/worker/ask/known-models.ts";
-import { callForText, callModel, tokensUsed, type Prompt } from "../../src/worker/ask/model.ts";
+import { callForText, callModel, callModelAgainIfSlow, tokensUsed, type Prompt } from "../../src/worker/ask/model.ts";
 import { using, writer, wrote } from "./support/models.ts";
 
 const INPUT = { messages: [{ role: "user", content: "Who is Alex?" }] };
@@ -76,6 +76,69 @@ test("a count the caller assumes stands for a reply that doesn't say what it use
 test("a model that can't be run rejects: its caller says what that comes to", async () => {
   const { ai } = writer(new Error("3040: capacity"));
   await assert.rejects(callModel(ai, DEFAULT_MODEL, { input: INPUT, tokensIfUnreported: BY_SIZE }), /3040/);
+});
+
+// A call that's made again after AGAIN_MS, and given up on after TWICE's time.
+const AGAIN_MS = 20;
+const TWICE = { input: INPUT, timeoutMs: 120, tokensIfUnreported: BY_SIZE };
+const CUT_OFF = { input: estimateJsonTokens(INPUT), output: BY_SIZE.maxOutputTokens };
+const REPLY = using(wrote("Alex is an engineer."), 300, 12);
+const USED = { input: 300, output: 12 };
+const after = (ms: number, reply: unknown) => new Promise((resolve) => setTimeout(() => resolve(reply), ms));
+const failingAfter = (ms: number, error: Error) => new Promise((_, reject) => setTimeout(() => reject(error), ms));
+
+test("a call that may be made again is made once when its reply comes in good time", async () => {
+  const { ai, sent } = writer(REPLY);
+  assert.deepEqual(await callModelAgainIfSlow(ai, DEFAULT_MODEL, TWICE, AGAIN_MS), { modelReply: REPLY, tokens: USED });
+  assert.equal(sent.length, 1);
+});
+
+test("a call slow to reply is made again beside the first, and the second's reply is read if it comes first: both are paid for", async () => {
+  const { ai, sent } = writer(new Promise(() => {}), REPLY);
+  assert.deepEqual(await callModelAgainIfSlow(ai, DEFAULT_MODEL, TWICE, AGAIN_MS), {
+    modelReply: REPLY,
+    // The first call is still running: it's counted as cut off.
+    tokens: { input: USED.input + CUT_OFF.input, output: USED.output + CUT_OFF.output },
+  });
+  assert.deepEqual(sent, [INPUT, INPUT]);
+});
+
+test("and the first's reply is read if that comes first", async () => {
+  const { ai, sent } = writer(after(AGAIN_MS + 20, REPLY), new Promise(() => {}));
+  const { modelReply } = await callModelAgainIfSlow(ai, DEFAULT_MODEL, TWICE, AGAIN_MS);
+  assert.equal(modelReply, REPLY);
+  assert.equal(sent.length, 2);
+});
+
+test("with neither reply in the first call's time there is none, and both calls are counted as cut off", async () => {
+  // The second call's reply comes once the first's time is up, though within as long of its own start.
+  const { ai } = writer(new Promise(() => {}), after(TWICE.timeoutMs + AGAIN_MS / 2, REPLY));
+  assert.deepEqual(await callModelAgainIfSlow(ai, DEFAULT_MODEL, TWICE, AGAIN_MS), {
+    modelReply: undefined,
+    tokens: { input: 2 * CUT_OFF.input, output: 2 * CUT_OFF.output },
+  });
+});
+
+test("of two calls, one that can't be run leaves the other's reply, and costs nothing", async () => {
+  const failed = new Error("3040: capacity");
+  for (const { ai } of [
+    writer(failingAfter(AGAIN_MS + 10, failed), after(30, REPLY)),
+    writer(after(AGAIN_MS + 30, REPLY), failed),
+  ]) {
+    assert.deepEqual(await callModelAgainIfSlow(ai, DEFAULT_MODEL, TWICE, AGAIN_MS), {
+      modelReply: REPLY,
+      tokens: USED,
+    });
+  }
+});
+
+test("a call that can't be run in good time rejects without being made again, and so do two that both can't be", async () => {
+  const atOnce = writer(new Error("3040: capacity"));
+  await assert.rejects(callModelAgainIfSlow(atOnce.ai, DEFAULT_MODEL, TWICE, AGAIN_MS), /3040/);
+  assert.equal(atOnce.sent.length, 1);
+  const both = writer(failingAfter(AGAIN_MS + 10, new Error("3040: capacity")), new Error("3036: account limited"));
+  await assert.rejects(callModelAgainIfSlow(both.ai, DEFAULT_MODEL, TWICE, AGAIN_MS), /3040/);
+  assert.equal(both.sent.length, 2);
 });
 
 test("a call for a line of text sends the prompt, what keeps the model's reasoning off, and the most it may write", async () => {
