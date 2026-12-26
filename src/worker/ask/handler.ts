@@ -10,6 +10,7 @@ import { isCrude } from "./crude.ts";
 import { earlierQuestions, earlierTurns } from "./earlier.ts";
 import { LLAMA_GUARD_MODEL, priceOf, type Price } from "./known-models.ts";
 import { lineFor, type LogSink } from "./log.ts";
+import { answerMeant } from "./meant.ts";
 import { llamaGuardVerdict } from "./moderation.ts";
 import { neuronsSpentOn, responseTo, type Outcome } from "./outcome.ts";
 import { pick, type Picked } from "./pick.ts";
@@ -77,13 +78,13 @@ async function answer(ai: Ai, settings: Settings, admitted: Admitted, deadline: 
 
   const answeredIn = choices.lang === admitted.askRequest.lang ? {} : { lang: choices.lang };
   const allowance = { questionsLeft: admitted.questionsLeft, visitorLimit: settings.visitorLimit, ...answeredIn };
-  const { answer: answerShown, uncoveredId } = answerToShow(picked, offered, choices);
+  const { shown, uncoveredId } = answerToShow(picked, offered, choices);
   const writing = { ai, model: settings.model, deadline };
-  if (answerShown) {
-    const chosen = { question, earlier: earlierQuestions(earlier), answer: answerShown, lineNumbers: picked.sentences };
+  if (shown) {
+    const chosen = { question, earlier: earlierQuestions(earlier), ...shown };
     const reply = await replyFrom(writerFor(writing, WRITE_TIMEOUT_MS), chosen, choices);
     const neurons = costNeurons + neuronsFor(reply.written?.tokens, settings.price);
-    return { kind: "answered", ...asked, ...allowance, answer: answerShown, reply, neurons };
+    return { kind: "answered", ...asked, ...allowance, ...shown, reply, neurons };
   }
   const saidToOwner = await sayToOwner(writerFor(writing, TO_OWNER_TIMEOUT_MS), question, choices);
   const neurons = costNeurons + neuronsFor(saidToOwner?.tokens, settings.price);
@@ -159,18 +160,28 @@ async function pickWhileModerating(
   };
 }
 
-/** The answer the page is to show for a pick: the one picked (`answer`), or
-    none. When the picker named one of the site's answers that wasn't
-    offered, as it doesn't name what was asked, none is shown and
-    `uncoveredId` is its id, for the log. */
-type AnswerToShow = { answer?: AskAnswer; uncoveredId?: string };
+/** An answer to show, and the lines of it to reply from: the picker's
+    numbers as it gave them, or, when its thinking repeats the lines of
+    another answer than the one it named, that answer and those lines
+    (`misnamedId` is then the id it gave, for the log). */
+type Shown = { answer: AskAnswer; lineNumbers: unknown; misnamedId?: string };
+
+/** The answer the page is to show for a pick (`shown`), or none. When the
+    picker named one of the site's answers that wasn't offered, as it
+    doesn't name what was asked, none is shown and `uncoveredId` is its id,
+    for the log. */
+type AnswerToShow = { shown?: Shown; uncoveredId?: string };
 
 // Only an offered answer is shown: one that doesn't name what was asked
 // ("Does Alex use Vercel?" answered by skills that don't say Vercel) would
 // read as a "no" that may not be true, and the visitor is told to ask the
 // owner instead.
-function answerToShow({ id, unoffered }: Picked, offered: Choices, choices: Choices): AnswerToShow {
+function answerToShow(picked: Picked, offered: Choices, choices: Choices): AnswerToShow {
+  const { id, unoffered, sentences, thought } = picked;
   const pickedAnswer = offered.answers.find((answer) => answer.id === id);
-  if (pickedAnswer) return { answer: pickedAnswer };
-  return choices.answers.some((answer) => answer.id === unoffered) ? { uncoveredId: unoffered } : {};
+  if (!pickedAnswer) return choices.answers.some((answer) => answer.id === unoffered) ? { uncoveredId: unoffered } : {};
+  // Only among the answers offered: the one meant names what was asked too.
+  const meant = answerMeant(thought, pickedAnswer, offered.answers);
+  if (meant) return { shown: { ...meant, misnamedId: pickedAnswer.id } };
+  return { shown: { answer: pickedAnswer, lineNumbers: sentences } };
 }

@@ -22,6 +22,9 @@ type Summary = {
   error?: string;
   /** The answer picked, which didn't name what was asked (coverage.ts). */
   uncovered?: string;
+  /** The id the picker gave, when its thinking repeated the lines of the
+      answer shown instead (meant.ts). */
+  misnamed?: string;
   /** For a follow-up: the answers shown for the turns before it that it
       was read after, oldest first. The site's ids, never what was asked. */
   after?: string;
@@ -57,7 +60,8 @@ type Detail = {
   question?: string;
   /** What the model made of the question before it picked. */
   thought?: string;
-  /** The line numbers the model gave. */
+  /** The numbers of the lines the reply was made from: the model's, or
+      with `misnamed` the lines its thinking repeated. */
   chose?: string;
   /** The names and numbers a reply it wrote had that those lines don't. */
   unsaid?: string;
@@ -100,6 +104,7 @@ function answeredSummary(outcome: Extract<Outcome, { kind: "answered" }>): Summa
     neurons: rounded(neurons),
     pickMs: outcome.picked.ms,
     after: shownBefore(earlier),
+    misnamed: outcome.misnamedId,
     wrote: written?.outcome,
     unwritten: written?.why,
     reply: quoted?.outcome,
@@ -146,12 +151,13 @@ function summaryOf(outcome: Outcome): Summary | null {
   }
 }
 
-function answeredDetail({ question, picked, reply }: Extract<Outcome, { kind: "answered" }>): Detail {
+function answeredDetail(outcome: Extract<Outcome, { kind: "answered" }>): Detail {
+  const { question, picked, reply, lineNumbers } = outcome;
   const unsourced = reply.written?.unsourced ?? [];
   return {
     question,
     thought: picked.thought,
-    chose: reply.quoted ? JSON.stringify(picked.sentences) : undefined,
+    chose: reply.quoted ? JSON.stringify(lineNumbers) : undefined,
     unsaid: unsourced.length ? unsourced.join(" ") : undefined,
     said: reply.text,
   };
