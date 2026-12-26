@@ -4,7 +4,6 @@
 import { errorKind } from "../lib/log.ts";
 import type { EarlierTurn } from "./earlier.ts";
 import type { Outcome } from "./outcome.ts";
-import { NONE } from "./prompts/wording.ts";
 import type { QuoteCheck } from "./quote.ts";
 import type { NotSaid } from "./to-owner.ts";
 import type { Unwritten } from "./write.ts";
@@ -23,8 +22,8 @@ type Summary = {
   error?: string;
   /** The answer picked, which didn't name what was asked (coverage.ts). */
   uncovered?: string;
-  /** For a follow-up: the answers shown for the turns before it, oldest
-      first, each an id or "none". The site's ids, never what was asked. */
+  /** For a follow-up: the answers shown for the turns before it that it
+      was read after, oldest first. The site's ids, never what was asked. */
   after?: string;
   /** Whether a reply was written from the lines picked and passed its
       check, and if not, why. */
@@ -87,9 +86,10 @@ function errorCode(error: unknown): string {
   return errorKind(error);
 }
 
-// "acme.1 none": undefined for a question that came alone.
+// "acme.1 skills.2": undefined for a question that came alone, or after
+// only turns no answer was shown for.
 const shownBefore = (earlier: readonly EarlierTurn[]): string | undefined =>
-  earlier.length ? earlier.map(({ answer }) => answer?.id ?? NONE).join(" ") : undefined;
+  earlier.length ? earlier.map(({ answer }) => answer.id).join(" ") : undefined;
 
 function answeredSummary(outcome: Extract<Outcome, { kind: "answered" }>): Summary {
   const { answer, reply, neurons, earlier, lang } = outcome;

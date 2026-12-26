@@ -25,9 +25,9 @@ type AfterReply = Pick<ExecutionContext, "waitUntil">;
 /** How long the models may take over one question, from when its request
     came, in milliseconds: the pick (PICK_TIMEOUT_MS at most), then the
     reply or the question said to the owner, in what's left of it. The page
-    gives up on /ask after 12 seconds: the rest is AskGuard's, and the way
+    gives up on /ask after 14 seconds: the rest is AskGuard's, and the way
     back. */
-export const ANSWER_TIMEOUT_MS = 10_500;
+export const ANSWER_TIMEOUT_MS = 12_000;
 
 /** Answers a request to /ask. What came of it, an Outcome, says what the
     visitor is told, what the log gets and what the day's count is charged. */

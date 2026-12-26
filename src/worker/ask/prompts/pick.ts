@@ -60,9 +60,9 @@ const FOLLOWING_UP = [
 
 const asOffered = ({ id, title, q, text }: AskAnswer) => `${id} | ${title} | ${q} | ${withNumbers(text)}`;
 
-// "1. work.2 | Work | …", or "2. none" for a question no answer was shown for.
+// "1. work.2 | Work | …".
 const earlierInThisChat = (earlier: readonly EarlierTurn[]) =>
-  earlier.map(({ answer }, i) => `${i + 1}. ${answer ? asOffered(answer) : NONE}`).join("\n");
+  earlier.map(({ answer }, i) => `${i + 1}. ${asOffered(answer)}`).join("\n");
 
 /** In place of the answers when none names everything the question does. */
 const NONE_OFFERED = "(No answer names everything the question names.)";

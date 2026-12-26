@@ -12,7 +12,8 @@ import { askUrl, root } from "../page.ts";
 /** sessionStorage: what /ask said that ends the visit's asking. */
 const ASK_LOCK_KEY = "portfolio:ask-locked";
 
-const ASK_TIMEOUT_MS = 12_000;
+/** Longer than the Worker gives its models for one question (ANSWER_TIMEOUT_MS). */
+const ASK_TIMEOUT_MS = 14_000;
 
 /** What /ask says about a question, asked after the `earlier` turns of
     its chat or tab; null when it can't be asked. */

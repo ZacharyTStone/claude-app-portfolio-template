@@ -70,8 +70,16 @@ your words; the reply's writer is told the earlier questions too. Nothing
 else changes: a pick still has to cover the question as it was typed, and
 the reply's names and numbers still have to be in the lines it was written
 from. A name only an earlier question has is the visitor's, as it is in
-the question, and a reply with it is thrown away. A chat saved before
-follow-ups sends what it kept: a question with no id is sent alone.
+the question, and a reply with it is thrown away.
+
+Only a question the visitor was shown an answer for is passed on. One that
+got "Something else" left them nothing to read, and a picker told of it
+was drawn off what was asked next: "Can Alex do backend?" after "Does Alex
+know Spanish?" was answered from the wrong tab, and rightly when asked
+alone. So the question after it is asked as if it came alone, and "what
+about French?" there is read without the Spanish before it. The same goes
+for a chat saved before follow-ups, whose questions have no id. The log's
+`after` lists the answers a question was read after.
 
 No good fit, or Ask over its limits, and the reply is "Something else".
 There the visitor's question goes into the email and the message the page
@@ -192,8 +200,9 @@ last, and block your address for an hour.
 ## What Ask can cost
 
 Ask keeps count of what the day's questions cost. Each question makes two
-model calls (the pick with GLM-4.7-Flash, and Llama Guard) and, when
-there's a reply to write, one or two more. The calls are kept small: the
+model calls (the pick with GLM-4.7-Flash, and Llama Guard), a third when
+the pick is slow and asked for again, and, when there's a reply to write,
+one or two more. The calls are kept small: the
 picker may write 512 tokens, the reply's writer 320 a try, two tries at
 most, and Llama Guard 10. Each reports the tokens it used, and the Worker prices them in
 Neurons. Past `ASK_DAILY_NEURONS` (9,000, inside Workers AI's free 10,000
@@ -209,12 +218,20 @@ no hour more than a third of them (67 of 200), so a flood ends Ask for the
 rest of that hour, not of the day. One visitor may ask 10 a minute and 30
 a day (`ASK_VISITOR_LIMIT`), and the addresses of one network (an IPv4
 /24, an IPv6 /48) twice that between them. A visitor is an address, so a
-browser that asks over both IPv4 and IPv6 is two. A pick that takes longer
-than 7.5 seconds counts as an error, and the visitor gets the "Something
-else" reply. The reply after it is written in what's left of 10.5
-seconds, five at most, and one that isn't written in time is quoted
-instead: the page gives up on `/ask` after 12. All of these are set in `wrangler.jsonc`, and the Worker's
-defaults are in `src/worker/settings.ts`.
+browser that asks over both IPv4 and IPv6 is two. All of these are set
+in `wrangler.jsonc`, and the Worker's defaults are in
+`src/worker/settings.ts`.
+
+The same question can take the model two seconds or ten. A pick that
+hasn't come after 3 seconds is asked for once more, beside the first
+call, and whichever comes first is the pick: both calls are paid for, the
+one not waited for as if it wrote all it may. A pick that neither call
+has made after 9 seconds counts as an error, and the visitor gets the
+"Something else" reply, though your site may well say what they asked:
+the log line has `error: "timeout"`. The reply after a pick is written in
+what's left of 12 seconds, five at most, and one that isn't written in
+time is quoted instead: the page gives up on `/ask` after 14
+(`src/worker/ask/pick.ts`, `src/worker/ask/handler.ts`).
 
 Ask fails closed. With the rate limiter, the Durable Object or a model
 missing or failing, no model is called, and the visitor gets the

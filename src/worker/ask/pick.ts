@@ -9,7 +9,7 @@ import { get } from "../lib/shape.ts";
 import type { Choices } from "./answers.ts";
 import type { Tokens } from "./cost.ts";
 import { hasReasoningOff, reasoningOptionsOf } from "./known-models.ts";
-import { callModel, ranOutOfRoom, rawTextIn, toolCallArguments } from "./model.ts";
+import { callModelAgainIfSlow, ranOutOfRoom, rawTextIn, toolCallArguments } from "./model.ts";
 import { INAPPROPRIATE, PICK_TOOL_NAME, pickPrompt, type Asking } from "./prompts/pick.ts";
 import { NONE } from "./prompts/wording.ts";
 
@@ -24,8 +24,14 @@ export const MAX_PLAIN_PICK_TOKENS = 512;
 
 /** How long the pick is waited for, in milliseconds. A reply is written
     after it, in what's left of the question's time (handler.ts), and the
-    page gives up on /ask after 12 seconds. */
-export const PICK_TIMEOUT_MS = 7500;
+    page gives up on /ask after 14 seconds. */
+export const PICK_TIMEOUT_MS = 9000;
+
+/** How long the picker's reply is waited for before it's asked again
+    beside the first call, in milliseconds: the same question can take the
+    model two seconds or ten, so a second call often picks in time when the
+    first won't. Most picks are done before this, and are asked for once. */
+export const PICK_AGAIN_AFTER_MS = 3000;
 
 /** The most of the picker's thinking that's kept, in characters: a log
     line is for reading, and the thinking was asked to be short. */
@@ -63,13 +69,15 @@ export type ToolCall = {
 };
 
 /** Rejects when Workers AI can't run the model. It's asked even when
-    `choices` offers no answer: it's what tells a rude question. */
+    `choices` offers no answer: it's what tells a rude question. A model
+    slow to pick is asked once more beside the first call, and the pick is
+    whichever comes first. */
 export async function pick(ai: Ai, model: string, asking: Asking, choices: Choices): Promise<Picked> {
   const offeredIds = choices.answers.map((answer) => answer.id);
   const prompt = pickPrompt(choices, asking);
   const startedAt = Date.now();
   const maxTokens = hasReasoningOff(model) ? MAX_PLAIN_PICK_TOKENS : MAX_PICK_TOKENS;
-  const { modelReply, tokens } = await callModel(ai, model, {
+  const call = {
     input: {
       ...prompt,
       tool_choice: { type: "function", function: { name: PICK_TOOL_NAME } },
@@ -79,7 +87,8 @@ export async function pick(ai: Ai, model: string, asking: Asking, choices: Choic
     },
     timeoutMs: PICK_TIMEOUT_MS,
     tokensIfUnreported: { prompt, maxOutputTokens: maxTokens },
-  });
+  };
+  const { modelReply, tokens } = await callModelAgainIfSlow(ai, model, call, PICK_AGAIN_AFTER_MS);
   const ms = Date.now() - startedAt;
   if (modelReply === undefined) return { id: null, ranOutOfTime: true, ms, tokens };
   return { ...readPick(modelReply, offeredIds), ms, tokens };
