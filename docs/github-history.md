@@ -89,7 +89,7 @@ right, and your marks sit at their weeks. A key, "Less" to "More", is under it. 
 cells shrink to fit a phone, and narrow to slivers there, so the page
 never scrolls sideways. Hovering a week shows its days and its count.
 
-With `repos`, each of your public repos is a dot under the week you made
+With `repos`, each of your public repos is a ring under the week you made
 it, and its name, a link to it, is under its year's row
 ([Your public repos](#your-public-repos)).
 

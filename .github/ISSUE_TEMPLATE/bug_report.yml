@@ -34,7 +34,7 @@ body:
     id: env
     attributes:
       label: Browser / device or Node version
-      placeholder: "Safari 18 on iPhone, or Node 22.23.4 on macOS"
+      placeholder: "Safari 18 on iPhone, or Node 24.22.3 on macOS"
   - type: textarea
     id: config
     attributes:

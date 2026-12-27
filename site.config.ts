@@ -36,7 +36,9 @@ export default {
   // With a path if it's served under one: "https://you.github.io/portfolio/".
   url: "https://example.com",
   // Who serves the built site: "cloudflare", "netlify", "vercel",
-  // "github-pages" or "static". docs/deploy.md has each one's steps.
+  // "github-pages" or "static". docs/deploy.md has each one's steps. Two
+  // more settings go beside it when you want them: `analytics`
+  // (docs/deploy.md) and `hsts` (docs/security.md).
   host: "cloudflare",
   name: me.name,
   nameLang: "en",
@@ -52,20 +54,33 @@ export default {
   // lines it was written from quoted under it. Uncomment, and see
   // docs/ask.md.
   // ask: { role: "a software engineer" },
-  // The contact form (optional, Cloudflare only): the visitor's email, a
-  // message and Send, under the Contact thread's answer, and their message
-  // in your inbox with Reply going to them. Uncomment, and see
-  // docs/contact-form.md: it needs Email Routing on for your domain.
+  // The contact form (optional, Cloudflare or Netlify): the visitor's
+  // email, a message and Send, under the Contact thread's answer, and their
+  // message in your inbox with Reply going to them. Uncomment, and see
+  // docs/contact-form.md: on Cloudflare it needs Email Routing on for your
+  // domain (or Resend or Postmark); on Netlify, Netlify Forms takes it.
   // contactForm: { tab: "contact" },
+  // Turnstile (optional, Cloudflare only, with Ask or the contact form):
+  // Cloudflare's check that a visitor is a person, before a question or a
+  // message is counted. Put your widget's site key here; its secret key is
+  // the Worker's. See "Turnstile" in docs/security.md.
+  // turnstile: { siteKey: "YOUR-SITE-KEY" },
   // The viewer (optional): a link listed here opens in a panel beside the
   // conversation, in a frame, instead of a new tab. Each entry is a link's
   // `href`, exactly as this file has it, then the address the frame shows:
   // a Google Doc that anyone with the link can view is shown at its
-  // address ending /preview. The sample has none, because nothing it links
+  // address ending /preview, and a YouTube video at
+  // https://www.youtube-nocookie.com/embed/ then its id. The sample has none, because nothing it links
   // to can be shown in a frame: GitHub and LinkedIn refuse, and so does a
   // file on the site itself. With the resume in Google Docs, it would be
   // the line below. See "The viewer" in docs/content.md.
   // viewer: { [me.resume]: "https://docs.google.com/document/d/YOUR-DOC-ID/preview" },
+  // Downloads (optional): a file you keep somewhere else, like a resume in
+  // Google Docs, fetched at each build and served as the site's own. Each
+  // entry is its path on the site, under /assets/, then the address of its
+  // latest copy; the build stops if it can't fetch one. See "Downloads" in
+  // docs/content.md.
+  // downloads: { "/assets/resume.pdf": "https://docs.google.com/document/d/YOUR-DOC-ID/export?format=pdf" },
   // Writing (optional): a Writing tab after Contact, listing your posts,
   // newest first, each linking to where it was posted: Qiita, Zenn, DEV,
   // note, Medium, Substack, Hatena Blog, or any blog's RSS or Atom feed, as
@@ -102,9 +117,10 @@ export default {
   // GitHub, which an answer shows in parts, each a block where it fits:
   // { github: "stats" }, "calendar", "languages" and "rhythm" (the Skills
   // tab has one, commented out). The build fetches it from GitHub's GraphQL
-  // API, which needs a token in GITHUB_TOKEN, and stops if it can't. Your
-  // marks name moments on the calendar, and `repos` puts your public repos
-  // on it, each a dot at the week you made it and its name as a link.
+  // API, which needs a token in GITHUB_TOKEN: without one the site is built
+  // without the history, and with one the build stops if GitHub says no.
+  // Your marks name moments on the calendar, and `repos` puts your public
+  // repos on it, each a ring at the week you made it and its name as a link.
   // Commented out for the same reason as `writing`.
   // docs/github-history.md has it all.
   // githubHistory: {
@@ -515,8 +531,8 @@ export default {
             { label: me.project.site, meta: "Site", icon: "globe", href: me.project.href },
           ],
         },
-        // Context lists the links the open tab's answers use (every one on
-        // the site, on the home screen), then these rows.
+        // Context lists the links the open tab's answers use (none on the
+        // home screen), then these rows.
         context: {
           title: "Context",
           fromAnswers: true,

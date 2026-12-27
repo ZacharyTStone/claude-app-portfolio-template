@@ -218,7 +218,7 @@ async function main(site: string, file: string): Promise<void> {
   const all = readQuestions(file);
   // The first question that's blocked blocks the address running this for
   // ASK_BLOCK_HOURS, so those go last: run it from a connection you don't
-  // need /ask on for a day.
+  // need /ask on for that long (an hour, unless you changed it).
   const questions = [...all.filter((item) => !expectsBlock(item)), ...all.filter(expectsBlock)];
   // The rate limit in wrangler.jsonc allows 10 a minute from one visitor.
   const gap = Number(process.env.ASK_EVAL_GAP_MS ?? 6500);

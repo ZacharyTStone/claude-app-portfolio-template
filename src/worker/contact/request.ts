@@ -4,7 +4,7 @@
    counted. */
 import { CONTACT_FIELDS, MAX_CONTACT_BYTES } from "../../contracts/contact.ts";
 import { TURNSTILE_FIELD } from "../../contracts/turnstile.ts";
-import { HTTP_STATUS, readBodyText, type Rejection } from "../lib/http.ts";
+import { HTTP_STATUS, POST_ONLY, readBodyText, TOO_LONG, type Rejection } from "../lib/http.ts";
 
 /** How a form posts its fields, and how the page's script sends them too. */
 const FORM_TYPE = "application/x-www-form-urlencoded";
@@ -25,9 +25,7 @@ function isFromTheSite(request: Request): boolean {
 }
 
 export function rejectionUnlessFormPost(request: Request): Rejection | undefined {
-  if (request.method !== "POST") {
-    return { status: HTTP_STATUS.methodNotAllowed, error: "POST only", headers: { Allow: "POST" } };
-  }
+  if (request.method !== "POST") return POST_ONLY;
   if (!isFromTheSite(request)) return { status: HTTP_STATUS.forbidden, error: "not from this site" };
   const isForm = (request.headers.get("Content-Type") ?? "").startsWith(FORM_TYPE);
   return isForm ? undefined : { status: HTTP_STATUS.unsupportedMediaType, error: "a form only" };
@@ -37,8 +35,6 @@ export function rejectionUnlessFormPost(request: Request): Rejection | undefined
     The address is trimmed, and the message too, with its line breaks as
     "\n" (a form sends them as "\r\n"). */
 export type ContactForm = Record<keyof typeof CONTACT_FIELDS | "token", string>;
-
-const TOO_LONG: Rejection = { status: HTTP_STATUS.payloadTooLarge, error: "too long" };
 
 export async function readContactForm(request: Request): Promise<ContactForm | Rejection> {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_CONTACT_BYTES) return TOO_LONG;

@@ -36,8 +36,9 @@ export default {
 ```
 
 It needs the same thread ids as the main language, as many answers in
-each thread, and the same personal answers and home prompts, in the same
-order: the build says so when it doesn't. Its `strings` are its own
+each thread, the same topics in the question card, each opening the same
+tabs, and the same personal answers and home prompts, in the same order:
+the build says so when it doesn't. Its `strings` are its own
 wording of the interface, every one of them: the defaults in
 `src/config/english-strings.ts` are English only, and the build names a
 string a page in another language leaves out. `examples/ja.ts` is the

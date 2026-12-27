@@ -195,7 +195,7 @@ const config: SiteConfig = {
   // From New York to London, where its clock is.
   globe: { here: { latitude: 51.51, longitude: -0.13 }, from: { latitude: 40.71, longitude: -74.01 } },
   arcade: true,
-  // Under the About thread, the one thread with one answer.
+  // Under the About thread's answer.
   contactForm: { tab: "about" },
   // Sam's notes open in the viewer, at the address that shows them in a frame.
   viewer: { [notes.href]: notes.inFrame },

@@ -1,9 +1,10 @@
 # Keeps the actions in .github/workflows and the npm packages in
 # package.json (Astro, TypeScript, Prettier, Playwright, the Workers types)
-# up to date, once a month, each in one grouped pull request. None of them
-# ends up on the site but Astro's build of it. The workflow, package.json
-# and package-lock.json are shared code, the same in the template and the
-# site it was made from, so a bump is made in both.
+# up to date, once a month, each in one grouped pull request. Most are
+# tools. Three end up in what's served: es-toolkit, in the page's script
+# and the Worker, and valibot and ipaddr.js, in the Worker. The workflow,
+# package.json and package-lock.json are shared code, the same in the
+# template and the site it was made from, so a bump is made in both.
 version: 2
 updates:
   - package-ecosystem: github-actions

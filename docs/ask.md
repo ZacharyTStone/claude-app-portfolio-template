@@ -106,6 +106,8 @@ says it to you ("Do you…?" for "Does Alex…?"), and its wording is used
 only if the Worker finds it the same question, give or take who it is
 about and a spelling fixed in a word of five letters or more ("pinapple"
 written "pineapple"); otherwise the question goes in as it was typed.
+Only a question answered in English is said to you this way: in any
+other language it goes in as it was typed, and no call is made.
 
 ### What isn't checked
 
@@ -132,8 +134,8 @@ A follow-up that names nothing ("how long?") is covered by any answer, so
 which answer it gets rests on how the picker reads the questions before
 it; what the reply may say is checked all the same.
 
-The check reads English and Japanese. On a page in another language no
-reply is written, and the lines are quoted.
+The check reads English and Japanese. A question answered in another
+language gets no written reply: the lines are quoted.
 
 ### Questions it turns away
 
@@ -219,10 +221,10 @@ last, and block your address for an hour.
 
 Ask keeps count of what the day's questions cost. Each question makes two
 model calls (the pick with GLM-4.7-Flash, and Llama Guard), a third when
-the pick is slow and asked for again, and, when there's a reply to write,
-one or two more. The calls are kept small: the
-picker may write 512 tokens, the reply's writer 320 a try, two tries at
-most, and Llama Guard 10. Each reports the tokens it used, and the Worker prices them in
+the pick is slow and asked for again, and then one or two more to write a
+reply, or one to say a question with no answer to you. The calls are kept
+small: the picker may write 512 tokens, the reply's writer 320 a try, two
+tries at most, the question said to you 120, and Llama Guard 10. Each reports the tokens it used, and the Worker prices them in
 Neurons. Past `ASK_DAILY_NEURONS` (9,000, inside Workers AI's free 10,000
 a day) no more are asked until midnight UTC. What one question costs
 depends on how much your site says, since the model reads every answer,

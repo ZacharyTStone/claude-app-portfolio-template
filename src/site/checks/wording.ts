@@ -3,7 +3,7 @@
 
 import { answerBlocksIn, picturesIn } from "../../config/blocks.ts";
 import { isEnglish } from "../../config/english-strings.ts";
-import { PAGE_STRING_NAMES, PART_STRINGS, REQUIRED_SCRIPT_STRING_NAMES } from "../../config/strings.ts";
+import { MAY_BE_EMPTY, PAGE_STRING_NAMES, PART_STRINGS, REQUIRED_SCRIPT_STRING_NAMES } from "../../config/strings.ts";
 import type { Writing } from "../../config/writing.ts";
 import { formForQuestions } from "../site.ts";
 import { checkHistoryPlaceholders } from "./history.ts";
@@ -11,13 +11,15 @@ import { isFilledIn, type LanguageCheck } from "./reporting.ts";
 
 /** English is the one language with wording of its own to fall back on
     (src/config/english-strings.ts), so any other states every string a
-    page says. The page would say the English one otherwise. */
+    page says. The page would say the English one otherwise. One that may
+    say nothing (the credit) may be left out too. */
 const checkEveryStringIsStated: LanguageCheck = ({ site, code, problemUnless }) => {
   if (isEnglish(code)) return;
   const stated = site.config.languages[code]?.strings ?? {};
+  const mayBeEmpty: readonly string[] = MAY_BE_EMPTY;
   for (const name of [...PAGE_STRING_NAMES, ...REQUIRED_SCRIPT_STRING_NAMES]) {
     problemUnless(
-      isFilledIn(stated[name]),
+      isFilledIn(stated[name]) || mayBeEmpty.includes(name),
       `strings.${name} is missing: only a page in English has wording to fall back on`,
     );
   }

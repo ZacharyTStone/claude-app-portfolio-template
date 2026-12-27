@@ -26,7 +26,8 @@ takes it ([On Netlify](#on-netlify)). A new site starts without it.
 - **The email** (`src/worker/contact/email.ts`) is from `portfolio@` and
   your domain, to your own address and no one else's. Its Reply-To is
   the visitor's address, its subject "Contact form: a message from" that
-  address, and its text the message. The Worker's `send_email` binding is
+  address, and its text the message, with a line under it that says which
+  site's form sent it and where a reply goes. The Worker's `send_email` binding is
   locked to your address, so the form can't be made to email anyone
   else. (With [Resend or Postmark](#choosing-a-sender) the lock is the
   Worker's own code.)
@@ -312,7 +313,7 @@ each request is off (`invocation_logs` in `wrangler.jsonc`).
 | `{"contact":"sent"}` | It went |
 | `{"contact":"trapped"}` | A bot filled in the field only a bot fills in: nothing was sent |
 | `{"contact":"invalid","why":"email"}` | The address didn't look like one (or `"message"`: the message was empty, too long, or not text) |
-| `{"contact":"refused","why":"limited"}` | The visitor had sent all they may today (`"spent"`: the site had; `"down"`: AskGuard, the binding, `CONTACT_API_KEY` or `CONTACT_TO` is missing, or AskGuard is down) |
+| `{"contact":"refused","why":"limited"}` | The visitor had sent all they may today (`"spent"`: the site had; `"unverified"`: with Turnstile, the message had no good token; `"down"`: AskGuard, the binding, `CONTACT_API_KEY` or `CONTACT_TO` is missing, or AskGuard is down) |
 | `{"contact":"error","error":"E_SENDER_NOT_VERIFIED"}` | Cloudflare didn't send it, with its code for why |
 | `{"contact":"error","error":"validation_error","status":403}` | Resend or Postmark didn't, with the status its API answered and its own code for why |
 | `{"contact":"error","error":"TimeoutError"}` | The sender didn't answer within 10 seconds (or `"TypeError"`: couldn't be reached) |

@@ -33,7 +33,7 @@ an update deletes it from your site.
 | --- | --- |
 | `site.config.ts`, `wrangler.jsonc`, `README.md` | `src/` (the pages, the script, the Worker, the styles) |
 | `src/styles/site.css`, your own styles | `scripts/`, `tests/`, and the guides in `docs/` |
-| Your pictures in `public/assets/`, and your diagrams in `diagrams/` | The icons and bundled fonts in `public/assets/` |
+| Your pictures in `public/assets/`, and your diagrams in `diagrams/` | The icons, bundled fonts and hidden game in `public/assets/` |
 | The Japanese font subsets, cut to your text | `package.json`, its lockfile, the tool configs, `AGENTS.md` |
 | `tests/ask-questions.json` | `.github/workflows/check.yml`, `.github/dependabot.yml` |
 

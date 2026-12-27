@@ -81,7 +81,7 @@ leads nowhere ([Before your first post](#before-your-first-post)).
   question ([Ask and llms.txt](#ask-and-llmstxt)), so a prolific writer
   may want one.
 - **More than one place**: the posts are one list, newest first, and each
-  card names where its post is ("Oct 1, 2026 · Zenn · 12 likes · Astro").
+  card names where its post is ("Oct 1, 2026 · DEV · 12 likes · astro").
   With one place, a card doesn't name it. A post two feeds both list is
   listed once.
 - **Likes**: Qiita's are its own word, "LGTM", in every language. Zenn's
@@ -101,8 +101,9 @@ leads nowhere ([Before your first post](#before-your-first-post)).
   `tab: "writing"`: the build then adds none.
 - Anything that opens a thread can open it: a topic in the question card,
   a step in the panel, a link in an answer (`[what I write](#writing)`). A
-  home prompt can name its answer, `writing.1`. Each of these needs the
-  tab to be there before your first post too, so it needs `showWhenEmpty`
+  home prompt can name its answer, `writing.1`. Each of these, and a row
+  of your own, needs the tab to be there before your first post too, so it
+  needs `showWhenEmpty`
   ([Before your first post](#before-your-first-post)): without it, the
   build stops and says so, as it does for a link to a thread you don't
   have.
@@ -328,9 +329,10 @@ push:
 
    That's 21:17 UTC every day; any time of day works (minute, hour, then
    `* * *` for every day). The trigger runs the Worker's script
-   (`src/worker/rebuild.ts`), so the script has to be there: with Ask on,
-   it is. With Ask off, also uncomment the Ask block's line with `"main"`
-   in it, and the line with `"binding": "ASSETS"` in `"assets"`.
+   (`src/worker/rebuild.ts`), so the script has to be there: with Ask or
+   the contact form on, it is. With both off, also uncomment the Worker
+   block's line with `"main"` in it, and the line with
+   `"binding": "ASSETS"` in `"assets"`.
 4. **Push.** The deploy sets the trigger up.
 
 Each day the Worker POSTs to the hook, and Workers Builds builds the site
@@ -403,7 +405,7 @@ has every kind of Markdown a page shows and some it leaves out, so the
 tests hold each post's own page too. To build the sample as the tests do:
 
 ```sh
-SITE_CONFIG=tests/sample/site.config.ts WRITING_FIXTURE=tests/sample/writing.json ACTIVITY_FIXTURE=tests/sample/activity.json npm run build
+SITE_CONFIG=tests/sample/site.config.ts WRITING_FIXTURE=tests/sample/writing.json ACTIVITY_FIXTURE=tests/sample/activity.json GITHUB_HISTORY_FIXTURE=tests/sample/github-history.json npm run build
 ```
 
 `tests/sample/writing-no-posts.json` is the same user before their first

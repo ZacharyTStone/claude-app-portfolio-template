@@ -18,6 +18,9 @@ export type Findings = {
     tests in tests/site/checks hold each word for word. */
 export type ProblemUnless = (isOk: boolean, problem: string) => void;
 
+/** A check of the site as a whole, which records each problem it finds. */
+export type SiteCheck = (site: Site, problemUnless: ProblemUnless) => void;
+
 /** Whether the config says something here: not left out, and not "". */
 export const isFilledIn = (value: unknown): boolean => Boolean(value);
 

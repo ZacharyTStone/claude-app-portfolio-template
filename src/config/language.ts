@@ -149,9 +149,10 @@ export type Panel = {
     the open tab's answers use, above them. */
 export type ContextList = PanelList & {
   /** true to list, above the rows, each web address and file the open
-      tab's answers link to (every one on the site, on the home screen and
-      in a chat), as the Claude app lists a conversation's sources. A link
-      one of the rows has stays the row. Leave out for the rows alone. */
+      tab's answers link to (in a chat, those of the tabs its answers are
+      from; on the home screen, none), as the Claude app lists a
+      conversation's sources. A link one of the rows has stays the row.
+      Leave out for the rows alone. */
   fromAnswers?: boolean;
 };
 

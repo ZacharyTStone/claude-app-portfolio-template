@@ -1,5 +1,5 @@
 {
-  "[typescript][json][astro]": {
+  "[typescript][javascript][json][css][astro]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.formatOnSave": true
   },

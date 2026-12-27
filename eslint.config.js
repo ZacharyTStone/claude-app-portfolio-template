@@ -50,7 +50,8 @@ const A_COMPONENTS_SCRIPT = "src/components/**/*.astro/*.ts";
 const WHAT_THE_BROWSER_RUNS = ["app", ...MAY_IMPORT.app];
 
 const TRUSTED_TYPES = "The page's policy refuses HTML from a string: make elements with make() (src/app/lib/dom.ts).";
-const NOTHING_INLINE = "The page's policy allows nothing inline: styles are files in src/styles.";
+const NOTHING_INLINE =
+  "The page's policy allows nothing inline: styles are files, a component's in Name.css beside it and shared ones in src/styles.";
 
 export default defineConfig(
   globalIgnores([...WHAT_IS_BUILT, ...A_SITES_OWN_CONTENT]),

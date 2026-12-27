@@ -84,8 +84,7 @@ const greetingsForScript = {
       )}
     </div>
     {hint && <p class="hint icon i-back">{hint}</p>}
-    <p class="under">
-      <span class="credit">{strings.credit}</span>
-    </p>
+    {/* Always there, with or without a credit: it lifts the text above it, and the globe measures up to it. */}
+    <p class="under">{strings.credit && <span class="credit">{strings.credit}</span>}</p>
   </div>
 </section>

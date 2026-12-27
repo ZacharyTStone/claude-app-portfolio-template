@@ -3,7 +3,8 @@ import type { Variables } from "./settings.ts";
 /** What the Worker is given: its variables, and its bindings as
     wrangler.jsonc names them. */
 export type Env = Variables & {
-  /** Workers AI: the model that picks and writes, and Llama Guard. */
+  /** Workers AI: the model that picks and writes, and Llama Guard. Bound
+      only with wrangler.jsonc's Ask block on. */
   AI: Ai;
   /** The built site's files (dist/), ask.json among them. */
   ASSETS: Fetcher;

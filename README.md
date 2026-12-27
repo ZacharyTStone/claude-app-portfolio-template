@@ -13,8 +13,8 @@ move. A globe behind the home screen turns to your city as the page
 opens and marks it, and an answer sent into a chat comes in a word at a
 time, as a model's does. An arcade game is hidden in it, for a visitor
 who opens the console or logs out. A link you choose, such as
-a resume in Google Docs, can open in a viewer beside the conversation
-instead of a new tab. Each tab has a page of its own (`/about/`), so a
+a resume in Google Docs or a video on YouTube, can open in a viewer
+beside the conversation instead of a new tab. Each tab has a page of its own (`/about/`), so a
 link to one opens on it and previews as it.
 A Writing tab can list your posts from Qiita, Zenn, DEV, note, Medium,
 Substack, Hatena Blog or any blog's feed, fetched as the site builds, with
@@ -28,9 +28,9 @@ form instead.
 ## Quick start
 
 Click **Use this template** on GitHub, and clone your copy. It needs
-Node 24 (the version in `.node-version`). Nothing else is required to
-start: no account, key or token. Each optional feature says what it
-needs when you turn it on.
+Node 24, at the version in `.node-version` or later: `npm ci` refuses an
+older one. Nothing else is required to start: no account, key or token.
+Each optional feature says what it needs when you turn it on.
 
 Then set it up in one of two ways.
 
@@ -126,21 +126,21 @@ with the template, the guides and `AGENTS.md` among it, and never touches
 your config, README, pictures, diagrams or `src/styles/site.css`:
 [Updating](docs/updating.md) has the list.
 
-| To…                                                                                                                       | Read                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| set the site up with an AI agent that asks you about yourself                                                             | [Setting up with an AI agent](docs/setting-up-with-an-agent.md)        |
-| change what the site says: threads, answers, pictures, the viewer                                                         | [What the site says](docs/content.md)                                  |
-| put it online, on Cloudflare or any static host                                                                           | [Deploying](docs/deploy.md)                                            |
-| add a language, or cut the Japanese fonts                                                                                 | [Languages and fonts](docs/languages.md)                               |
-| draw a diagram that moves                                                                                                 | [Diagrams](docs/diagrams.md)                                           |
-| show your whole GitHub history in an answer: its stats, every week with your public repos along it, its languages         | [GitHub history](docs/github-history.md)                               |
-| let visitors type a question, and know what that can cost                                                                 | [Ask](docs/ask.md)                                                     |
-| let visitors email you from the site                                                                                      | [The contact form](docs/contact-form.md)                               |
-| list your posts from Qiita, Zenn, DEV, note, Medium, Substack, Hatena Blog or any feed in a Writing tab, rebuilt each day | [Writing](docs/writing.md)                                             |
-| show your recent public repos on GitHub, GitLab or Codeberg in the panel                                                  | [Activity](docs/activity.md)                                           |
-| know what protects the site and its visitors                                                                              | [Security](docs/security.md)                                           |
-| take the template's later changes                                                                                         | [Updating](docs/updating.md)                                           |
-| change the code itself                                                                                                    | [AGENTS.md](AGENTS.md), [Changing the code](docs/changing-the-code.md) |
+| To…                                                                                                                              | Read                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| set the site up with an AI agent that asks you about yourself                                                                    | [Setting up with an AI agent](docs/setting-up-with-an-agent.md)        |
+| change what the site says and how it looks: threads, answers, pictures, downloads, the viewer, your colours                      | [What the site says](docs/content.md)                                  |
+| put it online, on Cloudflare or any static host                                                                                  | [Deploying](docs/deploy.md)                                            |
+| add a language, or cut the Japanese fonts                                                                                        | [Languages and fonts](docs/languages.md)                               |
+| draw a diagram that moves                                                                                                        | [Diagrams](docs/diagrams.md)                                           |
+| show your whole GitHub history in an answer: its stats, every week with your public repos along it, its languages                | [GitHub history](docs/github-history.md)                               |
+| let visitors type a question, and know what that can cost                                                                        | [Ask](docs/ask.md)                                                     |
+| let visitors email you from the site                                                                                             | [The contact form](docs/contact-form.md)                               |
+| list your posts from Qiita, Zenn, DEV, note, Medium, Substack, Hatena Blog or any feed in a Writing tab, and rebuild it each day | [Writing](docs/writing.md)                                             |
+| show your recent public repos on GitHub, GitLab or Codeberg in the panel                                                         | [Activity](docs/activity.md)                                           |
+| know what protects the site and its visitors, or check that they are people (Turnstile)                                          | [Security](docs/security.md)                                           |
+| take the template's later changes                                                                                                | [Updating](docs/updating.md)                                           |
+| change the code itself                                                                                                           | [AGENTS.md](AGENTS.md), [Changing the code](docs/changing-the-code.md) |
 
 Two of the sample's files are written to be copied:
 
@@ -165,7 +165,7 @@ Two of the sample's files are written to be copied:
 | `npm run verify`          | Everything CI checks: formatting, ESLint, unused code, types, the build and the unit tests, the HTML, the fonts and the pages in a browser |
 | `npm run update-template` | Takes the template's latest shared code                                                                                                    |
 
-CI runs `npm run verify` on every pull request and every push to `main`.
+CI runs the steps of `npm run verify` on every pull request and every push to `main`.
 To run it yourself, which matters once you change more than the config,
 install its browser once:
 
@@ -183,11 +183,11 @@ Hand-written HTML and CSS with no build step would be a little quicker to
 build and simpler to host, but hard to review and edit: the same markup
 again for every tab, in every language. Astro components read like the
 HTML they become, and what reaches the browser is still only plain HTML,
-CSS and the site's one script, with no framework code.
+CSS and the site's own script, with no framework code.
 
 ## Credits and licence
 
-Design inspired by the Claude app. Not affiliated with Anthropic. The fonts
+This project is not affiliated with Anthropic. The fonts
 are Inter, Source Serif 4, Geist Mono, Noto Sans JP and Noto Serif JP,
 under the SIL Open Font License (texts in `public/assets/fonts/`).
 

@@ -8,6 +8,7 @@ import {
   CONTACT_FORM_STRING_NAMES,
   HISTORY_REPO_STRING_NAMES,
   HISTORY_STRING_NAMES,
+  MAY_BE_EMPTY,
   PAGE_STRING_NAMES,
   PART_STRINGS,
   REQUIRED_SCRIPT_STRING_NAMES,
@@ -27,6 +28,7 @@ import {
 } from "./problems.ts";
 
 const ONLY_ENGLISH_HAS_ITS_OWN = "only a page in English has wording to fall back on";
+const mayBeEmpty: readonly string[] = MAY_BE_EMPTY;
 
 testEachProblem([
   {
@@ -91,8 +93,8 @@ testEachProblem([
   },
   {
     wrong: "a string that's empty in a language other than English",
-    change: inFrench((french) => (statedStrings(french).credit = "")),
-    problems: [`fr: strings.credit is missing: ${ONLY_ENGLISH_HAS_ITS_OWN}`],
+    change: inFrench((french) => (statedStrings(french).share = "")),
+    problems: [`fr: strings.share is missing: ${ONLY_ENGLISH_HAS_ITS_OWN}`],
   },
   {
     wrong: "a contact form without the words for its labels, its button and its notes, which only English has",
@@ -112,9 +114,9 @@ testEachProblem([
       "a language other than English with no strings at all, on a site with a viewer, a picture that moves, the hidden game, the contact form, a Writing tab with posts on Zenn and links to their translations, activity in the panel and a GitHub history",
     change: inFrench((french) => delete french.strings),
     problems: [
-      ...[...PAGE_STRING_NAMES, ...REQUIRED_SCRIPT_STRING_NAMES].map(
-        (name) => `fr: strings.${name} is missing: ${ONLY_ENGLISH_HAS_ITS_OWN}`,
-      ),
+      ...[...PAGE_STRING_NAMES, ...REQUIRED_SCRIPT_STRING_NAMES]
+        .filter((name) => !mayBeEmpty.includes(name))
+        .map((name) => `fr: strings.${name} is missing: ${ONLY_ENGLISH_HAS_ITS_OWN}`),
       "fr: strings.viewerOpen is missing (viewer needs it)",
       "fr: strings.viewerClose is missing (viewer needs it)",
       "fr: strings.play is missing (a picture with a still needs it)",
@@ -192,6 +194,17 @@ test("a Writing tab that comes with the first post needs no words for when there
   delete statedStrings(languageOf(withoutTheLine, "fr")).writingEmpty;
   assert.deepEqual(problemsIn(withoutTheLine), []);
 });
+
+for (const [stated, credit] of [
+  ["left out", undefined],
+  ["stated as empty", ""],
+] as const) {
+  test(`a credit ${stated}, in any language, is a page with no credit: the one string that may say nothing`, () => {
+    const withNoCredit = sampleConfig();
+    for (const language of Object.values(withNoCredit.languages)) language.strings = { ...language.strings, credit };
+    assert.deepEqual(problemsIn(withNoCredit), []);
+  });
+}
 
 test("a language in English needs no strings: it has English's own, for the viewer, a picture that moves and the Writing tab too", () => {
   assert.deepEqual(
