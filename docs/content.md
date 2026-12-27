@@ -352,7 +352,10 @@ viewer: {
 Each entry is a link's `href`, exactly as a link card, a picture or a row
 of the details panel has it, then the address the frame shows. A Google
 Doc, Sheet or Slides deck that anyone with the link can view is shown at
-its address ending `/preview`. Not every site lets itself be shown in a
+its address ending `/preview`. A YouTube video plays there at its embed
+address, `https://www.youtube-nocookie.com/embed/` then the video's id
+(the part after `v=` in its link), with `?start=59` to begin 59 seconds
+in. Not every site lets itself be shown in a
 frame (GitHub and LinkedIn don't, and neither does a file on your own
 site): open the viewer once and look. Qiita doesn't either, so for your
 posts there the viewer shows a page of the site's own instead: that's
