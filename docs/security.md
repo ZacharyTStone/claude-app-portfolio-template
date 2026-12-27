@@ -53,8 +53,12 @@ in the code, see the security policy in the template's repository.
   link in it, that page loads from its own site, in a frame, and that site
   sees the visitor as any site they open does. The policy allows frames
   from the sites `viewer` names and no other; the frame is sandboxed so it
-  can't navigate the page, is sent no referrer, and is thrown away when
-  the viewer closes. A viewer address must be `https://` with a plain
+  can't navigate the page, and is thrown away when the viewer closes. Its
+  site is told which site the visitor is on and never which page (a
+  referrer of the site's address alone): YouTube, for one, plays nothing
+  in a frame that doesn't say where it is. The framed page may fill the
+  screen when the visitor asks it to, as a video does, and is given
+  nothing else. A viewer address must be `https://` with a plain
   domain name as its host. A post's own page
   ([Writing](writing.md#reading-a-post-on-the-site)) is the site's, not
   another's: its frame may load the site's stylesheet and fonts and open

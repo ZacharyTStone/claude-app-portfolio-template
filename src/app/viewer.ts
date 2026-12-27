@@ -24,9 +24,18 @@ const FRAME_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups 
     the frame can reach the page around it. */
 const POST_SANDBOX = "allow-same-origin allow-popups allow-popups-to-escape-sandbox";
 
-/** What the viewer frames for a link: the address, and what the page there
-    may do. */
-type Framed = { address: string; sandbox: string };
+/** What the viewer frames for a link: the address, what the page there may
+    do, and how the frame is set up for it. */
+type Framed = { address: string; sandbox: string; setUp: Record<string, string> };
+
+/** How another site's page is framed. Its site is told which site the
+    visitor is on, and never which page: some sites (YouTube, for a video)
+    show nothing in a frame that doesn't say where it is. And it may fill
+    the screen when the visitor asks it to, as a video does. */
+const ANOTHER_SITES = { referrerpolicy: "strict-origin", allow: "fullscreen" };
+
+/** How a post's own page is framed: it's told nothing, and needs nothing. */
+const A_POSTS = { referrerpolicy: "no-referrer" };
 
 /** The links the viewer opens. */
 const VIEWER_LINKS = `${PART_SELECTOR.viewerLink}, ${PART_SELECTOR.postLink}`;
@@ -35,9 +44,9 @@ const VIEWER_LINKS = `${PART_SELECTOR.viewerLink}, ${PART_SELECTOR.postLink}`;
     another site's or a post's own page. Null for a link with neither. */
 function framedFor(link: HTMLAnchorElement): Framed | null {
   const elsewhere = link.getAttribute(DATA.viewerAddress);
-  if (elsewhere) return { address: elsewhere, sandbox: FRAME_SANDBOX };
+  if (elsewhere) return { address: elsewhere, sandbox: FRAME_SANDBOX, setUp: ANOTHER_SITES };
   const post = link.getAttribute(DATA.viewerPost);
-  return post ? { address: post, sandbox: POST_SANDBOX } : null;
+  return post ? { address: post, sandbox: POST_SANDBOX, setUp: A_POSTS } : null;
 }
 
 type Viewer = {
@@ -87,8 +96,8 @@ function makeViewer(): Viewer {
 /** A frame showing what a link has the viewer frame, named `name` for
     screen readers. The site it's from isn't told which page the visitor
     came from. */
-function makeFrame({ address, sandbox }: Framed, name: string, place: HTMLElement): HTMLIFrameElement {
-  const frame = make("iframe", { src: address, title: name, sandbox, referrerpolicy: "no-referrer" });
+function makeFrame({ address, sandbox, setUp }: Framed, name: string, place: HTMLElement): HTMLIFrameElement {
+  const frame = make("iframe", { src: address, title: name, sandbox, ...setUp });
   place.classList.add(PAGE_CLASSES.viewerLoading);
   frame.addEventListener("load", () => place.classList.remove(PAGE_CLASSES.viewerLoading), { once: true });
   return frame;

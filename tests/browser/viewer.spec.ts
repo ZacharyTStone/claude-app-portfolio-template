@@ -70,12 +70,12 @@ test.describe("a link the viewer lists, clicked", () => {
     ).toHaveCount(0);
   });
 
-  test("frames a page in exactly the sandbox meant for it, which isn't told where the visitor came from", async ({
+  test("frames a page in exactly the sandbox meant for it, which may fill the screen and nothing more", async ({
     page,
   }) => {
     const frame = page.locator(VIEWER_FRAME);
     await expect(frame).toHaveAttribute("sandbox", ALL_THE_FRAME_MAY_DO);
-    await expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
+    await expect(frame).toHaveAttribute("allow", "fullscreen");
   });
 
   test('takes the details panel\'s place, with "Open in a new tab" going where the link goes', async ({
@@ -116,6 +116,19 @@ test.describe("a link the viewer lists, clicked", () => {
     await expect(page.locator(CLASS.viewer)).toBeHidden();
     await expect(page.locator(ID.panel)).toBeVisible();
   });
+});
+
+test("the framed page's site is told which site the visitor is on, and not which page", async ({
+  page,
+  viewerLink,
+}) => {
+  // A video's site shows nothing in a frame that doesn't say where it is; the tab's own page is more
+  // than it needs to know.
+  const asked = page.waitForRequest(viewerLink.shown);
+  await linkIn(page, viewerLink).click();
+  const toldItCameFrom = (await asked).headers().referer;
+  expect(new URL(page.url()).pathname, "the visitor is on a tab's page").not.toBe("/");
+  expect(toldItCameFrom).toBe(`${new URL(page.url()).origin}/`);
 });
 
 test("a click with a modifier key is left to the browser: the viewer takes only a plain one", async ({
