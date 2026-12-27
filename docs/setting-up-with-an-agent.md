@@ -67,16 +67,19 @@ the file reads:
   latitude and longitude for the globe: look these up for the city, and
   tell them which city you used);
 - their email, GitHub and LinkedIn, and a link to their resume, if they
-  have one online;
-- their time zone (`timezone`, such as `Asia/Tokyo`).
+  have one online.
+
+Just under `me`, in the config itself, set their time zone (`timezone`,
+such as `Asia/Tokyo`) and their country (`person.country`, such as `JP`):
+both start as the sample's.
 
 Also ask which languages the site should be in. English alone is the
 default. For Japanese, follow [Languages and fonts](languages.md).
 
 ### 3. Their work
 
-The sample's tabs are its threads: a job (`acme`, `globex`), a project
-(Pocket Notes), and the home, about and contact threads.
+The sample's tabs are its threads: About, a tab for each job (`acme`,
+`globex`), a project (`notes`, Pocket Notes), Skills, Resume and Contact.
 [What the site says](content.md) has every field.
 
 For each job or project the owner wants on the site, ask:

@@ -9,8 +9,9 @@
 
    then follow docs/languages.md. A language of your own works the same
    way: copy this file and translate it. It needs the same thread ids, as
-   many answers in each, and the same personal answers and home prompts,
-   in the same order; the build says if it doesn't. */
+   many answers in each, the same topics in the question card, and the
+   same personal answers and home prompts, in the same order; the build
+   says if it doesn't. */
 import type { Language } from "../src/config/language.ts";
 
 /** The facts this page takes from site.config.ts's `me`. They are spelt
@@ -436,7 +437,6 @@ export default function japanese(me: SampleFacts): Language {
       showTabs: "タブを表示",
       panelToggle: "詳細パネルの表示・非表示",
       panelToggleTitle: "詳細",
-      credit: "デザインはClaudeアプリを参考にしています。Anthropicとは関係ありません。",
       share: "共有",
       question: "質問：",
       followUpPlaceholder: "続けて質問する…",

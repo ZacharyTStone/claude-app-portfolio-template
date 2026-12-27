@@ -222,7 +222,7 @@ tests hold a panel of rows from each. To build the sample as the tests
 do:
 
 ```sh
-SITE_CONFIG=tests/sample/site.config.ts WRITING_FIXTURE=tests/sample/writing.json ACTIVITY_FIXTURE=tests/sample/activity.json npm run build
+SITE_CONFIG=tests/sample/site.config.ts WRITING_FIXTURE=tests/sample/writing.json ACTIVITY_FIXTURE=tests/sample/activity.json GITHUB_HISTORY_FIXTURE=tests/sample/github-history.json npm run build
 ```
 
 The template's own `site.config.ts` has `activity` commented out, as it

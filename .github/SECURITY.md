@@ -1,10 +1,14 @@
 # Security policy
 
-The site is static: no analytics, and a strict Content Security Policy
-with Trusted Types. It loads nothing from another site, except a page its
-owner lists in `viewer`, shown in a sandboxed frame once a visitor opens
-it. With Ask off there is no server code at all. The optional Ask Worker
-(`src/worker/`, POST `/ask`) replies with the id of one of the site's own
+The site is static, with a strict Content Security Policy and Trusted
+Types. As it starts it has no analytics and loads nothing from another
+site. Three settings change that, each a named exception in the policy: a
+page its owner lists in `viewer`, shown in a sandboxed frame once a
+visitor opens it; Turnstile's script and frame, with `turnstile`; and
+Cloudflare Web Analytics' beacon, with `analytics`. With the Worker off
+there is no server code at all. The optional Worker (`src/worker/`)
+answers POST `/ask` and POST `/contact`, and asks for the daily rebuild.
+To `/ask` it replies with the id of one of the site's own
 answers and a sentence or two a model wrote from its lines, with those
 lines to quote under it, within the limits in `wrangler.jsonc`. The
 Worker checks the reply's names, numbers and addresses against the lines
@@ -15,7 +19,8 @@ If you find a way around any of that (markup injection through the
 config, a CSP bypass, a frame from a site `viewer` doesn't name, a header
 that doesn't do what `src/site/security-headers.ts` says, a way to make
 `/ask` name something the site doesn't, show markup or get past its
-limits), please report it.
+limits, a way to make `/contact` email anyone but the site's owner),
+please report it.
 
 ## What an update trusts
 
@@ -35,7 +40,9 @@ trusts this repository's main branch, and these are in scope too:
   to be.
 
 The checks (`.github/workflows/check.yml`) run on pull requests with a
-token that can only read the repository, and with no secret in reach.
+token that can only read the repository. The one secret they are given
+is `BUILD_GITHUB_TOKEN`, where a repository has set it: a read-only token
+for public data, which GitHub doesn't give a fork's pull request.
 
 ## Reporting
 

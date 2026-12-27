@@ -58,7 +58,7 @@ export type SharedList = {
 export function sharedListOf(root: string): SharedList {
   const file = join(root, SHARED_LIST_FILE);
   if (!isFileAt(root, SHARED_LIST_FILE))
-    throw new Error(`${file} isn't there, so there's no saying what this template shares.`);
+    throw new Error(`${file} isn't there, so there's no saying what this repo shares.`);
   const lists: unknown = JSON.parse(readFileSync(file, "utf8"));
   return { shared: pathsIn(lists, "shared"), retired: pathsIn(lists, "retired"), own: pathsIn(lists, "own") };
 }

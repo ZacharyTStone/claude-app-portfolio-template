@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ENGLISH_STRINGS, isEnglish } from "../../src/config/english-strings.ts";
-import type { Strings } from "../../src/config/strings.ts";
+import { MAY_BE_EMPTY, type Strings } from "../../src/config/strings.ts";
 
 for (const code of ["en", "en-GB", "en-US"]) {
   test(`a page whose language is "${code}" is in English`, () => {
@@ -34,10 +34,12 @@ for (const [name, place] of PLACES_TO_FILL) {
   });
 }
 
-test("no string of English's is empty", () => {
+test("no string of English's is empty but the one that may be, the credit, which a site states for itself", () => {
   assert.deepEqual(
-    Object.entries(ENGLISH_STRINGS).filter(([, wording]) => !wording),
-    [],
+    Object.entries(ENGLISH_STRINGS)
+      .filter(([, wording]) => !wording)
+      .map(([name]) => name),
+    MAY_BE_EMPTY,
   );
 });
 

@@ -32,8 +32,8 @@ in the code, see the security policy in the template's repository.
   Netlify) also send them as headers, adding `frame-ancestors`, which
   only works as a header; on any other host the rest are yours to set
   ([Deploying](deploy.md)).
-- The four policies, and each header's name and value, are written out in
-  the tests (`tests/site/security-headers.test.ts`), so a change that
+- Each kind of site's policy, and each header's name and value, are
+  written out in the tests (`tests/site/security-headers.test.ts`), so a change that
   weakens one fails a test.
 - The site has no analytics and no cookies, and loads nothing from another
   site by itself: the fonts and icons are its own files. Chats and layout
@@ -105,7 +105,7 @@ holds it.
 - **A reply is held to your site**, by a fixed list of answers to pick
   from, a check of every name, number and address in it (which also
   refuses a character no reader can see, and a letter from a script the
-  page's language doesn't use), and the quoted lines under it: [How a question is answered](ask.md#how-a-question-is-answered),
+  reply's language doesn't use), and the quoted lines under it: [How a question is answered](ask.md#how-a-question-is-answered),
   and [what isn't checked](ask.md#what-isnt-checked).
 - **Rude questions block the asker's address**, for an hour:
   [Questions it turns away](ask.md#questions-it-turns-away).
@@ -128,7 +128,7 @@ holds it.
   the repo, and the Worker logs neither it nor an error's message, which
   could have it in it ([A rebuild each day](writing.md#a-rebuild-each-day)).
 - **Two rules are yours to set by hand** in the Cloudflare dashboard: a
-  rate limit on `/ask`, and a block on requests the site has no use for
+  rate limit on `/ask` and `/contact`, and a block on requests the site has no use for
   ([Rules at the edge](ask.md#rules-at-the-edge)).
 
 ## The contact form
@@ -248,8 +248,10 @@ out: GitHub Pages' upload does unless told not to
   can only read the repository, and each action it uses is pinned to a
   commit.
 - Dependabot opens a pull request each month for the npm packages and the
-  GitHub Actions. None of the packages reaches the browser: only Astro's
-  build of the site does.
+  GitHub Actions. No package is loaded in the browser as itself: Astro's
+  build of the site is, and the script in it has the few helpers it
+  imports from `es-toolkit` and nothing of the schema library
+  (`tests/contracts/page-script.test.ts`).
 - Nothing built is committed. Your host builds the site from source.
 - An update trusts the template commit it prints: its code runs on
   `npm ci` and in your Actions

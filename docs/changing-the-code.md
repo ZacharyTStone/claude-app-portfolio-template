@@ -213,7 +213,7 @@ name"` one test, `--project=site` one site. `--ui` or `--debug` lets you
   tab's page is `site.pathOf()` its id.
 - **A part only some sites have is a fixture**: `viewerLink`,
   `playedPicture`, `movingPicture`, `comingIntoView`, `otherThread`,
-  `clock`, `startingPrompt`, `personalAnswer`, `foldingGroup`,
+  `clock`, `globe`, `startingPrompt`, `personalAnswer`, `foldingGroup`,
   `contactForm`, `writingTab`, `postInViewer`, `panelActivity`,
   `gatheredContext`, `githubHistory`. A test
   that asks for one is skipped, with the reason, on a site without it. For

@@ -1,4 +1,4 @@
-/* `npm run update-template` replaces this site's shared files (scripts/template.ts lists them) with the
+/* `npm run update-template` replaces this site's shared files (scripts/shared-files.json lists them) with the
    template's latest, and leaves the rest (your config, README, pictures, Japanese fonts) as it is.
 
      npm run update-template

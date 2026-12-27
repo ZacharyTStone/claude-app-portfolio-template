@@ -61,7 +61,7 @@ export type CardWording = { pageLanguage: string; strings: Strings; namesPlace: 
 
 /** A post as a link card: its title, over the day, where it was posted (in a
     tab with more than one place), its likes and its tags
-    ("Oct 1, 2026 · Zenn · 12 likes · TypeScript, Astro"); and under it, for
+    ("Oct 1, 2026 · DEV · 12 likes · typescript, astro"); and under it, for
     a post in another language on a site with writing.translate, a link to
     its translation. */
 export function postCard(post: Post, { pageLanguage, strings, namesPlace, translating }: CardWording): LinkCard {

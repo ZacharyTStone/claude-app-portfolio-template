@@ -19,7 +19,7 @@ export type DotGroup = { colour: Rgb; points: Uint32Array; twinkles: boolean };
 export type Scene = {
   /** Each point of land's x, y and z, in turn. */
   land: Float32Array;
-  /** Where frameIn writes each point as seen, so it makes nothing new. */
+  /** Where seeAll writes each point as seen, so it makes nothing new. */
   seen: Float32Array;
   /** How bright each point's dot is, before its depth dims it. */
   brightness: Float32Array;

@@ -10,7 +10,7 @@ import {
   type AskRequest,
   type AskTurn,
 } from "../../contracts/ask.ts";
-import { HTTP_STATUS, readBodyText, type Rejection } from "../lib/http.ts";
+import { HTTP_STATUS, POST_ONLY, readBodyText, TOO_LONG, type Rejection } from "../lib/http.ts";
 
 /** What the visitor typed: trimmed, and cut to MAX_QUESTION_LENGTH. One
     that isn't text, or is only spaces, isn't a question. */
@@ -71,17 +71,13 @@ const CheckedAskRequestSchema = v.object({
 export type CheckedAskRequest = v.InferOutput<typeof CheckedAskRequestSchema>;
 
 export function rejectionUnlessJsonPost(request: Request): Rejection | undefined {
-  if (request.method !== "POST") {
-    return { status: HTTP_STATUS.methodNotAllowed, error: "POST only", headers: { Allow: "POST" } };
-  }
+  if (request.method !== "POST") return POST_ONLY;
   // A page on another site can't send this content type without asking
   // first, and isn't allowed to.
   const contentType = request.headers.get("Content-Type") ?? "";
   const isJson = contentType.startsWith("application/json");
   return isJson ? undefined : { status: HTTP_STATUS.unsupportedMediaType, error: "JSON only" };
 }
-
-const TOO_LONG: Rejection = { status: HTTP_STATUS.payloadTooLarge, error: "too long" };
 
 export async function readAskRequest(request: Request): Promise<CheckedAskRequest | Rejection> {
   if (Number(request.headers.get("Content-Length") ?? 0) > MAX_REQUEST_BYTES) return TOO_LONG;

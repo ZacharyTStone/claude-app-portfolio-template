@@ -11,7 +11,6 @@ import { isRecord } from "../../contracts/guards.ts";
 import { inWords } from "../activity/repo.ts";
 import { CONTACT_FORM_HOSTS, contactFormReceiver } from "../contact-form.ts";
 import { panelRows } from "../panel.ts";
-import type { Site } from "../site.ts";
 import {
   isCodebergUserName,
   isColour,
@@ -30,9 +29,7 @@ import {
 } from "./formats.ts";
 import { checkHistoryMarks, checkHistoryRepos } from "./history.ts";
 import { checkTurnstile } from "./turnstile.ts";
-import type { ProblemUnless } from "./reporting.ts";
-
-type SiteCheck = (site: Site, problemUnless: ProblemUnless) => void;
+import type { SiteCheck } from "./reporting.ts";
 
 /** What has to be the same in every language, in the order a difference
     is looked for: each part under the name a problem calls it by, each of

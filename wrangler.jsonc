@@ -34,12 +34,12 @@
   // // Visitors' addresses are hashed before they're counted, with the day
   // // in the hash: tomorrow's is another one, and what's kept under
   // // today's is deleted at midnight UTC. Set your own salt as a secret
-  // // (`npx wrangler secret put ASK_SALT`). Without it a salt in the code
+  // // (`npm run wrangler -- secret put ASK_SALT`). Without it a salt in the code
   // // is used, which anyone can read, so a stored hash could be worked
   // // back to its address by trying every address.
   // //
   // // With Turnstile (the config's `turnstile`), its widget's secret key
-  // // is a secret too (`npx wrangler secret put TURNSTILE_SECRET_KEY`):
+  // // is a secret too (`npm run wrangler -- secret put TURNSTILE_SECRET_KEY`):
   // // without it, no question's or message's token is checked
   // // (docs/security.md#turnstile).
   // "vars": {
@@ -55,7 +55,8 @@
   //   // What those questions may cost per day, in Workers AI Neurons, for
   //   // the whole site. Each question's cost is counted from the tokens its
   //   // model calls used (the pick, Llama Guard reading the question, and
-  //   // the reply written from the pick), and once the day's reach this no
+  //   // the reply written from the pick, or a question with no answer said
+  //   // to you), and once the day's reach this no
   //   // more are asked until midnight UTC. A question still being answered
   //   // is counted at the most one has cost, so the day ends within about
   //   // one question's cost of this, however many are asked at once.
@@ -84,7 +85,8 @@
   //   // "true" adds what was asked (`question`), what the model made of it
   //   // before it picked (`thought`), the numbers of the lines it chose
   //   // (`chose`), the names and numbers of a reply it wrote that those
-  //   // lines don't have (`unsaid`) and the reply sent (`said`), to read
+  //   // lines don't have (`unsaid`), the reply sent (`said`) and what a
+  //   // question with no answer was said to you as (`rewrote`), to read
   //   // under the Worker's Observability tab until Workers Logs drops them
   //   // (3 days on the free plan). Off, so visitors' words aren't kept,
   //   // unless you choose to keep them and say so.
@@ -141,8 +143,9 @@
   // ---- End of the Worker ----------------------------------------------------
 
   // ---- The daily rebuild (optional) -----------------------------------------
-  // With `writing` in site.config.ts, the Writing tab lists your posts as
-  // they were when the site was last built. To build it again each day,
+  // With `writing`, `activity`, `githubHistory` or `downloads` in
+  // site.config.ts, what the build fetches is as it was when the site was
+  // last built. To build it again each day,
   // make a deploy hook for main in the Cloudflare dashboard (Workers & Pages,
   // this Worker, Settings, Builds, Deploy Hooks), give the Worker its address
   // as a secret (`npm run wrangler -- secret put DEPLOY_HOOK_URL`), and

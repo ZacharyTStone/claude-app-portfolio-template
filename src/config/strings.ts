@@ -22,7 +22,9 @@ export type PageStrings = {
   panelToggle: string;
   /** That button's tooltip, shorter: "Details". */
   panelToggleTitle: string;
-  /** The small print under the home screen and under every tab's composer. */
+  /** Small print of your own under the home screen, under every tab's
+      composer and at the panel's foot: "Made by Sam." Left out, or "",
+      for none. */
   credit: string;
   /** A tab's share button: "Share". */
   share: string;
@@ -84,6 +86,10 @@ export type AskFormStrings = {
 
 /** Every name in AskFormStrings. */
 export const ASK_FORM_STRING_NAMES = ["askForm"] as const satisfies readonly (keyof AskFormStrings)[];
+
+/** The strings a page may leave out or state as "", in any language, to
+    say nothing there: every other one has to say something. */
+export const MAY_BE_EMPTY: readonly (keyof PageStrings)[] = ["credit"];
 
 /** Every name in PageStrings (tests/config/field-docs.test.ts holds the
     two together). */

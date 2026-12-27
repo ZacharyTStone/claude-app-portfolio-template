@@ -2,11 +2,8 @@
    posts from, and that each account and feed looks like one before the build
    asks for it. */
 import type { Writing } from "../../config/writing.ts";
-import type { Site } from "../site.ts";
 import { isAccountName, isDomainName, isMediumUserName, isSubdomainName, isWebAddress } from "./formats.ts";
-import type { ProblemUnless } from "./reporting.ts";
-
-type SiteCheck = (site: Site, problemUnless: ProblemUnless) => void;
+import type { SiteCheck } from "./reporting.ts";
 
 /** Each account `writing` can name, what it has to look like, and how a
     problem says so. */

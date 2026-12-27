@@ -4,6 +4,7 @@
 import { errorKind } from "../lib/log.ts";
 import type { EarlierTurn } from "./earlier.ts";
 import type { Outcome } from "./outcome.ts";
+import { NONE } from "./prompts/wording.ts";
 import type { QuoteCheck } from "./quote.ts";
 import type { NotSaid } from "./to-owner.ts";
 import type { Unwritten } from "./write.ts";
@@ -15,7 +16,8 @@ type Summary = {
   ask: string;
   /** What the question's model calls cost, in Neurons. */
   neurons?: number;
-  /** With "refused": the limit it was turned away at, or "down". */
+  /** With "refused" or "blocked": the limit it was turned away at, or
+      "down". */
   why?: string;
   /** With "error": a Workers AI error's number, the kind of error, or
       "timeout" for a pick that wasn't done in time. */
@@ -115,7 +117,7 @@ function answeredSummary(outcome: Extract<Outcome, { kind: "answered" }>): Summa
 function unansweredSummary(outcome: Extract<Outcome, { kind: "unanswered" }>): Summary {
   const { uncoveredId, saidToOwner, picked, neurons, earlier, lang } = outcome;
   return {
-    ask: "none",
+    ask: NONE,
     lang,
     neurons: rounded(neurons),
     pickMs: picked.ms,

@@ -40,9 +40,10 @@ a fact.
 | The Writing tab: your posts on Qiita, Zenn, DEV, note, Medium, Substack, Hatena Blog or any blog's feed, fetched as the site builds | `writing`       | `src/config/writing.ts`       |
 | Your recent public repos on GitHub, GitLab or Codeberg, in the panel, fetched as the site builds                                    | `activity`      | `src/config/activity.ts`      |
 
-Everything from `home` down belongs to one language: it is inside
-`languages.en`, and again inside each other language
-([Languages](languages.md)).
+Everything from `home` down to a message's `a` belongs to one language:
+it is inside `languages.en`, and again inside each other language
+([Languages](languages.md)). `writing` and `activity` are at the top
+level, once for the whole site.
 
 ## Wording
 
@@ -50,6 +51,9 @@ English has defaults for every string (`src/config/english-strings.ts`),
 so an English page's `strings` states only the ones it changes; the
 starter config changes one, `askLimited`. A page in any other language
 states every string itself, and the build names one that is missing.
+The one string with no default is `credit`, small print of your own under
+the pages (`credit: "Made by Sam."`): left out, in any language, the page
+has none.
 
 The home screen's greeting is picked by the visitor's time of day:
 `morning` from 5:00, `afternoon` from 12:00, `evening` from 18:00 and
@@ -82,7 +86,9 @@ An `id` is lowercase letters, digits and dashes. It can't be a path the
 site has at its root already, and the build says so: a language's code
 (`ja`), `assets`, `ask`, `blog` (kept for a blog), or the name of a
 folder or a page in `public/` (a `cv.html` there takes `cv`, and a
-`cv.pdf` doesn't).
+`cv.pdf` doesn't). Nor can it be an id the page has for a part of its own,
+such as `top`, `main` or `asked`, start with `personal-`, `chat-`,
+`group-` or `panel-`, or end with `-title`: the build says that too.
 
 To add a thread, add it to `threads`, then say where a visitor finds it:
 

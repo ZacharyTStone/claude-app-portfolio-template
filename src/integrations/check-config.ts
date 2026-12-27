@@ -15,9 +15,7 @@ import { iconsIn, readStylesheet, STYLES_FOLDER } from "../site/icons.ts";
 import type { LoadedSiteConfig } from "../site/load-site-config.ts";
 import { namesAtPublicRoot } from "../site/repo.ts";
 import { makeSite } from "../site/site.ts";
-
-/** Where a report of the config goes: Astro's logger for this integration. */
-type Log = Record<"info" | "warn" | "error", (message: string) => void>;
+import type { Log } from "./in-place.ts";
 
 /** What a check found, and the files the config was read from: a save of
     any of them calls for another check. */

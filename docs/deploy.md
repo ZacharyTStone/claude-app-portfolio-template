@@ -27,6 +27,9 @@ at the folder's path with its slash (`/about/`), the address the pages
 link to and give as canonical. Asked for `/about`, Cloudflare, Netlify,
 GitHub Pages and most static servers send the visitor on to `/about/`, and
 Vercel serves the same page; the script then shows `/about/` all the same.
+The one exception is `/contact` on a site with the Worker on: that address
+without its slash is the Worker's, which answers anything but the form's
+POST with 405.
 A path with nothing there gets the 404 page.
 
 The build writes `_headers` for every path (`/*`), so on Cloudflare and

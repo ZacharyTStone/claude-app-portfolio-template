@@ -51,7 +51,7 @@ const isOpen = page.tab === id;
       <span class="composer-placeholder">{strings.followUpPlaceholder}</span>
     </a>
     <p class="under">
-      <span class="credit">{strings.credit}</span>
+      {strings.credit && <span class="credit">{strings.credit}</span>}
       <span class="model">
         {site.config.name} <em>{strings.model}</em>
       </span>

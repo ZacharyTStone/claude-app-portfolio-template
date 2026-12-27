@@ -3,7 +3,7 @@ import type { Env } from "../env.ts";
 import type { Guard } from "../guard/client.ts";
 import { TURNSTILE_HEADER } from "../../contracts/turnstile.ts";
 import { isHuman } from "../lib/human.ts";
-import { HTTP_STATUS } from "../lib/http.ts";
+import { HTTP_STATUS, workerFetch } from "../lib/http.ts";
 import { utcDay } from "../lib/time.ts";
 import { hashAddress, visitorAddress, visitorNetwork } from "../lib/visitor.ts";
 import type { Settings } from "../settings.ts";
@@ -41,10 +41,7 @@ async function checkRateLimit(limiter: RateLimit | undefined, visitorHash: strin
 const NOT_A_PERSON = { status: HTTP_STATUS.forbidden, error: "no person check" };
 
 const isPerson = (request: Request, env: Env): Promise<boolean> =>
-  isHuman(
-    { secret: env.TURNSTILE_SECRET_KEY, token: request.headers.get(TURNSTILE_HEADER), request },
-    (address, init) => fetch(address, init),
-  );
+  isHuman({ secret: env.TURNSTILE_SECRET_KEY, token: request.headers.get(TURNSTILE_HEADER), request }, workerFetch);
 
 /** The question in the request, if it may go to the model; otherwise why
     not. Each check comes before anything dearer than it: nothing is read

@@ -7,6 +7,7 @@
    tomorrow, and is deleted when the day ends. */
 import { chunk } from "es-toolkit";
 import * as v from "valibot";
+import { HTTP_STATUS } from "../lib/http.ts";
 import { utcDay } from "../lib/time.ts";
 import {
   ASK_GUARD_REPLY,
@@ -148,8 +149,8 @@ export class AskGuard implements DurableObject {
 
   async fetch(request: Request): Promise<Response> {
     const asked = readAsked(new URL(request.url));
-    if (asked === "unknown") return new Response("not found", { status: 404 });
-    if (asked === "unreadable") return new Response("bad request", { status: 400 });
+    if (asked === "unknown") return new Response("not found", { status: HTTP_STATUS.notFound });
+    if (asked === "unreadable") return new Response("bad request", { status: HTTP_STATUS.badRequest });
     return new Response(await this.answerTo(asked, Date.now()));
   }
 
@@ -237,7 +238,8 @@ export class AskGuard implements DurableObject {
 
   // Pays for a question on the day it was asked: its cost is added to the
   // day's, and it's no longer counted as unpaid. One asked just before
-  // midnight and paid for just after belongs to neither day, and is dropped.
+  // midnight and paid for just after is added to the new day's once that
+  // day has a question of its own, and dropped before.
   private async spendNeurons(neurons: number, now: number): Promise<void> {
     const today = siteCountOn(utcDay(now), await this.storage.get(ASK_GUARD_KEYS.today));
     if (!today) return;

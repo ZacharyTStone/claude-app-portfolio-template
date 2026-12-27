@@ -13,7 +13,7 @@ export const ENGLISH_STRINGS: Required<Strings> = {
   showTabs: "Show tabs",
   panelToggle: "Show or hide the details panel",
   panelToggleTitle: "Details",
-  credit: "Design inspired by the Claude app. Not affiliated with Anthropic.",
+  credit: "",
   share: "Share",
   question: "Question: ",
   followUpPlaceholder: "Ask a follow-up…",
